@@ -1,0 +1,42 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   SmartGeoRisk — design tokens and shared components (Tailwind CSS v4)
+
+   This file is the single source of styles for every page.
+   Build:  npm run build   (writes assets/css/smartgeorisk.css)
+   Watch:  npm run dev
+
+   Set up the same way as the AIROV platform. The brand fonts, colour tokens
+   and shared components are added once the SmartGeoRisk brand is settled;
+   the sections below mark where each goes. Design Docs reads its colour
+   values from the two colour blocks (@theme static and the other mode under
+   @layer base), so keep them in those places.
+
+   Colour modes: assets/js/theme.js sets data-color-mode="dark" | "light"
+   on <html>; the colour tokens are swapped under that attribute, so every
+   bg-*, text-*, border-* utility follows the mode without extra classes.
+
+   Angular: copy this file to src/styles.css. Change the @source lines to
+   point at your templates (e.g. @source "./app";) and the font URLs to
+   wherever you place the font files (e.g. /fonts/…).
+   ────────────────────────────────────────────────────────────────────────── */
+
+@import "tailwindcss" source(none);
+
+@source "../*.html";
+@source "../assets/js";
+
+/* light: applies in light mode, but not inside an element forced to dark. */
+@custom-variant light (&:where([data-color-mode="light"], [data-color-mode="light"] *):not(:where([data-color-mode="dark"], [data-color-mode="dark"] *)));
+
+/* Fonts: self-hosted so the prototype works offline. Paths are relative to assets/css/.
+   @font-face { … }   ← to come from the brand */
+
+/* Colour tokens: default-mode values. The other mode's values go in @layer base.
+   "static" keeps every token in the CSS, so scripts can use var(--color-…).
+   @theme static { --color-…: …; }   ← to come from the brand */
+
+/* @theme { --font-sans: …; --font-mono: …; animations }   ← to come */
+
+/* @layer base { the other colour mode's token values; page defaults }   ← to come */
+
+/* @layer components { shared component classes: btn, panel, field, pill, tab, toggle, dialog … }   ← to come */
