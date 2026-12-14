@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   SmartGeoRisk colour mode — dark (default) or light
+   Smart GeoRisk colour mode — dark (default) or light
 
    Load this in <head>, before the stylesheet, so a page never flashes the
    wrong mode. It sets data-color-mode on <html>; the colour tokens in

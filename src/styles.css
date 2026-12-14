@@ -1,12 +1,12 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   SmartGeoRisk — design tokens and shared components (Tailwind CSS v4)
+   Smart GeoRisk — design tokens and shared components (Tailwind CSS v4)
 
    This file is the single source of styles for every page.
    Build:  npm run build   (writes assets/css/sgr.css)
    Watch:  npm run dev
 
-   SmartGeoRisk is an ASH product, built the same way as AIROV: the same component
-   classes and token roles, with SmartGeoRisk's own surfaces, a geohazard risk scale and
+   Smart GeoRisk is an ASH product, built the same way as AIROV: the same component
+   classes and token roles, with Smart GeoRisk's own surfaces, a geohazard risk scale and
    its own brand moment (the seabed relief on the login page). Sea Blue, Electric
    Cyan and Signature Blue are the ASH colours both products share.
 
@@ -50,12 +50,12 @@
 @theme static {
   /* ASH colours, shared with AIROV */
   --color-signature: #00338F;  /* ASH Signature Blue — large brand moments */
-  --color-sea: #026BE3;        /* Sea Blue — the SmartGeoRisk wordmark, primary actions */
+  --color-sea: #026BE3;        /* Sea Blue — the Smart GeoRisk wordmark, primary actions */
   --color-electric: #00CCFF;   /* Electric Cyan — focus, selection, signal, plans on the map */
   --color-aqua: #45D6C5;       /* Aqua Teal — approved / healthy */
   --color-ice: #EEF2F6;        /* text, and hairlines / tints at low opacity */
 
-  /* SmartGeoRisk surfaces: slate, a little more neutral than AIROV's deep ocean, so the risk colours lead */
+  /* Smart GeoRisk surfaces: slate, a little more neutral than AIROV's deep ocean, so the risk colours lead */
   --color-abyss: #070B12;      /* page background */
   --color-trench: #0D131D;     /* panels */
   --color-hull: #151D2A;       /* raised controls, menus */
@@ -357,7 +357,7 @@
 .live-dot.text-aqua:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: #00A08E; }
 
 /* ── Login: the seabed relief behind the brand panel ─────────────────────────
-   SmartGeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective,
+   Smart GeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective,
    quiet and exact. 64 profiles run far to near; each is filled with the page colour (.occlude)
    so nearer profiles hide the ones behind, and fades with distance (--o). Short lights in Electric
    Cyan (.glint) run slowly along the profiles, one by one, each on a profile picked at random by

@@ -1,8 +1,8 @@
-# SmartGeoRisk prototype
+# Smart GeoRisk prototype
 
-This is a clickable prototype of **SmartGeoRisk**, ASH's offshore geohazard and marine operations platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of **Smart GeoRisk**, ASH's offshore geohazard and marine operations platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
 
-SmartGeoRisk is the *Decide* product in the ASH portfolio. AI extracts knowledge from survey and geotechnical reports, ranks geohazard risk and supports vessel and anchor planning, all with a full audit trail. It is built for four people: the GIS analyst, the geohazards specialist, the marine captain or engineer, and the operations manager.
+Smart GeoRisk is the *Decide* product in the ASH portfolio. AI extracts knowledge from survey and geotechnical reports, ranks geohazard risk and supports vessel and anchor planning, all with a full audit trail. It is built for four people: the GIS analyst, the geohazards specialist, the marine captain or engineer, and the operations manager.
 
 ## Open it
 
@@ -58,12 +58,12 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-SmartGeoRisk uses the same token roles and component classes as AIROV, so the ASH products feel like one family. Sea Blue, Electric Cyan and Signature Blue are shared ASH colours. SmartGeoRisk has its own slate surfaces and a geohazard risk scale.
+Smart GeoRisk uses the same token roles and component classes as AIROV, so the ASH products feel like one family. Sea Blue, Electric Cyan and Signature Blue are shared ASH colours. Smart GeoRisk has its own slate surfaces and a geohazard risk scale.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login relief) |
-| `sea` | `#026BE3` | `#026BE3` | The SmartGeoRisk wordmark; primary buttons |
+| `sea` | `#026BE3` | `#026BE3` | The Smart GeoRisk wordmark; primary buttons |
 | `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; the moving lights on the login relief |
 | `aqua` | `#45D6C5` | `#00857A` | Approved / healthy |
 | `ice` | `#EEF2F6` | `#0E1726` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
@@ -94,7 +94,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 ## Login page
 
 - The layout is the same as AIROV's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
-- **The seabed relief** is SmartGeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective, quiet and exact.
+- **The seabed relief** is Smart GeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective, quiet and exact.
   - 64 profiles run far to near and reach the left and right edges of the panel (the far ones are continued sideways). Each is filled with the page colour, so nearer profiles hide the ones behind, and fades with distance.
   - **Glints** (`.glint`): short lights in Electric Cyan with a Sea Blue glow (Sea Blue in light mode). `login.js` starts one every 1.5 to 2.8 s on a profile picked at random in the upper part of the panel. It runs in from either side, and its tip stops at a visible spot in the middle of the panel. Its tail catches up into a glowing dot at the tip (`.glint-dot`), which blinks three times. Then the line shoots out of the dot again, the same way, and runs on and out (3.5 to 4.9 s of travel, 1.3 s stopped). The next always starts before the current one fades, so there is always at least one moving light.
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
@@ -104,7 +104,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
-`panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for SmartGeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
+`panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for Smart GeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
 
 ## Moving to Angular
