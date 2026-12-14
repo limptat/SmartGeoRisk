@@ -1,51 +1,54 @@
-# SmartGeoRisk prototype
+# SGR prototype
 
-This is a clickable prototype of the SmartGeoRisk platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of **SmartGeoRisk AI (SGR)**, ASH's offshore geohazard and marine operations platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
 
-SmartGeoRisk is an ASH brand.
-
-## Status
-
-The folders are set up and the logo is in. Work happens in the same order as AIROV:
-
-1. **Brand.** The logo is done: `assets/img/smartgeorisk-logo.svg` for light grounds and `smartgeorisk-logo-reversed.svg` for dark grounds. It uses the ASH colours it shares with AIROV: Sea Blue `#026BE3` and Electric Cyan `#00CCFF`, with `#F7F7F7` in the reversed version.
-2. **Platform** (this repo). Add the tokens in `src/styles.css`, the symbol and favicon in `assets/img/` and the fonts in `assets/fonts/`. Then build the pages.
-3. **Design Docs** (the `SmartGeoRisk-DesignDocs` repo). Its build scripts generate it from this repo.
+SGR is the *Decide* product in the ASH portfolio. AI extracts knowledge from survey and geotechnical reports, ranks geohazard risk and supports vessel and anchor planning, all with a full audit trail. It is built for four people: the GIS analyst, the geohazards specialist, the marine captain or engineer, and the operations manager.
 
 ## Open it
 
-Double-click `index.html`. Everything works offline from the folder. You don't need a server, internet access or a build step.
+Double-click `index.html` (or `login.html`). Everything works offline from the folder. You don't need a server, internet access or a build step.
 
 ## Pages
 
 | Page | What it covers |
 | --- | --- |
-| *(to come)* | |
+| `login.html` | **Sign in** with a username and password from your administrator: Caps Lock warning, show or hide the password, and *Forgot password?* (an administrator resets it). **Explore the demo** picks a seat: GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. A signed-in view stands in for the workspace. The brand panel is the **risk map**: contours, AI-ranked geohazard risk, an anchor pattern and two findings. |
+
+**Things to try**
+- Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
+- Watch the map on load. A scan line passes over it and the risk cells appear behind it. Then the anchor lines draw in and the two findings come up: *Shallow gas* (critical, approved by a specialist) and *Anchor A4* (high, with an AI suggestion waiting for review).
+- Sign in with any username and the password `wrong` to see the error. Any other password signs you in.
+- Press **Forgot password?**, or type in the password field with Caps Lock on.
+- Choose **Explore the demo**, pick a seat, then **Enter as …**. Use **Sign out** to start again.
+
+**Prototype-only behaviour** (remove or replace for production)
+- Any username and password sign in, except the password `wrong`. The signed-in view ends the flow until the workspace is designed.
+- The session (`sessionStorage`, `sgr.session`) holds the username, or the demo seat. The username is filled in again on the next visit in the same tab.
+- The map is illustrative: made-up bathymetry, risk cells, pockmarks and anchor pattern. It is drawn once into `login.html` as inline SVG.
+
+**Assumption to confirm:** the four demo seats and their one-line descriptions come from the ASH product portfolio (December 2026).
 
 ## Folder structure
 
 ```
 platform/
-├─ index.html              → opens the first page
-├─ <page>.html             one file per page
-├─ src/styles.css          ← the single source of styles (design tokens + shared components)
+├─ index.html            → redirects to login.html
+├─ login.html
+├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 ├─ assets/
-│  ├─ css/smartgeorisk.css ← compiled from src/styles.css (don't edit by hand)
-│  ├─ fonts/               self-hosted variable fonts (woff2)
-│  ├─ img/                 smartgeorisk-logo.svg (light), smartgeorisk-logo-reversed.svg (dark),
-│  │                       smartgeorisk-symbol.svg, smartgeorisk-symbol-reversed.svg, favicon.svg
-│  ├─ js/
-│  │  ├─ theme.js          colour mode (light / dark): loaded in <head>, remembers the choice
-│  │  ├─ app.js            session, header, toasts, copy, formatting
-│  │  ├─ data.js           mock API data
-│  │  └─ <page>.js         one script per page
-│  └─ vendor/              third-party libraries, kept local so the prototype works offline
-└─ package.json            Tailwind build scripts
+│  ├─ css/sgr.css        ← compiled from src/styles.css (don't edit by hand)
+│  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, references, measurements)
+│  ├─ img/               sgr-logo.svg (light), sgr-logo-reversed.svg (dark), sgr-symbol.svg (light), sgr-symbol-reversed.svg (dark), favicon.svg
+│  └─ js/
+│     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice
+│     ├─ app.js          session and the four roles
+│     └─ login.js
+└─ package.json          Tailwind build scripts
 ```
 
 ## Changing styles
 
-The pages use the compiled `assets/css/smartgeorisk.css`. If you add or change Tailwind classes in the HTML or JS, rebuild it:
+The pages use the compiled `assets/css/sgr.css`. If you add or change Tailwind classes in the HTML or JS, rebuild it:
 
 ```bash
 npm install
@@ -55,13 +58,76 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-These will be set from the SmartGeoRisk brand. As in AIROV, token names describe a role, not a hue, and light mode swaps the same tokens under `data-color-mode="light"` on `<html>`.
+SGR uses the same token roles and component classes as AIROV, so the ASH products feel like one family. Sea Blue, Electric Cyan and Signature Blue are shared ASH colours. SGR has its own slate surfaces and a geohazard risk scale.
+
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login map) |
+| `sea` | `#026BE3` | `#026BE3` | The SGR wordmark; primary buttons |
+| `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; plans on the map (anchor pattern) |
+| `aqua` | `#45D6C5` | `#00857A` | Approved / healthy |
+| `ice` | `#EEF2F6` | `#0E1726` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
+| `abyss` | `#070B12` | `#F2F5F8` | Page background |
+| `trench` | `#0D131D` | `#FFFFFF` | Panels |
+| `hull` | `#151D2A` | `#FFFFFF` | Raised controls, menus |
+| `warn` | `#F5B544` | `#875400` | Waiting, caution |
+| `alert` | `#FF7A85` | `#C8323F` | Errors, destructive actions |
+| `mist` | `#8E9BAE` | `#5B6779` | Neutral metadata, seabed features |
+| `shade` | `#000` | navy at 40% | Drop shadows (`shadow-shade/50`) |
+| `risk-low` | `#46D39A` | `#0B7A54` | Geohazard risk: low |
+| `risk-medium` | `#F2C94C` | `#8A6300` | Geohazard risk: medium |
+| `risk-high` | `#FF9142` | `#B14C09` | Geohazard risk: high |
+| `risk-critical` | `#FF5A6E` | `#C8283E` | Geohazard risk: critical |
+
+The token names describe a role, so in light mode `ice` is the dark text colour and `abyss` is the light page.
+Light-mode accents and risk colours are deepened so text in them keeps at least 4.5:1 contrast on white, and the risk colours also on their own pill tints.
+
+## Light and dark mode
+
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default; the choice is saved in `localStorage` (`sgr.colorMode`).
+- The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
+- `data-color-mode="dark"` on any element keeps it dark in light mode.
+- For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
+- Secondary text gets a little more opacity so even small text keeps at least 4.5:1 contrast (WCAG AA). The rules are near the end of `src/styles.css`, as on AIROV.
+- Logos swap with `logo-for-dark` (`sgr-logo-reversed.svg`) and `logo-for-light` (`sgr-logo.svg`).
+
+## Login page
+
+- The layout is the same as AIROV's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
+- **The risk map** is SGR's brand moment. It shows a survey area the way SGR sees it, in four layers that share one coordinate system (`viewBox 0 0 1000 1000`, sliced to fill the panel):
+  - **Contours:** a graticule and bathymetric contours, 1 m apart, with every fifth one heavier.
+  - **Risk cells:** hex cells ranked low to critical (`r1`–`r4`), revealed behind the scan line.
+  - **The plan:** pockmarks, the shallow-gas finding, the vessel's anchor pattern (A1–A8, clockwise from north-east) and the leader lines.
+  - **HTML on top:** the legend (with a scale bar that stays true at any size) and the two findings, placed in map units with `--vx` / `--vy` (`.map-pin`).
+- The scan runs once on load (`--scan`, 2.8 s). Rings breathe out of the critical finding and the conflicting anchor. With reduced motion everything shows still.
+- The findings and legend show only when the brand panel is at least 38rem wide. On narrower panels the map stays and the labels go.
+- **The entry panel** has three views: sign in, the demo seats and signed in. `login.js` swaps them and moves focus to each view's heading.
+- The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
+
+Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
+`panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for SGR `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
+`mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
+
+## Moving to Angular
+
+1. Create the app (`ng new`). Add Tailwind v4 (`npm i tailwindcss @tailwindcss/postcss`), then copy `src/styles.css` into the app's `src/styles.css`.
+   Point `@source` at your templates and update the font URLs.
+2. Copy `assets/fonts` and `assets/img` into `public/`.
+3. Comments in the HTML mark the component boundaries: `<!-- ▼ app-brand-panel -->`, `<!-- ▼ app-map-finding -->` and so on. Each page JS file starts with its Angular mapping.
+
+| Prototype | Angular |
+| --- | --- |
+| `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
+| `login.html` → brand panel | `<app-brand-panel>` with `<app-risk-map>` (static SVG + CSS), `<app-map-legend>`, `<app-map-finding [finding]>` |
+| `login.html` → demo seats | `<app-role-picker [(role)]>` |
+| `app.js` → `session` | `SessionService` (auth guard + current user) |
+| `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |
 
 ## Keeping everything in step
 
-Each change to the platform has to reach four places:
+Every change to the platform reaches four places, the same as AIROV:
 
-1. **Local folder:** `SmartGeoRisk/platform/` and `SmartGeoRisk/designDocs/` on the Mac, side by side.
-2. **Git:** push this repo and `SmartGeoRisk-DesignDocs`.
-3. **Design Docs:** rebuild it from this folder with `python3 designDocs/build/build.py`.
-4. **Artifacts on claude.ai** (in the `smartgeorisk` folder): republish the changed files to the platform artifact and the Design Docs artifact.
+1. **Local folder:** `~/Desktop/SmartGeoRisk/platform/` and `designDocs/`, side by side.
+2. **Git:** this repo and `SmartGeoRisk-DesignDocs`, pushed.
+3. **Design Docs:** rebuilt from this folder with `python3 designDocs/build/build.py`.
+4. **Artifacts on claude.ai** (in the `smartgeorisk` folder): `platform` and `designDocs`, republished.

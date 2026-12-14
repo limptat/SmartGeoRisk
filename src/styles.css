@@ -1,19 +1,21 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   SmartGeoRisk — design tokens and shared components (Tailwind CSS v4)
+   SGR (SmartGeoRisk AI) — design tokens and shared components (Tailwind CSS v4)
 
    This file is the single source of styles for every page.
-   Build:  npm run build   (writes assets/css/smartgeorisk.css)
+   Build:  npm run build   (writes assets/css/sgr.css)
    Watch:  npm run dev
 
-   Set up the same way as the AIROV platform. The brand fonts, colour tokens
-   and shared components are added once the SmartGeoRisk brand is settled;
-   the sections below mark where each goes. Design Docs reads its colour
-   values from the two colour blocks (@theme static and the other mode under
-   @layer base), so keep them in those places.
+   SGR is an ASH product, built the same way as AIROV: the same component
+   classes and token roles, with SGR's own surfaces, a geohazard risk scale and
+   its own brand moment (the risk map on the login page). Sea Blue, Electric
+   Cyan and Signature Blue are the ASH colours both products share.
 
-   Colour modes: assets/js/theme.js sets data-color-mode="dark" | "light"
-   on <html>; the colour tokens are swapped under that attribute, so every
-   bg-*, text-*, border-* utility follows the mode without extra classes.
+   Colour modes: dark (default) and light. assets/js/theme.js sets
+   data-color-mode="dark" | "light" on <html>; the colour tokens below are
+   swapped under that attribute, so every bg-*, text-*, border-* utility
+   follows the mode without extra classes. Put data-color-mode="dark" on an
+   element to keep it dark in light mode.
+   Use the light: variant for the rare one-off tweak (e.g. light:bg-sea/10).
 
    Angular: copy this file to src/styles.css. Change the @source lines to
    point at your templates (e.g. @source "./app";) and the font URLs to
@@ -28,15 +30,437 @@
 /* light: applies in light mode, but not inside an element forced to dark. */
 @custom-variant light (&:where([data-color-mode="light"], [data-color-mode="light"] *):not(:where([data-color-mode="dark"], [data-color-mode="dark"] *)));
 
-/* Fonts: self-hosted so the prototype works offline. Paths are relative to assets/css/.
-   @font-face { … }   ← to come from the brand */
+/* Fonts are self-hosted so the prototype works offline. Paths are relative to assets/css/. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
 
-/* Colour tokens: default-mode values. The other mode's values go in @layer base.
-   "static" keeps every token in the CSS, so scripts can use var(--color-…).
-   @theme static { --color-…: …; }   ← to come from the brand */
+/* Colour tokens — dark-mode values. Light-mode values are in @layer base below.
+   "static" keeps every token in the CSS, so scripts can use var(--color-…). */
+@theme static {
+  /* ASH colours, shared with AIROV */
+  --color-signature: #00338F;  /* ASH Signature Blue — large brand moments */
+  --color-sea: #026BE3;        /* Sea Blue — the SGR wordmark, primary actions */
+  --color-electric: #00CCFF;   /* Electric Cyan — focus, selection, signal, plans on the map */
+  --color-aqua: #45D6C5;       /* Aqua Teal — approved / healthy */
+  --color-ice: #EEF2F6;        /* text, and hairlines / tints at low opacity */
 
-/* @theme { --font-sans: …; --font-mono: …; animations }   ← to come */
+  /* SGR surfaces: slate, a little more neutral than AIROV's deep ocean, so the risk colours lead */
+  --color-abyss: #070B12;      /* page background */
+  --color-trench: #0D131D;     /* panels */
+  --color-hull: #151D2A;       /* raised controls, menus */
 
-/* @layer base { the other colour mode's token values; page defaults }   ← to come */
+  /* Functional colours */
+  --color-warn: #F5B544;       /* waiting, caution */
+  --color-alert: #FF7A85;      /* errors, destructive actions */
+  --color-mist: #8E9BAE;       /* neutral metadata, seabed features */
+  --color-shade: #000;         /* drop shadows */
 
-/* @layer components { shared component classes: btn, panel, field, pill, tab, toggle, dialog … }   ← to come */
+  /* Geohazard risk scale: low → critical. Marks on maps, pills and legends. */
+  --color-risk-low: #46D39A;
+  --color-risk-medium: #F2C94C;
+  --color-risk-high: #FF9142;
+  --color-risk-critical: #FF5A6E;
+}
+
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Live markers and status dots */
+  --animate-beacon: beacon 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+
+  @keyframes beacon {
+    0%   { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+}
+
+@layer base {
+  html { color-scheme: dark; }
+
+  /* Light mode — a cool paper page, white panels, slate-navy text.
+     Accents are deepened so text and icons in them keep WCAG AA contrast on light surfaces. */
+  [data-color-mode="light"] {
+    color-scheme: light;
+    --color-ice: #0E1726;        /* text */
+    --color-abyss: #F2F5F8;      /* page background */
+    --color-trench: #FFFFFF;     /* panels */
+    --color-hull: #FFFFFF;       /* raised controls, menus */
+    --color-electric: #0079A8;   /* focus, selection, signal */
+    --color-aqua: #00857A;       /* approved / healthy */
+    --color-warn: #875400;       /* caution (4.5:1 even on its own pill tint) */
+    --color-alert: #C8323F;      /* errors, destructive actions */
+    --color-mist: #5B6779;       /* neutral metadata */
+    --color-shade: rgb(14 23 38 / 0.4);
+    --color-risk-low: #0B7A54;
+    --color-risk-medium: #8A6300;
+    --color-risk-high: #B14C09;
+    --color-risk-critical: #C8283E;
+  }
+
+  /* Forced dark: restores the dark tokens inside a light page. */
+  [data-color-mode="dark"] {
+    color-scheme: dark;
+    --color-ice: #EEF2F6;
+    --color-abyss: #070B12;
+    --color-trench: #0D131D;
+    --color-hull: #151D2A;
+    --color-electric: #00CCFF;
+    --color-aqua: #45D6C5;
+    --color-warn: #F5B544;
+    --color-alert: #FF7A85;
+    --color-mist: #8E9BAE;
+    --color-shade: #000;
+    --color-risk-low: #46D39A;
+    --color-risk-medium: #F2C94C;
+    --color-risk-high: #FF9142;
+    --color-risk-critical: #FF5A6E;
+    color: var(--color-ice);
+  }
+
+  body { @apply bg-abyss font-sans text-ice antialiased; }
+  ::selection { background: color-mix(in srgb, var(--color-electric) 30%, transparent); }
+  dialog::backdrop { background: rgb(7 11 18 / 0.72); backdrop-filter: blur(4px); }
+  [data-color-mode="light"] dialog::backdrop { background: rgb(14 23 38 / 0.32); }
+
+  /* No colour transitions while the mode switches, so everything changes at once. */
+  .mode-switching *, .mode-switching *::before, .mode-switching *::after { transition: none !important; }
+}
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors
+           outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm { @apply h-8 gap-1.5 rounded-md px-3 text-[13px]; }
+  .btn-lg { @apply h-12 px-6 text-base; }
+  .btn-icon { @apply w-10 px-0; }
+  .btn-sm.btn-icon { @apply w-8; }
+  .btn-primary { @apply bg-sea text-white hover:bg-[#0A78F2] active:bg-[#0560C9]; }
+  .btn-secondary { @apply border border-ice/10 bg-ice/[0.06] text-ice hover:border-ice/20 hover:bg-ice/10 light:border-ice/15 light:bg-trench light:hover:border-ice/25 light:hover:bg-ice/[0.04]; }
+  .btn-ghost { @apply text-ice/70 hover:bg-ice/[0.06] hover:text-ice light:text-ice/80; }
+  .btn-danger { @apply border border-alert/35 bg-alert/10 text-alert hover:border-alert/60 hover:bg-alert/15; }
+
+  /* Surfaces */
+  .panel { @apply rounded-2xl border border-ice/[0.07] bg-trench light:border-ice/10 light:shadow-sm light:shadow-shade/10; }
+  .panel-title { @apply text-base font-semibold text-ice; }
+
+  /* Form fields */
+  .field {
+    @apply block h-10 w-full rounded-lg border border-ice/[0.14] bg-abyss/70 px-3 text-sm text-ice outline-none transition-[border-color,box-shadow]
+           placeholder:text-ice/35 hover:border-ice/25 focus:border-electric focus:ring-4 focus:ring-electric/15
+           aria-[invalid=true]:border-alert aria-[invalid=true]:ring-alert/15
+           light:border-ice/20 light:placeholder:text-ice/55 light:hover:border-ice/35;
+  }
+  .field-label { @apply block text-[13px] font-medium text-ice/70 light:text-ice/80; }
+
+  /* Tooltip for icon-only buttons: put the text in data-tip. Light on dark, dark on light;
+     shows below the button, aligned to its right edge, on hover or keyboard focus. */
+  [data-tip] { @apply relative; }
+  [data-tip]::after {
+    content: attr(data-tip);
+    @apply pointer-events-none absolute top-full right-0 z-50 mt-1.5 rounded-md bg-ice px-2 py-1 font-sans text-xs font-medium whitespace-nowrap text-abyss opacity-0 shadow-lg shadow-shade/30 transition-opacity;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { @apply opacity-100; }
+  [data-tip]:disabled::after { @apply hidden; } /* a greyed-out button would fade its tip too, so it shows none */
+  [data-tip][data-tip-center]::after { @apply right-auto left-1/2 -translate-x-1/2; } /* centred under wide controls */
+  [data-tip][data-tip-up]::after { @apply top-auto bottom-full mt-0 mb-1.5; } /* opens upwards, for controls near the bottom edge */
+
+  /* Read-only value with copy button (IDs, keys, coordinates) */
+  .value-box {
+    @apply flex min-h-10 items-center gap-2 rounded-lg border border-ice/[0.08] bg-abyss/60 py-1 pr-1 pl-3 font-mono text-[13px] text-ice light:border-ice/12;
+  }
+
+  /* Status pills */
+  .pill { @apply inline-flex h-7 items-center gap-2 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap; }
+  .pill-live { @apply border-aqua/30 bg-aqua/10 text-aqua; }
+  .pill-idle { @apply border-ice/12 bg-ice/[0.04] text-ice/70 light:text-ice/80; }
+  .pill-warn { @apply border-warn/30 bg-warn/10 text-warn; }
+  .pill-alert { @apply border-alert/30 bg-alert/10 text-alert; }
+
+  /* Geohazard risk pills: the risk colour on a 10% tint of itself with a 30% border, like the status pills.
+     <span class="pill pill-risk-high"><span class="risk-dot"></span>High</span> */
+  .pill-risk-low { @apply border-risk-low/30 bg-risk-low/10 text-risk-low; }
+  .pill-risk-medium { @apply border-risk-medium/30 bg-risk-medium/10 text-risk-medium; }
+  .pill-risk-high { @apply border-risk-high/30 bg-risk-high/10 text-risk-high; }
+  .pill-risk-critical { @apply border-risk-critical/30 bg-risk-critical/10 text-risk-critical; }
+  .risk-dot { @apply inline-block size-2 shrink-0 rounded-[2px] bg-current; }
+
+  /* Live dot with beacon ring */
+  .live-dot { @apply relative inline-block size-2 shrink-0 rounded-full bg-current; }
+  .live-dot::after {
+    content: ""; @apply absolute inset-0 rounded-full bg-current motion-safe:animate-beacon;
+  }
+
+  /* App header navigation: full-height links; the current page gets full-strength text and an
+     underline on the header's bottom edge (Electric Cyan at night, Sea Blue by day), like .tab. */
+  .nav-link {
+    @apply relative flex h-full items-center rounded-lg px-3 text-[16px] font-medium whitespace-nowrap text-ice/60 transition-colors
+           outline-offset-[-12px] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+           after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors
+           hover:after:bg-ice/20
+           aria-[current=page]:text-ice aria-[current=page]:after:bg-electric
+           light:text-ice/72 light:aria-[current=page]:text-ice light:aria-[current=page]:after:bg-sea
+           max-sm:px-2 max-sm:text-[15px] max-sm:after:inset-x-2; /* phones: tighter, so four or five links fit beside the logo */
+  }
+
+  /* Tabs */
+  .tab {
+    @apply relative inline-flex h-10 cursor-pointer items-center gap-1.5 px-1 text-sm font-medium text-ice/55 transition-colors outline-offset-2
+           hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+           aria-selected:text-ice aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:-bottom-px aria-selected:after:h-0.5 aria-selected:after:rounded-full aria-selected:after:bg-electric
+           light:text-ice/68 light:aria-selected:after:bg-sea;
+  }
+
+  /* Toggle (role="switch"): a 24px pill with its label inside; the knob slides across and the label swaps sides.
+     Markup: <button role="switch" class="toggle"><span class="toggle-knob"></span>Label</button>.
+     For an On/Off label use <span class="toggle-off">Off</span><span class="toggle-on">On</span>. */
+  .toggle {
+    @apply relative inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full border border-ice/15 bg-ice/10 pr-2.5 pl-[25px] text-[11px] font-medium whitespace-nowrap text-ice/70
+           transition-[padding,background-color,border-color,color] outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric
+           aria-checked:border-aqua/50 aria-checked:bg-aqua/80 aria-checked:pr-[25px] aria-checked:pl-2.5 aria-checked:text-abyss
+           light:border-ice/20 light:bg-ice/15 light:aria-checked:border-aqua light:aria-checked:bg-aqua;
+  }
+  .toggle-knob {
+    @apply pointer-events-none absolute top-[3px] left-[3px] size-4 rounded-full bg-ice shadow transition-[left,background-color]
+           light:bg-white light:shadow-[0_1px_2px_rgb(11_30_63/0.35)];
+  }
+  .toggle[aria-checked="true"] .toggle-knob { @apply left-[calc(100%-19px)] bg-white; }
+  .toggle-on, .toggle-off { @apply min-w-[1.1rem] text-center; } /* same width for "On" and "Off" */
+  .toggle .toggle-on, .toggle[aria-checked="true"] .toggle-off { @apply hidden; }
+  .toggle[aria-checked="true"] .toggle-on { @apply inline-block; }
+
+  /* Compact switch (role="switch") for a list of settings, such as map layers: a 32 × 18 track with no text inside.
+     The row's own text names it (aria-labelledby). On is Sea Blue, like a ticked checkbox; .toggle (aqua) is for
+     switching a live process on.
+     Markup: <button type="button" role="switch" aria-checked="false" class="switch" aria-labelledby="…"></button> */
+  .switch {
+    @apply relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer rounded-full border border-ice/15 bg-ice/10 transition-colors outline-offset-2
+           hover:border-ice/30 focus-visible:outline-2 focus-visible:outline-electric
+           aria-checked:border-sea aria-checked:bg-sea aria-checked:hover:border-[#0A78F2] aria-checked:hover:bg-[#0A78F2]
+           light:border-ice/25 light:bg-ice/15;
+  }
+  .switch::after {
+    content: "";
+    @apply absolute top-[2px] left-[2px] size-3 rounded-full bg-ice/80 shadow transition-[left,background-color] motion-reduce:transition-none;
+  }
+  /* Light mode: a white knob with a soft shadow (the light: variant can't follow a pseudo-element, so it's written out) */
+  .switch:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *))::after { @apply bg-white shadow-[0_1px_2px_rgb(11_30_63/0.35)]; }
+  .switch[aria-checked="true"]::after { @apply left-[16px] bg-white; }
+
+  /* Small uppercase label over a group of rows in a panel or menu (map layers: Survey, Maritime …). */
+  .group-label { @apply text-[11px] font-semibold tracking-[0.12em] text-ice/45 uppercase; }
+
+  /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (aqua), "warn" or "alert" recolour it. */
+  .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
+  .progress > span { @apply absolute inset-y-0 left-0 rounded-full bg-electric transition-[width] duration-700 ease-out motion-reduce:transition-none light:bg-sea; }
+  .progress[data-tone="done"] > span { @apply bg-aqua light:bg-[#00A08E]; }
+  .progress[data-tone="warn"] > span { @apply bg-warn; }
+  .progress[data-tone="alert"] > span { @apply bg-alert; }
+
+  /* Range slider (opacity, thresholds). The filled part follows --value (0%–100%), which the page script keeps in step. */
+  .range {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric;
+    background: linear-gradient(to right, var(--color-sea) var(--value, 50%), color-mix(in srgb, var(--color-ice) 15%, transparent) var(--value, 50%));
+  }
+  .range::-webkit-slider-thumb { @apply size-4 cursor-pointer appearance-none rounded-full border-2 border-white bg-sea shadow-md shadow-shade/40; }
+  .range::-moz-range-thumb { @apply size-4 cursor-pointer rounded-full border-2 border-white bg-sea shadow-md shadow-shade/40; }
+
+  /* Colour-mode switch: two icon buttons, the current mode is pressed. Wired up by theme.js. */
+  .mode-switch {
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded-full border border-ice/[0.08] bg-ice/[0.03] p-0.5 light:border-ice/12 light:bg-trench;
+  }
+  .mode-switch > button {
+    @apply grid size-7 cursor-pointer place-items-center rounded-full text-ice/55 transition-colors outline-offset-1
+           hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+           aria-pressed:bg-ice/10 aria-pressed:text-ice
+           light:text-ice/65 light:hover:text-ice light:aria-pressed:bg-sea light:aria-pressed:text-white;
+  }
+  /* In the app header on phones: one icon button for the other mode, to leave room for the nav. */
+  .mode-switch-compact { @apply max-sm:border-transparent max-sm:bg-transparent max-sm:p-0; }
+  .mode-switch-compact > button { @apply max-sm:size-8 max-sm:aria-pressed:hidden; }
+
+  /* Account button in the app header (avatar + name), opens the user menu */
+  /* Same height as .mode-switch (34px): a 28px avatar in 2px padding, like the switch's pressed button */
+  .user-chip {
+    @apply flex cursor-pointer items-center gap-2 rounded-full border border-ice/[0.08] bg-ice/[0.03] p-0.5 transition-colors outline-offset-2 sm:pr-2.5
+           hover:border-ice/15 hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric
+           aria-expanded:border-ice/15 aria-expanded:bg-ice/[0.06]
+           light:border-ice/12 light:bg-trench light:hover:border-ice/20 light:aria-expanded:border-ice/20;
+  }
+  .user-chip[aria-expanded="true"] .chevron { @apply rotate-180; }
+
+  /* Dropdown menu (role="menu") and its items. Opens with a short fade; app.js handles keys and closing. */
+  .menu {
+    @apply rounded-xl border border-ice/10 bg-hull text-ice shadow-2xl shadow-shade/40 outline-none
+           transition-[opacity,translate] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none
+           light:border-ice/12 light:shadow-xl light:shadow-shade/25;
+  }
+  .menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-ice/80 transition-colors outline-none
+           hover:bg-ice/[0.06] hover:text-ice focus-visible:bg-ice/[0.08] focus-visible:text-ice
+           light:text-ice/85;
+  }
+
+  /* Dialogs */
+  .dialog {
+    @apply m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-ice/10 bg-trench p-0 text-ice shadow-2xl shadow-shade/50;
+  }
+
+  /* Small helpers */
+  .eyebrow-stat { @apply text-xs text-ice/50 light:text-ice/65; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ice) 15%, transparent) transparent; }
+
+  /* Logo that swaps with the mode: <img class="logo-for-dark"> + <img class="logo-for-light"> */
+  .logo-for-dark { display: block; }
+  .logo-for-light { display: none; }
+  [data-color-mode="light"] .logo-for-light { display: block; }
+  [data-color-mode="light"] .logo-for-dark { display: none; }
+}
+
+/* Secondary text set with text-ice/NN gets a little more opacity, so even small text keeps
+   at least 4.5:1 contrast on every surface it sits on (panels, raised controls, selected rows).
+   Same specificity as the utility and later in the layer, so hover:/aria-* variants still win.
+   Dark mode: only the faintest steps (35–45) are raised. */
+@layer utilities {
+  [class~="text-ice/35"] { color: color-mix(in oklab, var(--color-ice) 52%, transparent); }
+  [class~="text-ice/40"] { color: color-mix(in oklab, var(--color-ice) 54%, transparent); }
+  [class~="text-ice/45"] { color: color-mix(in oklab, var(--color-ice) 56%, transparent); }
+
+  /* Light mode: every step from 35 to 70 is raised. */
+  :where([data-color-mode="light"]) [class~="text-ice/35"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 64%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/40"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 65%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/45"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 66%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/50"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 67%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/55"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 69%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/60"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 72%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/65"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 75%, transparent); }
+  :where([data-color-mode="light"]) [class~="text-ice/70"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 78%, transparent); }
+}
+
+/* Light mode: live dots are graphics, not text, so they take a brighter teal than the text-safe
+   --color-aqua (#00A08E, 3.3:1 on white, enough for a non-text mark), as on AIROV. */
+:is(.pill-live, .text-aqua) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
+.live-dot.text-aqua:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: #00A08E; }
+
+/* ── Login: the risk map behind the brand panel ─────────────────────────────
+   SGR's brand moment. A survey area seen the way SGR sees it: bathymetric contours, the
+   geohazard risk AI has ranked (hex cells, low → critical), a vessel's anchor pattern, and
+   two findings with their evidence. On load a scan line passes over the map and the risk
+   cells appear behind it; then the findings come up.
+
+   Every layer shares one coordinate system: viewBox 0 0 1000 1000, sliced to fill the panel
+   (preserveAspectRatio="xMidYMid slice"). The HTML findings and the legend sit in .risk-stage,
+   a size container the same size as the maps, and are placed with --vx / --vy in map units:
+   left = 50% + (vx − 500) × max(100cqw, 100cqh) / 1000, the same maths as slice. */
+
+@property --scan {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 115%;
+}
+
+/* Depth behind the map: Signature Blue rising from the floor, a Sea Blue glow over the vessel. */
+.brand-floor {
+  background:
+    radial-gradient(85% 60% at 0% 110%, rgb(0 51 143 / 0.5), transparent 70%),
+    radial-gradient(38% 32% at 77% 38%, rgb(2 107 227 / 0.16), transparent 70%);
+}
+[data-color-mode="light"] .brand-floor {
+  background:
+    radial-gradient(85% 60% at 0% 110%, rgb(0 51 143 / 0.14), transparent 70%),
+    radial-gradient(38% 32% at 77% 38%, rgb(2 107 227 / 0.09), transparent 70%);
+}
+
+/* The scan runs once on the brand panel; its children read --scan. */
+.risk-scan { animation: risk-scan 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) 0.35s both; }
+@keyframes risk-scan { from { --scan: -8%; } to { --scan: 115%; } }
+
+/* Contours and graticule: c-minor every 1 m, c-major every 5 m, c-grid the graticule. They fade in on load. */
+.risk-contours { animation: risk-fade 1.4s ease-out both; }
+.risk-contours .c-minor { stroke: #026BE3; stroke-opacity: 0.3; }
+.risk-contours .c-major { stroke: #00CCFF; stroke-opacity: 0.28; }
+.risk-contours .c-grid  { stroke: var(--color-ice); stroke-opacity: 0.05; }
+[data-color-mode="light"] .risk-contours .c-minor { stroke-opacity: 0.2; }
+[data-color-mode="light"] .risk-contours .c-major { stroke: #00338F; stroke-opacity: 0.24; }
+[data-color-mode="light"] .risk-contours .c-grid  { stroke-opacity: 0.07; }
+@keyframes risk-fade { from { opacity: 0; } }
+
+/* Risk cells, revealed behind the scan line */
+.risk-cells {
+  mask-image: linear-gradient(90deg, #000 calc(var(--scan) - 8%), rgb(0 0 0 / 0.4) calc(var(--scan) - 1%), transparent var(--scan));
+}
+.risk-cells use { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.risk-cells .r1 { fill: var(--color-risk-low);      fill-opacity: 0.12; stroke: var(--color-risk-low);      stroke-opacity: 0.42; }
+.risk-cells .r2 { fill: var(--color-risk-medium);   fill-opacity: 0.18; stroke: var(--color-risk-medium);   stroke-opacity: 0.55; }
+.risk-cells .r3 { fill: var(--color-risk-high);     fill-opacity: 0.26; stroke: var(--color-risk-high);     stroke-opacity: 0.7; }
+.risk-cells .r4 { fill: var(--color-risk-critical); fill-opacity: 0.42; stroke: var(--color-risk-critical); stroke-opacity: 0.9; }
+[data-color-mode="light"] .risk-cells .r1 { fill-opacity: 0.1; stroke-opacity: 0.35; }
+[data-color-mode="light"] .risk-cells .r2 { fill-opacity: 0.14; stroke-opacity: 0.45; }
+
+/* The scan line: Electric Cyan, crossing the map once on load at --scan, with a soft glow */
+.scan-line {
+  position: absolute; inset-block: 0; left: var(--scan); width: 2px; translate: -1px 0; pointer-events: none;
+  background: linear-gradient(transparent, var(--color-electric) 18%, var(--color-electric) 82%, transparent);
+  box-shadow: 0 0 28px 6px color-mix(in srgb, var(--color-electric) 35%, transparent);
+  animation: scan-line 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) 0.35s both;
+}
+@keyframes scan-line { 0% { opacity: 0; } 8%, 86% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* The plan: seabed features, the anchor pattern and the findings' leader lines */
+.risk-plan .pockmark { fill: color-mix(in srgb, var(--color-abyss) 40%, transparent); stroke: var(--color-mist); stroke-opacity: 0.75; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.risk-plan .mooring  { stroke: var(--color-electric); stroke-opacity: 0.75; stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1;
+                       animation: draw 0.7s ease-out both; animation-delay: calc(1.3s + var(--i) * 60ms); }
+.risk-plan .mooring.is-conflict { stroke: var(--color-risk-high); stroke-opacity: 1; stroke-width: 1.6; }
+.risk-plan .anchor   { fill: var(--color-abyss); stroke: var(--color-electric); stroke-width: 1.5; vector-effect: non-scaling-stroke; animation: risk-fade 0.4s ease-out both; animation-delay: calc(1.8s + var(--i) * 60ms); }
+.risk-plan .anchor.is-conflict { fill: var(--color-risk-high); stroke: var(--color-risk-high); }
+.risk-plan .keepout  { fill: none; stroke: var(--color-electric); stroke-opacity: 0.4; stroke-dasharray: 3 5; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.risk-plan .vessel   { fill: var(--color-electric); }
+.risk-plan .hazard   { fill: none; stroke: var(--color-risk-critical); stroke-opacity: 0.85; stroke-dasharray: 4 4; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.risk-plan .hazard-core { fill: var(--color-risk-critical); }
+.risk-plan .leader   { stroke: var(--color-ice); stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; animation: risk-fade 0.5s ease-out both; animation-delay: var(--d); }
+.risk-plan .leader-end { fill: var(--color-ice); fill-opacity: 0.7; animation: risk-fade 0.5s ease-out both; animation-delay: var(--d); }
+[data-color-mode="light"] .risk-plan .anchor { fill: #FFFFFF; }
+[data-color-mode="light"] .risk-plan .anchor.is-conflict { fill: var(--color-risk-high); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* A ring breathes out of the critical finding and the conflicting anchor, after the scan */
+.risk-ping { transform-box: fill-box; transform-origin: center; fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke;
+             animation: risk-ping 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; animation-delay: var(--d, 3s); opacity: 0; }
+.risk-ping.is-critical { stroke: var(--color-risk-critical); }
+.risk-ping.is-high { stroke: var(--color-risk-high); }
+@keyframes risk-ping { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
+
+/* HTML on the map: findings and the legend, placed in map units */
+.risk-stage { container-type: size; }
+.map-pin {
+  --u: max(100cqw, 100cqh);
+  position: absolute;
+  left: calc(50% + (var(--vx) - 500) * var(--u) / 1000);
+  top: calc(50% + (var(--vy) - 500) * var(--u) / 1000);
+}
+.map-finding { animation: finding-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--d); }
+@keyframes finding-in { from { opacity: 0; translate: 0 6px; } }
+/* The scale bar is 100 map units: 200 m */
+.map-scale { width: calc(100 * max(100cqw, 100cqh) / 1000); }
+/* Too narrow for the findings and legend (small laptops): the map stays, the labels go */
+@container (width < 38rem) { .map-pin, .map-legend { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-scan, .risk-contours, .map-finding, .risk-plan .leader, .risk-plan .leader-end, .risk-plan .anchor { animation: none; }
+  .risk-plan .mooring { animation: none; stroke-dashoffset: 0; }
+  .scan-line, .risk-ping { display: none; }
+}
