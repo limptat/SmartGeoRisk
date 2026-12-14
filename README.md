@@ -6,10 +6,10 @@ SmartGeoRisk is an ASH brand.
 
 ## Status
 
-The folders are set up, but nothing is built yet. Work happens in the same order as AIROV:
+The folders are set up and the logo is in. Work happens in the same order as AIROV:
 
-1. **Brand.** Logo concepts, then the Logo & Branding canvas. These are artifacts on claude.ai, in the `smartgeorisk` folder.
-2. **Platform** (this repo). Add the tokens in `src/styles.css`, the logos in `assets/img/` and the fonts in `assets/fonts/`. Then build the pages.
+1. **Brand.** The logo is done: `assets/img/smartgeorisk-logo.svg` for light grounds and `smartgeorisk-logo-reversed.svg` for dark grounds. It uses the ASH colours it shares with AIROV: Sea Blue `#026BE3` and Electric Cyan `#00CCFF`, with `#F7F7F7` in the reversed version.
+2. **Platform** (this repo). Add the tokens in `src/styles.css`, the symbol and favicon in `assets/img/` and the fonts in `assets/fonts/`. Then build the pages.
 3. **Design Docs** (the `SmartGeoRisk-DesignDocs` repo). Its build scripts generate it from this repo.
 
 ## Open it
