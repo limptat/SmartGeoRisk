@@ -7,7 +7,7 @@
 
    SmartGeoRisk is an ASH product, built the same way as AIROV: the same component
    classes and token roles, with SmartGeoRisk's own surfaces, a geohazard risk scale and
-   its own brand moment (the risk map on the login page). Sea Blue, Electric
+   its own brand moment (the seabed relief on the login page). Sea Blue, Electric
    Cyan and Signature Blue are the ASH colours both products share.
 
    Colour modes: dark (default) and light. assets/js/theme.js sets
@@ -356,111 +356,52 @@
 :is(.pill-live, .text-aqua) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
 .live-dot.text-aqua:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: #00A08E; }
 
-/* ── Login: the risk map behind the brand panel ─────────────────────────────
-   SmartGeoRisk's brand moment. A survey area seen the way SmartGeoRisk sees it: bathymetric contours, the
-   geohazard risk AI has ranked (hex cells, low → critical), a vessel's anchor pattern, and
-   two findings with their evidence. On load a scan line passes over the map and the risk
-   cells appear behind it; then the findings come up.
+/* ── Login: the seabed relief behind the brand panel ─────────────────────────
+   SmartGeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective,
+   quiet and exact. 64 profiles run far to near; each is filled with the page colour (.occlude)
+   so nearer profiles hide the ones behind, and fades with distance (--o). Short lights in Electric
+   Cyan (.glint) run slowly along the profiles, one by one, each on a profile picked at random by
+   login.js. On load the profiles appear far to near (--k). Everything shares one viewBox (0 0 1000 1000), sliced to fill the panel. */
 
-   Every layer shares one coordinate system: viewBox 0 0 1000 1000, sliced to fill the panel
-   (preserveAspectRatio="xMidYMid slice"). The HTML findings and the legend sit in .risk-stage,
-   a size container the same size as the maps, and are placed with --vx / --vy in map units:
-   left = 50% + (vx − 500) × max(100cqw, 100cqh) / 1000, the same maths as slice. */
+/* The brand panel is dark chocolate in dark mode; the sign-in side keeps the slate surfaces. Redefining
+   --color-abyss here also recolours the profile fills and the headline scrim inside the panel. */
+.relief-panel:not([data-color-mode="light"] *) { --color-abyss: #100A07; }
+.relief-panel { background-color: var(--color-abyss); }
 
-@property --scan {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 115%;
-}
-
-/* Depth behind the map: Signature Blue rising from the floor, a Sea Blue glow over the vessel. */
-.brand-floor {
+/* Depth behind the terrain: a Sea Blue glow over the seamount, Signature Blue rising from the floor */
+.relief-sky {
   background:
-    radial-gradient(85% 60% at 0% 110%, rgb(0 51 143 / 0.5), transparent 70%),
-    radial-gradient(38% 32% at 77% 38%, rgb(2 107 227 / 0.16), transparent 70%);
+    radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%),
+    radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.35), transparent 70%);
 }
-[data-color-mode="light"] .brand-floor {
+[data-color-mode="light"] .relief-sky {
   background:
-    radial-gradient(85% 60% at 0% 110%, rgb(0 51 143 / 0.14), transparent 70%),
-    radial-gradient(38% 32% at 77% 38%, rgb(2 107 227 / 0.09), transparent 70%);
+    radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.1), transparent 70%),
+    radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.08), transparent 70%);
 }
 
-/* The scan runs once on the brand panel; its children read --scan. */
-.risk-scan { animation: risk-scan 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) 0.35s both; }
-@keyframes risk-scan { from { --scan: -8%; } to { --scan: 115%; } }
-
-/* Contours and graticule: c-minor every 1 m, c-major every 5 m, c-grid the graticule. They fade in on load. */
-.risk-contours { animation: risk-fade 1.4s ease-out both; }
-.risk-contours .c-minor { stroke: #026BE3; stroke-opacity: 0.3; }
-.risk-contours .c-major { stroke: #00CCFF; stroke-opacity: 0.28; }
-.risk-contours .c-grid  { stroke: var(--color-ice); stroke-opacity: 0.05; }
-[data-color-mode="light"] .risk-contours .c-minor { stroke-opacity: 0.2; }
-[data-color-mode="light"] .risk-contours .c-major { stroke: #00338F; stroke-opacity: 0.24; }
-[data-color-mode="light"] .risk-contours .c-grid  { stroke-opacity: 0.07; }
-@keyframes risk-fade { from { opacity: 0; } }
-
-/* Risk cells, revealed behind the scan line */
-.risk-cells {
-  mask-image: linear-gradient(90deg, #000 calc(var(--scan) - 8%), rgb(0 0 0 / 0.4) calc(var(--scan) - 1%), transparent var(--scan));
+/* Each profile is filled with the page colour, so nearer profiles hide the ones behind */
+.relief .occlude { fill: var(--color-abyss); }
+/* Profiles: hairlines in the line colour, fading with distance (--o), appearing far to near on load (--k) */
+.relief { --relief-line: var(--color-ice); }
+[data-color-mode="light"] .relief { --relief-line: #00338F; }
+.relief .profile {
+  fill: none; stroke: var(--relief-line); stroke-opacity: var(--o); stroke-width: 1; vector-effect: non-scaling-stroke;
+  animation: relief-in 0.9s ease-out both; animation-delay: calc(0.1s + var(--k) * 16ms);
 }
-.risk-cells use { stroke-width: 1; vector-effect: non-scaling-stroke; }
-.risk-cells .r1 { fill: var(--color-risk-low);      fill-opacity: 0.12; stroke: var(--color-risk-low);      stroke-opacity: 0.42; }
-.risk-cells .r2 { fill: var(--color-risk-medium);   fill-opacity: 0.18; stroke: var(--color-risk-medium);   stroke-opacity: 0.55; }
-.risk-cells .r3 { fill: var(--color-risk-high);     fill-opacity: 0.26; stroke: var(--color-risk-high);     stroke-opacity: 0.7; }
-.risk-cells .r4 { fill: var(--color-risk-critical); fill-opacity: 0.42; stroke: var(--color-risk-critical); stroke-opacity: 0.9; }
-[data-color-mode="light"] .risk-cells .r1 { fill-opacity: 0.1; stroke-opacity: 0.35; }
-[data-color-mode="light"] .risk-cells .r2 { fill-opacity: 0.14; stroke-opacity: 0.45; }
-
-/* The scan line: Electric Cyan, crossing the map once on load at --scan, with a soft glow */
-.scan-line {
-  position: absolute; inset-block: 0; left: var(--scan); width: 2px; translate: -1px 0; pointer-events: none;
-  background: linear-gradient(transparent, var(--color-electric) 18%, var(--color-electric) 82%, transparent);
-  box-shadow: 0 0 28px 6px color-mix(in srgb, var(--color-electric) 35%, transparent);
-  animation: scan-line 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) 0.35s both;
+/* The glints: short lights in the brand colours, Electric Cyan with a Sea Blue glow (Sea Blue in light mode).
+   login.js starts them one by one, each on a profile picked at random and placed right after it, so nearer profiles
+   still hide it. It sets the dash and the width (2 px on screen) and runs each one with Web Animations. */
+.relief .glint {
+  fill: none; stroke: var(--color-electric); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 1; opacity: 0;
+  filter: drop-shadow(0 0 3px #026BE3);
 }
-@keyframes scan-line { 0% { opacity: 0; } 8%, 86% { opacity: 0.85; } 100% { opacity: 0; } }
+[data-color-mode="light"] .relief .profile { stroke-opacity: calc(var(--o) * 0.8); }
+[data-color-mode="light"] .relief .glint { stroke: #026BE3; filter: none; }
 
-/* The plan: seabed features, the anchor pattern and the findings' leader lines */
-.risk-plan .pockmark { fill: color-mix(in srgb, var(--color-abyss) 40%, transparent); stroke: var(--color-mist); stroke-opacity: 0.75; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.risk-plan .mooring  { stroke: var(--color-electric); stroke-opacity: 0.75; stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1;
-                       animation: draw 0.7s ease-out both; animation-delay: calc(1.3s + var(--i) * 60ms); }
-.risk-plan .mooring.is-conflict { stroke: var(--color-risk-high); stroke-opacity: 1; stroke-width: 1.6; }
-.risk-plan .anchor   { fill: var(--color-abyss); stroke: var(--color-electric); stroke-width: 1.5; vector-effect: non-scaling-stroke; animation: risk-fade 0.4s ease-out both; animation-delay: calc(1.8s + var(--i) * 60ms); }
-.risk-plan .anchor.is-conflict { fill: var(--color-risk-high); stroke: var(--color-risk-high); }
-.risk-plan .keepout  { fill: none; stroke: var(--color-electric); stroke-opacity: 0.4; stroke-dasharray: 3 5; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.risk-plan .vessel   { fill: var(--color-electric); }
-.risk-plan .hazard   { fill: none; stroke: var(--color-risk-critical); stroke-opacity: 0.85; stroke-dasharray: 4 4; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-.risk-plan .hazard-core { fill: var(--color-risk-critical); }
-.risk-plan .leader   { stroke: var(--color-ice); stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; animation: risk-fade 0.5s ease-out both; animation-delay: var(--d); }
-.risk-plan .leader-end { fill: var(--color-ice); fill-opacity: 0.7; animation: risk-fade 0.5s ease-out both; animation-delay: var(--d); }
-[data-color-mode="light"] .risk-plan .anchor { fill: #FFFFFF; }
-[data-color-mode="light"] .risk-plan .anchor.is-conflict { fill: var(--color-risk-high); }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-
-/* A ring breathes out of the critical finding and the conflicting anchor, after the scan */
-.risk-ping { transform-box: fill-box; transform-origin: center; fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke;
-             animation: risk-ping 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; animation-delay: var(--d, 3s); opacity: 0; }
-.risk-ping.is-critical { stroke: var(--color-risk-critical); }
-.risk-ping.is-high { stroke: var(--color-risk-high); }
-@keyframes risk-ping { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
-
-/* HTML on the map: findings and the legend, placed in map units */
-.risk-stage { container-type: size; }
-.map-pin {
-  --u: max(100cqw, 100cqh);
-  position: absolute;
-  left: calc(50% + (var(--vx) - 500) * var(--u) / 1000);
-  top: calc(50% + (var(--vy) - 500) * var(--u) / 1000);
-}
-.map-finding { animation: finding-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--d); }
-@keyframes finding-in { from { opacity: 0; translate: 0 6px; } }
-/* The scale bar is 100 map units: 200 m */
-.map-scale { width: calc(100 * max(100cqw, 100cqh) / 1000); }
-/* Too narrow for the findings and legend (small laptops): the map stays, the labels go */
-@container (width < 38rem) { .map-pin, .map-legend { display: none; } }
+@keyframes relief-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .risk-scan, .risk-contours, .map-finding, .risk-plan .leader, .risk-plan .leader-end, .risk-plan .anchor { animation: none; }
-  .risk-plan .mooring { animation: none; stroke-dashoffset: 0; }
-  .scan-line, .risk-ping { display: none; }
+  .relief .profile { animation: none; }
+  .relief .glint { display: none; }
 }

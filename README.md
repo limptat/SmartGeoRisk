@@ -12,11 +12,11 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator: Caps Lock warning, show or hide the password, and *Forgot password?* (an administrator resets it). **Explore the demo** picks a seat: GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. A signed-in view stands in for the workspace. The brand panel is the **risk map**: contours, AI-ranked geohazard risk, an anchor pattern and two findings. |
+| `login.html` | **Sign in** with a username and password from your administrator: Caps Lock warning, show or hide the password, and *Forgot password?* (an administrator resets it). **Explore the demo** picks a seat: GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. A signed-in view stands in for the workspace. The brand panel is the **seabed relief**: a terrain wireframe in perspective, with short lights in Electric Cyan running along random lines. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
-- Watch the map on load. A scan line passes over it and the risk cells appear behind it. Then the anchor lines draw in and the two findings come up: *Shallow gas* (critical, approved by a specialist) and *Anchor A4* (high, with an AI suggestion waiting for review).
+- Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one and slowly run along random lines.
 - Sign in with any username and the password `wrong` to see the error. Any other password signs you in.
 - Press **Forgot password?**, or type in the password field with Caps Lock on.
 - Choose **Explore the demo**, pick a seat, then **Enter as …**. Use **Sign out** to start again.
@@ -24,7 +24,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. The signed-in view ends the flow until the workspace is designed.
 - The session (`sessionStorage`, `sgr.session`) holds the username, or the demo seat. The username is filled in again on the next visit in the same tab.
-- The map is illustrative: made-up bathymetry, risk cells, pockmarks and anchor pattern. It is drawn once into `login.html` as inline SVG.
+- The relief is illustrative: a made-up seabed (a seamount, a smaller knoll, a winding channel, sand waves). It is drawn once into `login.html` as inline SVG.
 
 **Assumption to confirm:** the four demo seats and their one-line descriptions come from the ASH product portfolio (December 2026).
 
@@ -62,9 +62,9 @@ SmartGeoRisk uses the same token roles and component classes as AIROV, so the AS
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login map) |
+| `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login relief) |
 | `sea` | `#026BE3` | `#026BE3` | The SmartGeoRisk wordmark; primary buttons |
-| `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; plans on the map (anchor pattern) |
+| `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; the moving lights on the login relief |
 | `aqua` | `#45D6C5` | `#00857A` | Approved / healthy |
 | `ice` | `#EEF2F6` | `#0E1726` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
 | `abyss` | `#070B12` | `#F2F5F8` | Page background |
@@ -94,13 +94,12 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 ## Login page
 
 - The layout is the same as AIROV's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
-- **The risk map** is SmartGeoRisk's brand moment. It shows a survey area the way SmartGeoRisk sees it, in four layers that share one coordinate system (`viewBox 0 0 1000 1000`, sliced to fill the panel):
-  - **Contours:** a graticule and bathymetric contours, 1 m apart, with every fifth one heavier.
-  - **Risk cells:** hex cells ranked low to critical (`r1`–`r4`), revealed behind the scan line.
-  - **The plan:** pockmarks, the shallow-gas finding, the vessel's anchor pattern (A1–A8, clockwise from north-east) and the leader lines.
-  - **HTML on top:** the legend (with a scale bar that stays true at any size) and the two findings, placed in map units with `--vx` / `--vy` (`.map-pin`).
-- The scan runs once on load (`--scan`, 2.8 s). Rings breathe out of the critical finding and the conflicting anchor. With reduced motion everything shows still.
-- The findings and legend show only when the brand panel is at least 38rem wide. On narrower panels the map stays and the labels go.
+- **The seabed relief** is SmartGeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective, quiet and exact.
+  - 64 profiles run far to near and reach the left and right edges of the panel (the far ones are continued sideways). Each is filled with the page colour, so nearer profiles hide the ones behind, and fades with distance.
+  - **Glints** (`.glint`): short lights in Electric Cyan with a Sea Blue glow (Sea Blue in light mode). `login.js` starts one every 1.5 to 2.8 s on a profile picked at random in the upper part of the panel. It crosses the visible part in 3.5 to 4.9 s, in either direction, and the next always starts before the current one fades, so there is always at least one moving light.
+  - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
+  - In dark mode the brand panel is dark chocolate (`#100A07`, `.relief-panel`); the sign-in side keeps the slate surfaces.
+  - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
 - **The entry panel** has three views: sign in, the demo seats and signed in. `login.js` swaps them and moves focus to each view's heading.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
 
@@ -113,12 +112,12 @@ Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-sec
 1. Create the app (`ng new`). Add Tailwind v4 (`npm i tailwindcss @tailwindcss/postcss`), then copy `src/styles.css` into the app's `src/styles.css`.
    Point `@source` at your templates and update the font URLs.
 2. Copy `assets/fonts` and `assets/img` into `public/`.
-3. Comments in the HTML mark the component boundaries: `<!-- ▼ app-brand-panel -->`, `<!-- ▼ app-map-finding -->` and so on. Each page JS file starts with its Angular mapping.
+3. Comments in the HTML mark the component boundaries: `<!-- ▼ app-brand-panel -->`, `<!-- ▼ app-role-picker -->` and so on. Each page JS file starts with its Angular mapping.
 
 | Prototype | Angular |
 | --- | --- |
 | `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
-| `login.html` → brand panel | `<app-brand-panel>` with `<app-risk-map>` (static SVG + CSS), `<app-map-legend>`, `<app-map-finding [finding]>` |
+| `login.html` → brand panel | `<app-brand-panel>` with `<app-seabed-relief>` (static SVG + CSS) |
 | `login.html` → demo seats | `<app-role-picker [(role)]>` |
 | `app.js` → `session` | `SessionService` (auth guard + current user) |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |

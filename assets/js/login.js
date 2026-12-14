@@ -7,12 +7,86 @@
        // type Role = 'gis-analyst' | 'geohazards-specialist' | 'marine' | 'operations-manager'
    Sign in → AuthService.signIn(username, password) → router.navigate(['/workspace'])
    Demo    → AuthService.signInDemo(role)           → router.navigate(['/workspace'])
-   The risk map is CSS only (src/styles.css, "Login: the risk map"): nothing to port but markup.
+   The seabed relief is SVG + CSS; the glints on it are moved by the code below
+   (src/styles.css, "Login: the seabed relief"): nothing to port but markup.
 
    Prototype only: any username and password sign in, except the password "wrong",
    which shows the error. The signed-in view stands in for the workspace.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
+  // Glints: short lights that start one by one, every 1.5 to 2.8 s, each crossing a relief profile picked at random
+  // in 3.5 to 4.9 s. There is always at least one; often two overlap. At most ten exist.
+  // Angular: a small directive on <app-seabed-relief>, started in afterNextRender.
+  (function glints() {
+    const MAX = 10;
+    const svg = document.querySelector('svg.relief');
+    const first = svg && svg.querySelector('.glint');
+    if (!first || !first.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Each profile's points, length along the line, and height at the centre, read once
+    const lines = [...svg.querySelectorAll('.profile')].map((el) => {
+      const n = el.getAttribute('d').slice(1).trim().split(/\s+/).map(Number);
+      const x = [], y = [], len = [0];
+      for (let i = 0; i < n.length; i += 2) { x.push(n[i]); y.push(n[i + 1]); }
+      for (let i = 1; i < x.length; i++) len.push(len[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]));
+      return { el, x, len, mid: at(x, y, 500), busy: false };
+    });
+    function at(xs, vs, x) { // value of vs where xs crosses x (xs rises left to right)
+      let i = 1;
+      while (i < xs.length - 1 && xs[i] < x) i++;
+      const t = Math.min(1, Math.max(0, (x - xs[i - 1]) / (xs[i] - xs[i - 1])));
+      return vs[i - 1] + (vs[i] - vs[i - 1]) * t;
+    }
+
+    const lights = [first];
+    // The next light always starts before the current one fades (fading starts after at least 3.1 s),
+    // so the panel is never left without a moving light.
+    function next() { setTimeout(launch, 1540 + Math.random() * 1260); }
+    function launch() {
+      let light = lights.find((g) => !g.running);
+      if (!light && lights.length < MAX) { light = first.cloneNode(); lights.push(light); }
+      if (!light || !run(light)) return setTimeout(launch, 1000);
+      next();
+    }
+
+    function run(light) {
+      const r = svg.getBoundingClientRect();
+      if (!r.width || !r.height || document.hidden) return false;
+      // The part of the viewBox on screen (preserveAspectRatio slice)
+      const s = Math.max(r.width, r.height) / 1000;
+      const x0 = 500 - r.width / 2 / s, x1 = 500 + r.width / 2 / s;
+      const y0 = 500 - r.height / 2 / s, h = r.height / s;
+      // A free profile in the upper 60% of the panel (below that the headline scrim covers it)
+      const pool = lines.filter((l) => !l.busy && l.mid > y0 + h * 0.04 && l.mid < y0 + h * 0.6);
+      if (!pool.length) return false;
+      // Spread evenly over the height of the terrain, not over the profiles (the far ones are close together)
+      const lo = Math.min(...pool.map((p) => p.mid)), hi = Math.max(...pool.map((p) => p.mid));
+      const want = lo + Math.random() * (hi - lo);
+      const l = pool.reduce((best, p) => (Math.abs(p.mid - want) < Math.abs(best.mid - want) ? p : best));
+      l.busy = true; light.running = true;
+
+      // In map units along the line: the light is 80 long and crosses the visible part, either way
+      const total = l.len[l.len.length - 1];
+      const dash = 80;
+      let from = at(l.x, l.len, x0) - dash, to = at(l.x, l.len, x1);
+      if (Math.random() < 0.5) [from, to] = [to, from];
+      light.setAttribute('d', l.el.getAttribute('d'));
+      l.el.after(light);                               // nearer profiles keep hiding it
+      light.style.strokeDasharray = `${dash} ${total + dash}`;
+      light.style.strokeWidth = (2 / s).toFixed(2);    // 2 px on screen
+      light.animate([
+        { strokeDashoffset: -from, opacity: 0 },
+        { opacity: 1, offset: 0.12 },
+        { opacity: 1, offset: 0.88 },
+        { strokeDashoffset: -to, opacity: 0 },
+      ], { duration: 3500 + Math.random() * 1350, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' })
+        .onfinish = () => { l.busy = false; light.running = false; };
+      return true;
+    }
+
+    setTimeout(launch, 1400);                          // the first one, after the profiles have appeared
+  })();
+
   const LABELS = SmartGeoRisk.ROLE_LABEL;
   const views = Object.fromEntries([...document.querySelectorAll('[data-view]')].map((el) => [el.dataset.view, el]));
 
