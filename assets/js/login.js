@@ -14,8 +14,9 @@
    which shows the error. The signed-in view stands in for the workspace.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
-  // Glints: short lights that start one by one, every 1.5 to 2.8 s, each crossing a relief profile picked at random
-  // in 3.5 to 4.9 s. There is always at least one; often two overlap. At most ten exist.
+  // Glints: short lights that start one by one, every 1.5 to 2.8 s, each on a relief profile picked at random.
+  // A light runs in and stops at a visible spot in the middle of the panel. There it draws into a glowing dot that
+  // blinks three times, then stretches back into a line and runs on and out (3.5 to 4.9 s of travel, 1.3 s stopped). There is always at least one; often two overlap. At most ten exist.
   // Angular: a small directive on <app-seabed-relief>, started in afterNextRender.
   (function glints() {
     const MAX = 10;
@@ -29,8 +30,14 @@
       const x = [], y = [], len = [0];
       for (let i = 0; i < n.length; i += 2) { x.push(n[i]); y.push(n[i + 1]); }
       for (let i = 1; i < x.length; i++) len.push(len[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]));
-      return { el, x, len, mid: at(x, y, 500), busy: false };
+      return { el, x, y, len, mid: at(x, y, 500), busy: false };
     });
+    // A point on a profile is hidden when a nearer profile (later in the SVG) passes above it there
+    function seen(l, x) {
+      const y = at(l.x, l.y, x);
+      for (let k = lines.indexOf(l) + 1; k < lines.length; k++) if (at(lines[k].x, lines[k].y, x) < y - 1) return false;
+      return true;
+    }
     function at(xs, vs, x) { // value of vs where xs crosses x (xs rises left to right)
       let i = 1;
       while (i < xs.length - 1 && xs[i] < x) i++;
@@ -39,7 +46,7 @@
     }
 
     const lights = [first];
-    // The next light always starts before the current one fades (fading starts after at least 3.1 s),
+    // The next light always starts before the current one fades (it is visible for at least 3.5 s),
     // so the panel is never left without a moving light.
     function next() { setTimeout(launch, 1540 + Math.random() * 1260); }
     function launch() {
@@ -74,13 +81,59 @@
       l.el.after(light);                               // nearer profiles keep hiding it
       light.style.strokeDasharray = `${dash} ${total + dash}`;
       light.style.strokeWidth = (2 / s).toFixed(2);    // 2 px on screen
+      // Where it stops: a spot in the middle half of the visible width that nearer profiles don't hide
+      let sx = null;
+      for (let t = 0; t < 8 && sx === null; t++) {
+        const x = x0 + (x1 - x0) * (0.25 + Math.random() * 0.5);
+        if (seen(l, x)) sx = x;
+      }
+      if (sx === null) sx = x0 + (x1 - x0) * 0.5;
+      const mid = at(l.x, l.len, sx), stop = mid - dash / 2;   // the spot, and the light's start centred on it
+
+      // The dot it turns into there (one per light, kept after it so nearer profiles hide it too)
+      if (!light.dot) {
+        light.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        light.dot.setAttribute('class', 'glint-dot');
+      }
+      const dot = light.dot;
+      light.after(dot);
+      dot.setAttribute('cx', sx.toFixed(1));
+      dot.setAttribute('cy', at(l.x, l.y, sx).toFixed(1));
+      dot.setAttribute('r', (4 / s).toFixed(2));       // 4 px on screen
+
+      // Timing: travel at the same speed as before; stopped, 0.22 s to draw into the dot, 0.9 s of blinking,
+      // 0.22 s to stretch back into the line
+      const travel = 3500 + Math.random() * 1350, morph = 220, blink = 900;
+      const d1 = travel * Math.abs(stop - from) / Math.abs(to - from), d2 = travel - d1;
+      const ms = travel + 2 * morph + blink;
+      const a = d1 / ms, a2 = (d1 + morph) / ms, b2 = (d1 + morph + blink) / ms, b = (d1 + 2 * morph + blink) / ms;
+      const full = `${dash} ${total + dash}`, none = `0 ${total + dash}`;
       light.animate([
-        { strokeDashoffset: -from, opacity: 0 },
-        { opacity: 1, offset: 0.12 },
-        { opacity: 1, offset: 0.88 },
-        { strokeDashoffset: -to, opacity: 0 },
-      ], { duration: 3500 + Math.random() * 1350, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' })
-        .onfinish = () => { l.busy = false; light.running = false; };
+        { offset: 0, strokeDashoffset: -from, strokeDasharray: full, easing: 'cubic-bezier(0.3, 0, 0.35, 1)' },  // runs in, slows down
+        { offset: a, strokeDashoffset: -stop, strokeDasharray: full, easing: 'ease-in' },          // draws into the spot
+        { offset: a2, strokeDashoffset: -mid, strokeDasharray: none },
+        { offset: b2, strokeDashoffset: -mid, strokeDasharray: none, easing: 'ease-out' },         // stretches back out
+        { offset: b, strokeDashoffset: -stop, strokeDasharray: full, easing: 'cubic-bezier(0.6, 0, 0.75, 1)' },  // runs out
+        { offset: 1, strokeDashoffset: -to, strokeDasharray: full },
+      ], { duration: ms });
+      const fadeIn = Math.min(400, d1 / 2) / ms, fadeOut = 1 - Math.min(400, d2 / 2) / ms;
+      light.animate([
+        { offset: 0, opacity: 0 }, { offset: fadeIn, opacity: 1 }, { offset: a, opacity: 1 },
+        { offset: a2, opacity: 0 }, { offset: b2, opacity: 0 },                          // the dot stands in for it
+        { offset: b, opacity: 1 }, { offset: fadeOut, opacity: 1 }, { offset: 1, opacity: 0 },
+      ], { duration: ms });
+      const q = blink / ms / 6;
+      dot.animate([
+        { offset: 0, opacity: 0, transform: 'scale(0)' },
+        { offset: a, opacity: 1, transform: 'scale(0)', easing: 'cubic-bezier(0.3, 1.4, 0.6, 1)' },  // pops up
+        { offset: a2, opacity: 1, transform: 'scale(1)' },
+        { offset: a2 + q, opacity: 0.15 }, { offset: a2 + 2 * q, opacity: 1 },          // three blinks
+        { offset: a2 + 3 * q, opacity: 0.15 }, { offset: a2 + 4 * q, opacity: 1 },
+        { offset: a2 + 5 * q, opacity: 0.15 },
+        { offset: b2, opacity: 1, transform: 'scale(1)', easing: 'ease-in' },
+        { offset: b, opacity: 1, transform: 'scale(0)' },
+        { offset: 1, opacity: 0, transform: 'scale(0)' },
+      ], { duration: ms }).onfinish = () => { l.busy = false; light.running = false; };
       return true;
     }
 

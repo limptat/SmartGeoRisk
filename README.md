@@ -16,7 +16,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
-- Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one and slowly run along random lines.
+- Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each runs in, stops and turns into a blinking dot, then runs on.
 - Sign in with any username and the password `wrong` to see the error. Any other password signs you in.
 - Press **Forgot password?**, or type in the password field with Caps Lock on.
 - Choose **Explore the demo**, pick a seat, then **Enter as …**. Use **Sign out** to start again.
@@ -96,7 +96,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 - The layout is the same as AIROV's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
 - **The seabed relief** is SmartGeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective, quiet and exact.
   - 64 profiles run far to near and reach the left and right edges of the panel (the far ones are continued sideways). Each is filled with the page colour, so nearer profiles hide the ones behind, and fades with distance.
-  - **Glints** (`.glint`): short lights in Electric Cyan with a Sea Blue glow (Sea Blue in light mode). `login.js` starts one every 1.5 to 2.8 s on a profile picked at random in the upper part of the panel. It crosses the visible part in 3.5 to 4.9 s, in either direction, and the next always starts before the current one fades, so there is always at least one moving light.
+  - **Glints** (`.glint`): short lights in Electric Cyan with a Sea Blue glow (Sea Blue in light mode). `login.js` starts one every 1.5 to 2.8 s on a profile picked at random in the upper part of the panel. It runs in from either side, stops at a visible spot in the middle of the panel and draws into a glowing dot (`.glint-dot`) that blinks three times. Then it stretches back into a line and runs on and out (3.5 to 4.9 s of travel, 1.3 s stopped). The next always starts before the current one fades, so there is always at least one moving light.
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
   - In dark mode the brand panel is dark chocolate (`#100A07`, `.relief-panel`); the sign-in side keeps the slate surfaces.
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.

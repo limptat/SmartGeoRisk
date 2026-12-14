@@ -398,10 +398,16 @@
 }
 [data-color-mode="light"] .relief .profile { stroke-opacity: calc(var(--o) * 0.8); }
 [data-color-mode="light"] .relief .glint { stroke: #026BE3; filter: none; }
+/* Where a glint stops it draws into this dot, which blinks, then stretches back into the line (login.js) */
+.relief .glint-dot {
+  fill: var(--color-electric); opacity: 0; transform-box: fill-box; transform-origin: center;
+  filter: drop-shadow(0 0 4px #026BE3) drop-shadow(0 0 2px var(--color-electric));
+}
+[data-color-mode="light"] .relief .glint-dot { fill: #026BE3; filter: drop-shadow(0 0 3px rgb(2 107 227 / 0.5)); }
 
 @keyframes relief-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .relief .profile { animation: none; }
-  .relief .glint { display: none; }
+  .relief .glint, .relief .glint-dot { display: none; }
 }
