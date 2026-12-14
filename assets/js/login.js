@@ -15,8 +15,9 @@
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   // Glints: short lights that start one by one, every 1.5 to 2.8 s, each on a relief profile picked at random.
-  // A light runs in and stops at a visible spot in the middle of the panel. There it draws into a glowing dot that
-  // blinks three times, then stretches back into a line and runs on and out (3.5 to 4.9 s of travel, 1.3 s stopped). There is always at least one; often two overlap. At most ten exist.
+  // A light runs in and its tip stops at a visible spot in the middle of the panel. Its tail catches up into a glowing
+  // dot at the tip, the dot blinks three times, then the line shoots out of the dot again, the same way, and runs on
+  // and out (3.5 to 4.9 s of travel, 1.3 s stopped). There is always at least one; often two overlap. At most ten exist.
   // Angular: a small directive on <app-seabed-relief>, started in afterNextRender.
   (function glints() {
     const MAX = 10;
@@ -88,33 +89,51 @@
         if (seen(l, x)) sx = x;
       }
       if (sx === null) sx = x0 + (x1 - x0) * 0.5;
-      const mid = at(l.x, l.len, sx), stop = mid - dash / 2;   // the spot, and the light's start centred on it
+      // Along the line: the spot, the light's start with its tip on the spot (arriving), and with its tail on the
+      // spot (leaving). Going towards higher lengths the tip is the dash's far end; the other way, its near end.
+      const fwd = to > from, spot = at(l.x, l.len, sx);
+      const arrive = fwd ? spot - dash : spot, leave = fwd ? spot : spot - dash;
 
-      // The dot it turns into there (one per light, kept after it so nearer profiles hide it too)
+      // The dot it turns into there (one per light). It sits on top of the terrain: the spot is always a visible one,
+      // and a nearer profile's fill would otherwise clip the bottom of the dot.
       if (!light.dot) {
         light.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         light.dot.setAttribute('class', 'glint-dot');
       }
       const dot = light.dot;
-      light.after(dot);
+      svg.appendChild(dot);
+      const sy = at(l.x, l.y, sx);
       dot.setAttribute('cx', sx.toFixed(1));
-      dot.setAttribute('cy', at(l.x, l.y, sx).toFixed(1));
+      dot.setAttribute('cy', sy.toFixed(1));
       dot.setAttribute('r', (4 / s).toFixed(2));       // 4 px on screen
+      // It draws into the dot, and grows back out of it, by scaling around the spot (every browser animates a scale;
+      // Safari doesn't animate the dash length)
+      light.style.transformBox = 'view-box';
+      light.style.transformOrigin = `${sx.toFixed(1)}px ${sy.toFixed(1)}px`;
 
       // Timing: travel at the same speed as before; stopped, 0.22 s to draw into the dot, 0.9 s of blinking,
       // 0.22 s to stretch back into the line
       const travel = 3500 + Math.random() * 1350, morph = 220, blink = 900;
-      const d1 = travel * Math.abs(stop - from) / Math.abs(to - from), d2 = travel - d1;
+      const run1 = Math.abs(arrive - from), run2 = Math.abs(to - leave);
+      const d1 = travel * run1 / (run1 + run2), d2 = travel - d1;
       const ms = travel + 2 * morph + blink;
       const a = d1 / ms, a2 = (d1 + morph) / ms, b2 = (d1 + morph + blink) / ms, b = (d1 + 2 * morph + blink) / ms;
-      const full = `${dash} ${total + dash}`, none = `0 ${total + dash}`;
+      const flip = a2 + 0.2 / ms;                      // while it is a dot (the line hidden), move it to the leaving side
       light.animate([
-        { offset: 0, strokeDashoffset: -from, strokeDasharray: full, easing: 'cubic-bezier(0.3, 0, 0.35, 1)' },  // runs in, slows down
-        { offset: a, strokeDashoffset: -stop, strokeDasharray: full, easing: 'ease-in' },          // draws into the spot
-        { offset: a2, strokeDashoffset: -mid, strokeDasharray: none },
-        { offset: b2, strokeDashoffset: -mid, strokeDasharray: none, easing: 'ease-out' },         // stretches back out
-        { offset: b, strokeDashoffset: -stop, strokeDasharray: full, easing: 'cubic-bezier(0.6, 0, 0.75, 1)' },  // runs out
-        { offset: 1, strokeDashoffset: -to, strokeDasharray: full },
+        { offset: 0, strokeDashoffset: -from, easing: 'cubic-bezier(0.3, 0, 0.35, 1)' },          // runs in, slows down
+        { offset: a, strokeDashoffset: -arrive },                                                  // tip on the spot
+        { offset: a2, strokeDashoffset: -arrive },
+        { offset: flip, strokeDashoffset: -leave },                                                // tail on the spot
+        { offset: b, strokeDashoffset: -leave, easing: 'cubic-bezier(0.6, 0, 0.75, 1)' },         // runs out
+        { offset: 1, strokeDashoffset: -to },
+      ], { duration: ms });
+      light.animate([
+        { offset: 0, transform: 'scale(1)' },
+        { offset: a, transform: 'scale(1)', easing: 'ease-in' },                                   // tail catches up
+        { offset: a2, transform: 'scale(0.04)' },
+        { offset: b2, transform: 'scale(0.04)', easing: 'ease-out' },                              // shoots out of the dot
+        { offset: b, transform: 'scale(1)' },
+        { offset: 1, transform: 'scale(1)' },
       ], { duration: ms });
       const fadeIn = Math.min(400, d1 / 2) / ms, fadeOut = 1 - Math.min(400, d2 / 2) / ms;
       light.animate([
