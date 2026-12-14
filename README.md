@@ -1,8 +1,8 @@
-# SGR prototype
+# SmartGeoRisk prototype
 
-This is a clickable prototype of **SmartGeoRisk AI (SGR)**, ASH's offshore geohazard and marine operations platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of **SmartGeoRisk**, ASH's offshore geohazard and marine operations platform. It is built with HTML and Tailwind CSS v4, the same way as the AIROV platform, and is set up so the pages can be moved to Angular later.
 
-SGR is the *Decide* product in the ASH portfolio. AI extracts knowledge from survey and geotechnical reports, ranks geohazard risk and supports vessel and anchor planning, all with a full audit trail. It is built for four people: the GIS analyst, the geohazards specialist, the marine captain or engineer, and the operations manager.
+SmartGeoRisk is the *Decide* product in the ASH portfolio. AI extracts knowledge from survey and geotechnical reports, ranks geohazard risk and supports vessel and anchor planning, all with a full audit trail. It is built for four people: the GIS analyst, the geohazards specialist, the marine captain or engineer, and the operations manager.
 
 ## Open it
 
@@ -58,12 +58,12 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-SGR uses the same token roles and component classes as AIROV, so the ASH products feel like one family. Sea Blue, Electric Cyan and Signature Blue are shared ASH colours. SGR has its own slate surfaces and a geohazard risk scale.
+SmartGeoRisk uses the same token roles and component classes as AIROV, so the ASH products feel like one family. Sea Blue, Electric Cyan and Signature Blue are shared ASH colours. SmartGeoRisk has its own slate surfaces and a geohazard risk scale.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login map) |
-| `sea` | `#026BE3` | `#026BE3` | The SGR wordmark; primary buttons |
+| `sea` | `#026BE3` | `#026BE3` | The SmartGeoRisk wordmark; primary buttons |
 | `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; plans on the map (anchor pattern) |
 | `aqua` | `#45D6C5` | `#00857A` | Approved / healthy |
 | `ice` | `#EEF2F6` | `#0E1726` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
@@ -94,7 +94,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 ## Login page
 
 - The layout is the same as AIROV's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
-- **The risk map** is SGR's brand moment. It shows a survey area the way SGR sees it, in four layers that share one coordinate system (`viewBox 0 0 1000 1000`, sliced to fill the panel):
+- **The risk map** is SmartGeoRisk's brand moment. It shows a survey area the way SmartGeoRisk sees it, in four layers that share one coordinate system (`viewBox 0 0 1000 1000`, sliced to fill the panel):
   - **Contours:** a graticule and bathymetric contours, 1 m apart, with every fifth one heavier.
   - **Risk cells:** hex cells ranked low to critical (`r1`–`r4`), revealed behind the scan line.
   - **The plan:** pockmarks, the shallow-gas finding, the vessel's anchor pattern (A1–A8, clockwise from north-east) and the leader lines.
@@ -105,7 +105,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
-`panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for SGR `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
+`panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for SmartGeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
 
 ## Moving to Angular

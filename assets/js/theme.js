@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   SGR colour mode — dark (default) or light
+   SmartGeoRisk colour mode — dark (default) or light
 
    Load this in <head>, before the stylesheet, so a page never flashes the
    wrong mode. It sets data-color-mode on <html>; the colour tokens in
@@ -70,5 +70,5 @@
     if (event.key === KEY && MODES.includes(event.newValue) && event.newValue !== get()) apply(event.newValue);
   });
 
-  window.SGR = { ...(window.SGR || {}), colorMode: { get, set, toggle, subscribe } };
+  window.SmartGeoRisk = { ...(window.SmartGeoRisk || {}), colorMode: { get, set, toggle, subscribe } };
 })();

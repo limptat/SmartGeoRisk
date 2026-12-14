@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   SGR shared runtime (prototype)
+   SmartGeoRisk shared runtime (prototype)
 
    Angular mapping
      session     → SessionService (auth guard + current user)
@@ -9,7 +9,7 @@
 (() => {
   const KEY = 'sgr.session';
 
-  // The four seats SmartGeoRisk AI is built for (ASH product portfolio, December 2026).
+  // The four seats SmartGeoRisk is built for (ASH product portfolio, December 2026).
   const ROLE_LABEL = {
     'gis-analyst': 'GIS analyst',
     'geohazards-specialist': 'Geohazards specialist',
@@ -26,5 +26,5 @@
     clear() { try { sessionStorage.removeItem(KEY); } catch {} },
   };
 
-  window.SGR = { ...(window.SGR || {}), ROLE_LABEL, session };
+  window.SmartGeoRisk = { ...(window.SmartGeoRisk || {}), ROLE_LABEL, session };
 })();

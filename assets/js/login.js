@@ -13,7 +13,7 @@
    which shows the error. The signed-in view stands in for the workspace.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
-  const LABELS = SGR.ROLE_LABEL;
+  const LABELS = SmartGeoRisk.ROLE_LABEL;
   const views = Object.fromEntries([...document.querySelectorAll('[data-view]')].map((el) => [el.dataset.view, el]));
 
   function show(name) {
@@ -59,7 +59,7 @@
   });
 
   // Returning user (this browser session): prefill the username
-  const previous = SGR.session.get();
+  const previous = SmartGeoRisk.session.get();
   if (previous && !previous.demo && previous.user) fields.username.value = previous.user;
 
   // Caps Lock warning on the password field
@@ -113,7 +113,7 @@
         fields.password.focus();
         return;
       }
-      SGR.session.set({ user, demo: false });
+      SmartGeoRisk.session.set({ user, demo: false });
       done(`Welcome, ${user}.`);
     }, 900);
   });
@@ -133,7 +133,7 @@
     setBusy(demoBtn, true, 'Entering…');
     setTimeout(() => {
       setBusy(demoBtn, false, demoLabel());
-      SGR.session.set({ role: role(), demo: true });
+      SmartGeoRisk.session.set({ role: role(), demo: true });
       done(`You’re in the demo as ${LABELS[role()]}.`);
     }, 700);
   });
@@ -144,7 +144,7 @@
     show('done');
   }
   document.querySelector('[data-signout]').addEventListener('click', () => {
-    SGR.session.clear();
+    SmartGeoRisk.session.clear();
     form.reset();
     touched = false;
     Object.keys(fields).forEach((name) => showFieldError(name, false));

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SmartGeoRisk AI</title>
-  <meta name="claude:search" content="Login page of SmartGeoRisk AI (SGR), an offshore geohazard and marine operations platform by ASH. Sign in with a username and password from your administrator, or explore the demo as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. The brand panel is an animated seabed risk map with contours, AI-ranked hex risk cells, an anchor pattern and two findings, in dark and light mode." />
+  <title>SmartGeoRisk</title>
+  <meta name="claude:search" content="Login page of SmartGeoRisk, an offshore geohazard and marine operations platform by ASH. Sign in with a username and password from your administrator, or explore the demo as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. The brand panel is an animated seabed risk map with contours, AI-ranked hex risk cells, an anchor pattern and two findings, in dark and light mode." />
   <meta name="theme-color" content="#070B12" />
 
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
@@ -20,7 +20,7 @@
   <main class="grid min-h-dvh grid-rows-[auto_1fr] lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
 
     <!-- ▼ app-brand-panel: the risk map. The scan (--scan) runs once on this section; the maps and the scan line read it. -->
-    <section class="risk-scan relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="SmartGeoRisk AI">
+    <section class="risk-scan relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="SmartGeoRisk">
 
       <!-- Depth: Signature Blue rising from the floor, a Sea Blue glow over the vessel -->
       <div class="brand-floor absolute inset-0 -z-20"></div>
@@ -152,8 +152,8 @@
 
       <!-- ▼ app-logo -->
       <a href="login.html" class="block w-fit rounded-sm outline-offset-[6px] focus-visible:outline-2 focus-visible:outline-electric">
-        <img src="assets/img/sgr-logo-reversed.svg" alt="SmartGeoRisk AI" class="logo-for-dark h-12 w-auto lg:h-16" />
-        <img src="assets/img/sgr-logo.svg" alt="SmartGeoRisk AI" class="logo-for-light h-12 w-auto lg:h-16" />
+        <img src="assets/img/sgr-logo-reversed.svg" alt="SmartGeoRisk" class="logo-for-dark h-12 w-auto lg:h-16" />
+        <img src="assets/img/sgr-logo.svg" alt="SmartGeoRisk" class="logo-for-light h-12 w-auto lg:h-16" />
       </a>
       <!-- ▲ app-logo -->
 
@@ -190,7 +190,7 @@
 
         <!-- ▼ View: sign in. Username and password from the organisation's administrator. -->
         <div data-view="signin">
-          <h1 tabindex="-1" data-view-heading class="text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">SmartGeoRisk AI</h1>
+          <h1 tabindex="-1" data-view-heading class="text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">SmartGeoRisk</h1>
           <p class="mt-2 text-base text-ice/65">Offshore geohazard risk · Marine operations planning</p>
 
           <form class="mt-[calc(1.25rem_+_var(--fit)*20/208)] space-y-[calc(1.125rem_+_var(--fit)*10/208)]" data-signin-form novalidate>
@@ -250,7 +250,7 @@
                 <span data-error-text>Enter your password.</span>
               </p>
               <p id="forgot-note" class="mt-2.5 hidden rounded-lg bg-ice/[0.05] px-3.5 py-3 text-sm leading-snug text-ice/70 light:bg-ice/[0.04]" data-forgot-note>
-                Your administrator manages SmartGeoRisk AI accounts. Ask them to reset your password.
+                Your administrator manages SmartGeoRisk accounts. Ask them to reset your password.
               </p>
             </div>
 
@@ -275,7 +275,7 @@
         </div>
         <!-- ▲ View: sign in -->
 
-        <!-- ▼ View: demo. Pick one of the four seats SmartGeoRisk AI is built for. -->
+        <!-- ▼ View: demo. Pick one of the four seats SmartGeoRisk is built for. -->
         <div data-view="demo" hidden>
           <button type="button" data-back class="btn btn-ghost btn-sm -ml-3">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
