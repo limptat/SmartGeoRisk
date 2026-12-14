@@ -59,6 +59,7 @@
   --color-abyss: #070B12;      /* page background */
   --color-trench: #0D131D;     /* panels */
   --color-hull: #151D2A;       /* raised controls, menus */
+  --color-chocolate: #100A07;  /* dark chocolate, the same in both modes: a warm brand ground (the login brand panel in dark mode) */
 
   /* Functional colours */
   --color-warn: #F5B544;       /* waiting, caution */
@@ -365,7 +366,7 @@
 
 /* The brand panel is dark chocolate in dark mode; the sign-in side keeps the slate surfaces. Redefining
    --color-abyss here also recolours the profile fills and the headline scrim inside the panel. */
-.relief-panel:not([data-color-mode="light"] *) { --color-abyss: #100A07; }
+.relief-panel:not([data-color-mode="light"] *) { --color-abyss: var(--color-chocolate); }
 .relief-panel { background-color: var(--color-abyss); }
 
 /* Depth behind the terrain: a Sea Blue glow over the seamount, Signature Blue rising from the floor */

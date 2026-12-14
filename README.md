@@ -70,6 +70,7 @@ Smart GeoRisk uses the same token roles and component classes as AIROV, so the A
 | `abyss` | `#070B12` | `#F2F5F8` | Page background |
 | `trench` | `#0D131D` | `#FFFFFF` | Panels |
 | `hull` | `#151D2A` | `#FFFFFF` | Raised controls, menus |
+| `chocolate` | `#100A07` | `#100A07` | Dark chocolate: a warm brand ground, the same in both modes. The login brand panel in dark mode |
 | `warn` | `#F5B544` | `#875400` | Waiting, caution |
 | `alert` | `#FF7A85` | `#C8323F` | Errors, destructive actions |
 | `mist` | `#8E9BAE` | `#5B6779` | Neutral metadata, seabed features |
@@ -98,7 +99,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
   - 64 profiles run far to near and reach the left and right edges of the panel (the far ones are continued sideways). Each is filled with the page colour, so nearer profiles hide the ones behind, and fades with distance.
   - **Glints** (`.glint`): short lights in Electric Cyan with a Sea Blue glow (Sea Blue in light mode). `login.js` starts one every 1.5 to 2.8 s on a profile picked at random in the upper part of the panel. It runs in from either side, and its tip stops at a visible spot in the middle of the panel. Its tail catches up into a glowing dot at the tip (`.glint-dot`), which blinks three times. Then the line shoots out of the dot again, the same way, and runs on and out (3.5 to 4.9 s of travel, 1.3 s stopped). The next always starts before the current one fades, so there is always at least one moving light.
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
-  - In dark mode the brand panel is dark chocolate (`#100A07`, `.relief-panel`); the sign-in side keeps the slate surfaces.
+  - In dark mode the brand panel is dark chocolate (`color-chocolate`, `.relief-panel`); the sign-in side keeps the slate surfaces.
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
 - **The entry panel** has three views: sign in, the demo seats and signed in. `login.js` swaps them and moves focus to each view's heading.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
