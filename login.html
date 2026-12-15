@@ -189,7 +189,7 @@
            lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, only this panel scrolls.
            sm–lg, stacked:       0 at 832px tall, full from 1040px.
            phones:               0 at 840px tall, up to 72px.
-         Three views share the panel: sign in, the demo seats, and signed in. login.js swaps them. -->
+         Two views share the panel: sign in and the demo seats. login.js swaps them; signing in opens home.html. -->
     <section class="scroll-thin relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:px-14
                     [--fit:clamp(0px,100dvh_-_52.5rem,4.5rem)] sm:[--fit:clamp(0px,100dvh_-_52rem,13rem)] lg:[--fit:clamp(0px,100dvh_-_45rem,13rem)]
                     py-[calc(1.25rem_+_var(--fit)*36/208)] light:border-ice/10">
@@ -386,19 +386,6 @@
         </div>
         <!-- ▲ View: demo -->
 
-        <!-- ▼ View: signed in. The prototype ends here until the workspace is designed. -->
-        <div data-view="done" hidden>
-          <span class="grid size-12 place-items-center rounded-full bg-aqua/12 text-aqua">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          </span>
-          <h1 tabindex="-1" data-view-heading class="mt-5 text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">Signed in</h1>
-          <p class="mt-2 text-base text-ice/65" data-done-text>Welcome.</p>
-          <p class="mt-6 rounded-xl border border-dashed border-ice/15 px-4 py-3.5 text-sm leading-relaxed text-ice/60 light:border-ice/20">
-            Prototype: the workspace is the next page to design.
-          </p>
-          <button type="button" data-signout class="btn btn-secondary btn-lg mt-6 w-full">Sign out</button>
-        </div>
-        <!-- ▲ View: signed in -->
       </div>
 
       <footer class="mx-auto mt-[calc(1rem_+_var(--fit)*32/208)] flex w-full max-w-[26rem] items-center justify-center gap-2 text-sm text-ice/45">

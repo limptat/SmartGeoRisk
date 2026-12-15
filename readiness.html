@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 1 of a Smart GeoRisk study: data readiness. Shows the evidence gate (mandatory and conditional datasets with grades A to D), the dataset catalogue and survey uploads held in quarantine until a named person releases them. Says plainly what blocks a governed screening." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: readiness.html  →  Angular: pages/study/data (DataPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="data">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 1 of 7</p>
+          <h1 class="page-title mt-1">Data</h1>
+          <p class="page-lede">Check the study has the data it needs, and that it's fit to use. A screening is only governed when every mandatory item is valid.</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2" data-actions></div>
+      </div>
+
+      <!-- ▼ What blocks a governed run, in one place -->
+      <div class="callout callout-alert mt-6" role="status">
+        <svg class="mt-0.5 size-5 shrink-0 text-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-ice">Governed screening is blocked by 3 missing datasets</p>
+          <p class="mt-0.5 text-ice/75">Pipelines and cables, structures and wellheads (both mandatory), and geotechnical data (conditional). Missing data is never treated as safe, so until they're in, every result is illustrative.</p>
+        </div>
+      </div>
+
+      <!-- ▼ Summary -->
+      <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-summary></dl>
+
+      <!-- ▼ Tabs: evidence gate, datasets, uploads -->
+      <div class="mt-8 flex gap-6 border-b border-ice/[0.08] light:border-ice/12" role="tablist" aria-label="Data" data-tabs>
+        <button type="button" role="tab" class="tab" id="tab-gate" data-tab="gate" aria-controls="panel-gate">Evidence gate <span class="chip-count" data-n="gate"></span></button>
+        <button type="button" role="tab" class="tab" id="tab-datasets" data-tab="datasets" aria-controls="panel-datasets">Datasets <span class="chip-count" data-n="datasets"></span></button>
+        <button type="button" role="tab" class="tab" id="tab-uploads" data-tab="uploads" aria-controls="panel-uploads">Uploads <span class="chip-count" data-n="uploads"></span></button>
+      </div>
+
+      <!-- ▼ app-evidence-gate: what a governed run needs, and where it stands -->
+      <section id="panel-gate" role="tabpanel" aria-labelledby="tab-gate" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="panel min-w-0 overflow-hidden">
+          <div class="panel-head">
+            <div><h2 class="panel-title">What a governed run needs</h2><p class="panel-sub">Every mandatory item must be valid. Conditional items count when the study uses them.</p></div>
+          </div>
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl [&_td]:align-middle">
+              <thead><tr><th scope="col">Item</th><th scope="col">Need</th><th scope="col">Grade</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+              <tbody data-gate></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="panel self-start p-5">
+          <h2 class="panel-title">Evidence grades</h2>
+          <p class="panel-sub">A result is only as confident as the weakest grade it depends on.</p>
+          <ul class="mt-4 space-y-3 text-sm" data-grades></ul>
+        </aside>
+      </section>
+
+      <!-- ▼ app-dataset-catalogue -->
+      <section id="panel-datasets" role="tabpanel" aria-labelledby="tab-datasets" class="mt-6" hidden>
+        <div class="panel overflow-hidden">
+          <div class="panel-head">
+            <div><h2 class="panel-title">Datasets in this study</h2><p class="panel-sub">All acquired on 1 May 2013 and released from survey package PKG-F5794E6A.</p></div>
+            <div class="relative w-full sm:w-72">
+              <label for="ds-search" class="sr-only">Search datasets</label>
+              <input id="ds-search" type="search" class="field" placeholder="Search datasets" data-ds-search />
+            </div>
+          </div>
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th scope="col">Dataset</th><th scope="col">Status</th><th scope="col">Grade</th><th scope="col">Type</th><th scope="col">Used for</th><th scope="col">ID</th></tr></thead>
+              <tbody data-datasets></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ▼ app-uploads: checked, held in quarantine, then released by a named person -->
+      <section id="panel-uploads" role="tabpanel" aria-labelledby="tab-uploads" class="mt-6" hidden>
+        <div class="callout callout-info mb-4">
+          <svg class="mt-0.5 size-5 shrink-0 text-electric light:text-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <p class="text-ice/80">Every upload is checked on the server and held in quarantine until a named person releases it. Released data goes into the study's working copy, <span class="font-mono text-[13px]">USR-OFF-24ADE6</span>, so the original survey data never changes.</p>
+        </div>
+        <div class="panel overflow-hidden">
+          <div class="panel-head"><h2 class="panel-title">Uploads</h2></div>
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl [&_td]:align-middle">
+              <thead><tr><th scope="col">Package</th><th scope="col">Checks</th><th scope="col">Status</th><th scope="col">Uploaded</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody data-uploads></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <!-- ▼ Upload data -->
+  <dialog class="dialog w-[min(38rem,calc(100vw-2rem))]" aria-labelledby="upload-title" data-upload-dialog>
+    <form method="dialog" data-upload-form>
+      <div class="flex items-start justify-between gap-4 border-b border-ice/[0.08] px-6 py-5">
+        <div><h2 id="upload-title" class="text-lg font-semibold">Upload data</h2><p class="mt-1 text-sm text-ice/60">It's checked, then held in quarantine until someone releases it.</p></div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-dialog aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="space-y-5 px-6 py-5">
+        <fieldset>
+          <legend class="field-label">What are you uploading?</legend>
+          <div class="mt-2 grid gap-2" data-kinds>
+            <label class="flex cursor-pointer gap-3 rounded-xl border border-ice/12 p-3.5 hover:border-ice/25 has-checked:border-electric/70 has-checked:bg-sea/10 light:has-checked:border-sea light:has-checked:bg-sea/[0.06] has-focus-visible:outline-2 has-focus-visible:outline-electric">
+              <input type="radio" name="kind" value="package" class="sr-only" checked />
+              <span><span class="block font-semibold">Survey package</span><span class="block text-sm text-ice/60">One .zip with an SSDM v2 delivery (Esri file geodatabase), with or without reports.</span></span>
+            </label>
+            <label class="flex cursor-pointer gap-3 rounded-xl border border-ice/12 p-3.5 hover:border-ice/25 has-checked:border-electric/70 has-checked:bg-sea/10 light:has-checked:border-sea light:has-checked:bg-sea/[0.06] has-focus-visible:outline-2 has-focus-visible:outline-electric">
+              <input type="radio" name="kind" value="single" class="sr-only" />
+              <span><span class="block font-semibold">Single dataset</span><span class="block text-sm text-ice/60">A vector or raster layer: GeoJSON, GeoPackage, zipped shapefile, CSV (lon/lat) or GeoTIFF.</span></span>
+            </label>
+          </div>
+        </fieldset>
+        <div data-fills>
+          <label for="up-fills" class="field-label">Fills this gap <span class="font-normal text-ice/45">(optional)</span></label>
+          <select id="up-fills" name="fills" class="field mt-1.5">
+            <option value="">Not for a gap</option>
+            <option>Pipelines and cables</option>
+            <option>Structures and wellheads</option>
+            <option>Geotechnical data (CPT / boreholes)</option>
+            <option>Safety zones, habitat and restricted areas</option>
+          </select>
+        </div>
+        <div>
+          <p class="field-label">File</p>
+          <label class="mt-1.5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-ice/20 px-4 py-7 text-center text-sm text-ice/65 hover:border-ice/35 has-focus-visible:outline-2 has-focus-visible:outline-electric">
+            <svg class="size-6 text-ice/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
+            <span><span class="font-medium text-electric light:text-sea">Choose a file</span> or drop it here</span>
+            <span class="text-xs text-ice/50" data-file-name>Up to 50 MB. Any CRS: it's re-projected to EPSG:32631. It must lie inside the study area.</span>
+            <input type="file" name="file" class="sr-only" data-file />
+          </label>
+        </div>
+      </div>
+      <div class="flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="upload">Upload and check</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ▼ Release an upload -->
+  <dialog class="dialog" aria-labelledby="release-title" data-release-dialog>
+    <form method="dialog" data-release-form>
+      <div class="px-6 pt-6">
+        <h2 id="release-title" class="text-lg font-semibold">Release <span class="font-mono" data-release-id></span>?</h2>
+        <p class="mt-2 text-sm leading-relaxed text-ice/70">It goes into the working copy <span class="font-mono text-[13px]">USR-OFF-24ADE6</span> and can be used in screening. Your name, the reason and the QC result are recorded.</p>
+        <label for="release-reason" class="field-label mt-5">Reason</label>
+        <textarea id="release-reason" name="reason" rows="2" class="field mt-1.5 h-auto py-2" placeholder="e.g. Checked against the survey report, fit for screening" required></textarea>
+      </div>
+      <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="release">Release</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/readiness.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fleet library · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Fleet library in the Smart GeoRisk Platform: cards for vessels, rigs and barges with size, draft, mooring mode, number of mooring lines and anchor type, filters and search, a button to plan with a unit and a form to add one." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: fleet.html  →  Angular: pages/marine/fleet (FleetLibraryPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="fleet">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="page-title">Fleet library</h1>
+          <p class="page-lede">The vessels, rigs and barges you can plan with, and how each one moors. The units here are synthetic demonstration configurations, not manufacturer specifications.</p>
+        </div>
+        <div class="flex shrink-0 gap-2" data-actions></div>
+      </div>
+
+      <!-- ▼ Filters -->
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Type" data-kind-filter></div>
+        <div class="w-full sm:w-72">
+          <label for="fleet-search" class="sr-only">Search the fleet</label>
+          <input id="fleet-search" type="search" class="field" placeholder="Search by name or class" data-search />
+        </div>
+      </div>
+
+      <!-- ▼ app-fleet-cards -->
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-cards></div>
+      <div data-empty hidden></div>
+    </div>
+  </main>
+
+  <!-- ▼ Add a unit -->
+  <dialog class="dialog" aria-labelledby="spec-title" data-spec-dialog>
+    <form method="dialog" data-spec-form>
+      <div class="flex items-start justify-between gap-4 border-b border-ice/[0.08] px-6 py-5">
+        <div><h2 id="spec-title" class="text-lg font-semibold">Add a unit</h2><p class="mt-1 text-sm text-ice/60">A mooring engineer checks the specification before the unit can be used in a plan.</p></div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-dialog aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="space-y-4 px-6 py-5">
+        <div><label for="spec-name" class="field-label">Name</label><input id="spec-name" name="name" class="field mt-1.5" required /></div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><label for="spec-kind" class="field-label">Type</label><select id="spec-kind" name="kind" class="field mt-1.5"><option value="vessel">Vessel</option><option value="rig">Rig</option><option value="barge">Barge</option></select></div>
+          <div><label for="spec-lines" class="field-label">Mooring lines</label><input id="spec-lines" name="lines" type="number" min="0" max="16" value="8" class="field mt-1.5" /></div>
+        </div>
+        <div><label for="spec-file" class="field-label">Specification <span class="font-normal text-ice/45">(PDF or CSV)</span></label><input id="spec-file" name="file" type="file" class="field mt-1.5 pt-2" /></div>
+      </div>
+      <div class="flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="add">Add for checking</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/fleet.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

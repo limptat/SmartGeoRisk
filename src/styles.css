@@ -332,6 +332,126 @@
   [data-color-mode="light"] .logo-for-dark { display: none; }
 }
 
+/* ── Workspace (every page after login) ─────────────────────────────────────
+   The same shell as AIROV (sticky header, nav links, user menu), plus Smart GeoRisk's own context bar:
+   on study pages it names the study and shows the seven workflow steps, each with its state. */
+@layer components {
+  /* Page heading: eyebrow, title, one sentence on what the page is for, actions on the right */
+  .page-eyebrow { @apply text-[13px] font-medium text-ice/55 light:text-ice/65; }
+  .page-title { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]; }
+  .page-lede { @apply mt-2 max-w-3xl text-base leading-relaxed text-pretty text-ice/65; }
+
+  /* Context bar steps: like .nav-link, a full-height link with an underline for the current step */
+  .step-link {
+    @apply relative flex h-12 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-ice/60 transition-colors
+           outline-offset-[-8px] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+           after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-transparent hover:after:bg-ice/20
+           aria-[current=page]:text-ice aria-[current=page]:after:bg-electric
+           light:text-ice/72 light:aria-[current=page]:after:bg-sea;
+  }
+  .step-num {
+    @apply grid size-5 shrink-0 place-items-center rounded-full border border-ice/20 font-mono text-[11px] text-ice/70 light:border-ice/25;
+  }
+  .step-link[aria-current="page"] .step-num { @apply border-electric bg-electric text-abyss light:border-sea light:bg-sea light:text-white; }
+
+  /* State marks for steps, checks and tasks: the same four everywhere. Colour is never the only cue: each has its own shape. */
+  .state-mark { @apply inline-grid size-4 shrink-0 place-items-center rounded-full; }
+  .state-done { @apply bg-aqua/15 text-aqua; }
+  .state-attention { @apply bg-warn/15 text-warn; }
+  .state-blocked { @apply bg-alert/15 text-alert; }
+  .state-todo { @apply border border-dashed border-ice/30 text-ice/40; }
+
+  /* Small pills for tables and dense lists */
+  .pill-sm { @apply h-6 gap-1.5 px-2.5 text-xs; }
+  .pill-info { @apply border-electric/30 bg-electric/10 text-electric light:border-sea/30 light:bg-sea/[0.07] light:text-sea; }
+  /* Hatched pill for "no data" and "unknown": never shown in a colour that could read as safe */
+  .pill-unknown {
+    @apply border-dashed border-ice/25 text-ice/70 light:text-ice/80;
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ice) 9%, transparent) 0 2px, transparent 2px 6px);
+  }
+
+  /* Panel header with a title and optional actions */
+  .panel-head { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10; }
+  .panel-sub { @apply mt-0.5 text-sm text-ice/55; }
+
+  /* Tables */
+  .tbl { @apply w-full border-collapse text-left text-sm; }
+  .tbl th { @apply sticky top-0 z-[1] bg-trench px-4 py-2.5 text-xs font-medium whitespace-nowrap text-ice/55 shadow-[inset_0_-1px_0] shadow-ice/[0.08] light:text-ice/70 light:shadow-ice/12; }
+  .tbl td { @apply border-t border-ice/[0.06] px-4 py-3 align-top light:border-ice/[0.09]; }
+  .tbl tbody tr:first-child td { @apply border-t-0; }
+  .tbl tbody tr[data-row] { @apply cursor-pointer transition-colors hover:bg-ice/[0.03] aria-selected:bg-sea/10 light:aria-selected:bg-sea/[0.06]; }
+  .tbl .num { @apply text-right font-mono tabular-nums; }
+  .tbl tbody th { @apply static border-t border-ice/[0.06] bg-transparent px-4 py-3 text-left text-sm font-medium whitespace-nowrap text-ice/70 shadow-none light:border-ice/[0.09]; }
+  .tbl tbody tr:first-child th { @apply border-t-0; }
+
+  /* Callouts: one sentence of what is going on, one of what to do */
+  .callout { @apply flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm leading-relaxed; }
+  .callout-info { @apply border-electric/25 bg-electric/[0.06] light:border-sea/25 light:bg-sea/[0.05]; }
+  .callout-warn { @apply border-warn/30 bg-warn/[0.07]; }
+  .callout-alert { @apply border-alert/30 bg-alert/[0.07]; }
+  .callout-ok { @apply border-aqua/30 bg-aqua/[0.07]; }
+
+  /* Filter chips (aria-pressed) and segmented controls */
+  .chip {
+    @apply inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-ice/12 bg-ice/[0.03] px-3 text-[13px] font-medium whitespace-nowrap text-ice/75 transition-colors
+           outline-offset-2 hover:border-ice/25 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric
+           aria-pressed:border-electric/60 aria-pressed:bg-sea/15 aria-pressed:text-ice
+           light:border-ice/15 light:bg-trench light:aria-pressed:border-sea light:aria-pressed:bg-sea/[0.08];
+  }
+  .chip-count { @apply font-mono text-xs text-ice/50; }
+
+  /* Key–value list in a panel */
+  .kv { @apply grid grid-cols-[minmax(7rem,auto)_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm; }
+  .kv dt { @apply text-ice/55 light:text-ice/65; }
+  .kv dd { @apply min-w-0 text-ice; }
+
+  /* Figures in summary tiles */
+  .stat-value { @apply mt-1 font-mono text-2xl leading-none text-ice tabular-nums; }
+
+  /* Inline link */
+  .link { @apply cursor-pointer rounded-sm font-medium text-electric underline-offset-2 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea; }
+
+  /* Count badge on an icon button */
+  .badge-dot { @apply absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-alert px-1 font-mono text-[10px] leading-none font-semibold text-white ring-2 ring-abyss; }
+
+  /* Empty state */
+  .empty { @apply flex flex-col items-center px-6 py-10 text-center; }
+  .empty-icon { @apply grid size-12 place-items-center rounded-2xl bg-ice/[0.05] text-ice/50 light:bg-ice/[0.04]; }
+
+  /* Right-hand drawer (the assistant) */
+  .drawer {
+    @apply fixed inset-y-0 right-0 z-[70] flex w-[min(28rem,100vw)] flex-col border-l border-ice/10 bg-hull text-ice shadow-2xl shadow-shade/50
+           transition-transform duration-300 ease-out motion-reduce:transition-none light:border-ice/12;
+  }
+  .drawer[aria-hidden="true"] { @apply pointer-events-none translate-x-full; }
+
+  /* Hazard intensity (what is there and how severe) is a sequential amber scale, kept apart from the risk scale
+     and from "no data", which is hatched. */
+  .haz-1 { color: var(--color-risk-medium); }
+  .haz-2 { color: var(--color-risk-high); }
+  .haz-3 { color: var(--color-risk-critical); }
+  .swatch { @apply inline-block size-3 shrink-0 rounded-[3px] bg-current; }
+  .swatch-nodata {
+    @apply inline-block size-3 shrink-0 rounded-[3px] border border-ice/40;
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ice) 45%, transparent) 0 1px, transparent 1px 3px);
+  }
+
+  /* Watermark for illustrative results: on every map and result table that isn't governed */
+  .watermark { @apply pointer-events-none absolute inset-0 grid place-items-center overflow-hidden select-none; }
+  .watermark > span { @apply -rotate-[18deg] text-[clamp(1.5rem,4vw,3rem)] font-semibold tracking-[0.2em] whitespace-nowrap text-ice/[0.05] uppercase light:text-ice/[0.06]; }
+}
+
+/* Map (inline SVG, drawn by map.js) */
+.sgr-map { --map-sea: #0B1420; --map-land: #1A2230; --map-land-line: rgb(238 242 246 / 0.22); --map-label: rgb(238 242 246 / 0.55); }
+[data-color-mode="light"] .sgr-map { --map-sea: #E4ECF3; --map-land: #F7F7F4; --map-land-line: rgb(14 23 38 / 0.25); --map-label: rgb(14 23 38 / 0.6); }
+.sgr-map > svg { display: block; width: 100%; height: 100%; touch-action: none; }
+.sgr-map .grab { cursor: grab; }
+.sgr-map .grab:active { cursor: grabbing; }
+.sgr-map .nodata { fill: url(#sgr-hatch); }
+.sgr-map .anchor-handle { cursor: grab; }
+.sgr-map .anchor-handle:focus-visible { outline: none; }
+.sgr-map .anchor-handle:focus-visible circle.ring { stroke: var(--color-electric); stroke-width: 3; }
+
 /* Secondary text set with text-ice/NN gets a little more opacity, so even small text keeps
    at least 4.5:1 contrast on every surface it sits on (panels, raised controls, selected rows).
    Same specificity as the utility and later in the layer, so hover:/aria-* variants still win.
@@ -403,6 +523,7 @@
    grows out of it again (login.js) */
 .relief .glint-dot { fill: var(--color-electric); opacity: 0; filter: drop-shadow(0 0 4px #026BE3); }
 [data-color-mode="light"] .relief .glint-dot { fill: #026BE3; filter: drop-shadow(0 0 3px rgb(2 107 227 / 0.5)); }
+
 /* What the dot builds: a small line drawing of an offshore structure (nine, see BUILDS in login.js) that draws itself from the dot,
    holds and fades away (login.js draws it in with stroke-dashoffset over pathLength 1) */
 .relief .glint-build {
@@ -410,7 +531,6 @@
   stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 3px #026BE3);
 }
 [data-color-mode="light"] .relief .glint-build { stroke: #026BE3; filter: none; }
-
 @keyframes relief-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

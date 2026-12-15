@@ -1,17 +1,17 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Login page (prototype)
    Angular: LoginPageComponent with two Reactive Forms and a view signal
-     view = signal<'signin' | 'demo' | 'done'>('signin');
+     view = signal<'signin' | 'demo'>('signin');
      signin = fb.group({ username: ['', Validators.required], password: ['', Validators.required] });
      demo = fb.group({ role: ['geohazards-specialist' as Role] });
        // type Role = 'gis-analyst' | 'geohazards-specialist' | 'marine' | 'operations-manager'
-   Sign in → AuthService.signIn(username, password) → router.navigate(['/workspace'])
-   Demo    → AuthService.signInDemo(role)           → router.navigate(['/workspace'])
+   Sign in → AuthService.signIn(username, password) → router.navigate(['/home'])
+   Demo    → AuthService.signInDemo(role)           → router.navigate(['/home'])
    The seabed relief is SVG + CSS; the glints on it are moved by the code below
    (src/styles.css, "Login: the seabed relief"): nothing to port but markup.
 
    Prototype only: any username and password sign in, except the password "wrong",
-   which shows the error. The signed-in view stands in for the workspace.
+   which shows the error. A signed-in account gets the GIS analyst role until roles come from the directory.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   // Glints: short lights that start one by one, every 1.5 to 2.8 s, each on a relief profile picked at random.
@@ -341,7 +341,7 @@
         return;
       }
       SmartGeoRisk.session.set({ user, demo: false });
-      done(`Welcome, ${user}.`);
+      done();
     }, 900);
   });
 
@@ -361,22 +361,10 @@
     setTimeout(() => {
       setBusy(demoBtn, false, demoLabel());
       SmartGeoRisk.session.set({ role: role(), demo: true });
-      done(`You’re in the demo as ${LABELS[role()]}.`);
+      done();
     }, 700);
   });
 
-  /* ── Signed in ───────────────────────────────────────────────────────── */
-  function done(text) {
-    views.done.querySelector('[data-done-text]').textContent = text;
-    show('done');
-  }
-  document.querySelector('[data-signout]').addEventListener('click', () => {
-    SmartGeoRisk.session.clear();
-    form.reset();
-    touched = false;
-    Object.keys(fields).forEach((name) => showFieldError(name, false));
-    showFormError(false);
-    show('signin');
-    fields.username.focus();
-  });
+  /* ── Signed in: open Home ────────────────────────────────────────────── */
+  function done() { window.location.href = 'home.html'; }
 })();

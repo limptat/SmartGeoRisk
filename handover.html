@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Handover · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Marine handover in the Smart GeoRisk Platform: the four stages of an anchor plan, the marine captain's practicality statement, alternative anchor position requests, the rig move record, specialist feedback, the handover pack, screening history and external approval references." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: handover.html  →  Angular: pages/marine/handover (HandoverPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="handover">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="page-title">Handover</h1>
+          <p class="page-lede">Everything after the screening: practicality checks, alternative positions, the rig move record and the handover pack. Engineering verification and the installation approval are recorded here, but granted outside the platform.</p>
+        </div>
+      </div>
+
+      <!-- ▼ app-marine-stages: the four stages of an anchor plan -->
+      <section class="mt-6" aria-labelledby="stages-title">
+        <h2 id="stages-title" class="text-base font-semibold">Where the anchor plan stands</h2>
+        <ol class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-stages></ol>
+      </section>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <!-- ▼ app-practicality -->
+        <section id="practicality" class="panel scroll-mt-24" aria-labelledby="prac-title">
+          <div class="panel-head"><div><h2 id="prac-title" class="panel-title">Practicality statement</h2><p class="panel-sub">Consulted input from the marine captain or mooring engineer, for SCN-OF-002 version 1.</p></div></div>
+          <div class="p-5" data-practicality></div>
+        </section>
+
+        <!-- ▼ app-alternative-requests -->
+        <section id="alternatives" class="panel scroll-mt-24" aria-labelledby="alt-title">
+          <div class="panel-head"><div><h2 id="alt-title" class="panel-title">Alternative position requests</h2><p class="panel-sub">Each request becomes a task for the mooring engineer.</p></div></div>
+          <div data-alternatives></div>
+        </section>
+
+        <!-- ▼ app-rig-move-record -->
+        <section id="rigmove" class="panel scroll-mt-24" aria-labelledby="move-title">
+          <div class="panel-head"><div><h2 id="move-title" class="panel-title">Rig move record</h2><p class="panel-sub">Kept by the rig move coordinator.</p></div><span data-lead></span></div>
+          <div class="p-5" data-rigmove></div>
+        </section>
+
+        <!-- ▼ app-specialist-feedback -->
+        <section class="panel" aria-labelledby="fb-title">
+          <div class="panel-head"><div><h2 id="fb-title" class="panel-title">Geohazards specialist feedback</h2><p class="panel-sub">Ask a specialist to look at a saved plan version.</p></div></div>
+          <div class="p-5" data-feedback></div>
+        </section>
+
+        <!-- ▼ app-transmittal -->
+        <section id="transmittal" class="panel scroll-mt-24" aria-labelledby="tx-title">
+          <div class="panel-head"><div><h2 id="tx-title" class="panel-title">Handover pack</h2><p class="panel-sub">Approved positions, bearings and distances, seabed evidence, cautions and conditions, CRS and the approval reference.</p></div></div>
+          <div class="p-5">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div><label for="tx-to" class="field-label">Recipient</label><input id="tx-to" class="field mt-1.5" disabled /></div>
+              <div><label for="tx-ref" class="field-label">Reference</label><input id="tx-ref" class="field mt-1.5" disabled /></div>
+            </div>
+            <button type="button" class="btn btn-secondary mt-4" disabled>Record transmittal</button>
+            <p class="mt-2 text-xs text-ice/50">Available when the study is approved for engineering verification (S5).</p>
+          </div>
+        </section>
+
+        <!-- ▼ app-screening-history -->
+        <section class="panel overflow-hidden" aria-labelledby="sh-title">
+          <div class="panel-head"><h2 id="sh-title" class="panel-title">Screening history</h2><a href="screening.html" class="link text-sm">Open Screening</a></div>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Run</th><th scope="col">Plan</th><th scope="col">Result</th><th scope="col">When</th></tr></thead><tbody data-runs></tbody></table></div>
+        </section>
+      </div>
+
+      <!-- ▼ app-external-references -->
+      <section id="references" class="panel mt-6 scroll-mt-24 overflow-hidden" aria-labelledby="xr-title">
+        <div class="panel-head"><div><h2 id="xr-title" class="panel-title">External references</h2><p class="panel-sub">Engineering verification (S6) and the operational approval (S7) are granted outside the platform and recorded here.</p></div></div>
+        <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Stage</th><th scope="col">Reference</th><th scope="col">Issued by</th><th scope="col">Confirmed</th></tr></thead>
+          <tbody><tr><td colspan="4" class="py-8 text-center text-sm text-ice/55">No external references yet. They can be recorded from S5.</td></tr></tbody></table></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/handover.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

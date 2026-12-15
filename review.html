@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Review · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 6 of a Smart GeoRisk study: review and approval. The study lifecycle from Draft to Released, what is stopping approval with links to fix it, the four discipline reviews, the approval package for the engineering approver, the management decision, external references and the history." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: review.html  →  Angular: pages/study/review (ReviewPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="review">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 6 of 7</p>
+          <h1 class="page-title mt-1">Review</h1>
+          <p class="page-lede">Get the discipline reviews, then the engineering approval. Only named, competent people can accept or approve, and the final operational approval always comes from outside the platform.</p>
+        </div>
+      </div>
+
+      <!-- ▼ app-lifecycle: S0 → S7, shown once -->
+      <section class="panel mt-6 p-5" aria-labelledby="life-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="life-title" class="panel-title">Study lifecycle</h2>
+          <p class="text-sm text-ice/55">The platform can move a study up to S5. S6 and S7 are recorded from outside.</p>
+        </div>
+        <ol class="scroll-thin mt-5 flex overflow-x-auto pb-1" data-lifecycle></ol>
+      </section>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="flex min-w-0 flex-col gap-6">
+
+          <!-- ▼ app-approval-blockers -->
+          <section class="panel" aria-labelledby="block-title">
+            <div class="panel-head"><div><h2 id="block-title" class="panel-title">What's stopping approval</h2><p class="panel-sub">Each item has to be valid before the approval package can go to the engineering approver.</p></div></div>
+            <ul class="divide-y divide-ice/[0.07] light:divide-ice/10" data-blockers></ul>
+          </section>
+
+          <!-- ▼ app-discipline-reviews -->
+          <section class="panel overflow-hidden" aria-labelledby="disc-title">
+            <div class="panel-head">
+              <div><h2 id="disc-title" class="panel-title">Discipline reviews</h2><p class="panel-sub">All four must accept, with or without conditions, before the study is recommended (S4).</p></div>
+              <div data-review-action></div>
+            </div>
+            <div class="scroll-thin overflow-x-auto">
+              <table class="tbl"><thead><tr><th scope="col">Discipline</th><th scope="col">Reviewer</th><th scope="col">Status</th><th scope="col">Decision and conditions</th></tr></thead><tbody data-disciplines></tbody></table>
+            </div>
+          </section>
+
+          <!-- ▼ app-study-history -->
+          <section class="panel" aria-labelledby="hist-title">
+            <div class="panel-head"><div><h2 id="hist-title" class="panel-title">History</h2><p class="panel-sub">Every change of state, with who, their role, when and why.</p></div><a href="reports.html#audit" class="link text-sm">Full audit log</a></div>
+            <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What happened</th></tr></thead><tbody data-history></tbody></table></div>
+          </section>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-6">
+          <!-- ▼ app-approval-package -->
+          <section class="panel" aria-labelledby="pkg-title" data-package></section>
+
+          <!-- ▼ app-decision: the business choice, after technical approval -->
+          <section id="decision" class="panel p-5" aria-labelledby="dec-title">
+            <h2 id="dec-title" class="panel-title">Decision</h2>
+            <p class="mt-1 text-sm leading-relaxed text-ice/65">Once a study is approved for engineering verification (S5), the operations manager picks the preferred option and records why, especially if it isn't the top-ranked one.</p>
+            <div data-decision></div>
+          </section>
+
+          <!-- ▼ app-external-references -->
+          <section id="references" class="panel p-5" aria-labelledby="ref-title">
+            <h2 id="ref-title" class="panel-title">External references</h2>
+            <p class="mt-1 text-sm leading-relaxed text-ice/65">Engineering verification (S6) and the operational approval (S7) happen outside the platform. Their references are recorded here.</p>
+            <dl class="kv mt-4">
+              <dt>S6 verification</dt><dd class="text-ice/55">None recorded</dd>
+              <dt>S7 approval</dt><dd class="text-ice/55">None recorded</dd>
+            </dl>
+            <button type="button" class="btn btn-secondary btn-sm mt-4" disabled>Record a reference</button>
+            <p class="mt-2 text-xs text-ice/50">Available from S5.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/review.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

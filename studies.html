@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studies · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Study register of the Smart GeoRisk Platform: every geohazard screening study with its environment (offshore or onshore), lifecycle stage, data and project. Filter, search, see a study's facts and map, or start a new study for offshore anchor sites or onshore well pads." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: studies.html  →  Angular: pages/studies (StudiesPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="studies">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="page-title">Studies</h1>
+          <p class="page-lede">Every screening study on the platform. Pick one to work on, or start a new one for an offshore anchor site or an onshore well pad.</p>
+        </div>
+        <div class="flex shrink-0 gap-2" data-new-wrap></div>
+      </div>
+
+      <!-- ▼ Filters: search and environment -->
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Environment" data-env-filter>
+          <button type="button" class="chip" aria-pressed="true" data-env="all">All <span class="chip-count" data-count="all"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-env="offshore">Offshore <span class="chip-count" data-count="offshore"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-env="onshore">Onshore <span class="chip-count" data-count="onshore"></span></button>
+        </div>
+        <div class="relative w-full sm:w-80">
+          <label for="study-search" class="sr-only">Search studies</label>
+          <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ice/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="study-search" type="search" class="field pl-9" placeholder="Search by ID, name or owner" data-search />
+        </div>
+      </div>
+
+      <div class="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <!-- ▼ app-study-table -->
+        <section class="panel min-w-0 self-start overflow-hidden" aria-label="Studies">
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl">
+              <thead><tr><th scope="col">Study</th><th scope="col">Environment</th><th scope="col">Stage</th><th scope="col">Data</th><th scope="col">Project</th><th scope="col">Updated</th></tr></thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+          <div data-empty hidden></div>
+        </section>
+
+        <!-- ▼ app-study-detail: the selected study -->
+        <aside class="panel min-w-0 overflow-hidden xl:sticky xl:top-24 xl:self-start" aria-label="Selected study" data-detail></aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ▼ New study -->
+  <dialog class="dialog w-[min(40rem,calc(100vw-2rem))]" aria-labelledby="new-title" data-new-dialog>
+    <form method="dialog" data-new-form novalidate>
+      <div class="flex items-start justify-between gap-4 border-b border-ice/[0.08] px-6 py-5">
+        <div>
+          <h2 id="new-title" class="text-lg font-semibold">New study</h2>
+          <p class="mt-1 text-sm text-ice/60">You can change everything here later, until the study is screened.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-dialog aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="space-y-5 px-6 py-5">
+        <fieldset>
+          <legend class="field-label">What are you screening?</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <label class="flex cursor-pointer gap-3 rounded-xl border border-ice/12 p-3.5 transition-colors hover:border-ice/25 has-checked:border-electric/70 has-checked:bg-sea/10 light:has-checked:border-sea light:has-checked:bg-sea/[0.06] has-focus-visible:outline-2 has-focus-visible:outline-electric">
+              <input type="radio" name="env" value="offshore" class="sr-only" checked />
+              <svg class="mt-0.5 size-5 shrink-0 text-electric light:text-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>
+              <span><span class="block font-semibold">Offshore anchor sites</span><span class="mt-0.5 block text-sm text-ice/60">Anchor and mooring-line footprints on the seabed.</span></span>
+            </label>
+            <label class="flex cursor-pointer gap-3 rounded-xl border border-ice/12 p-3.5 transition-colors hover:border-ice/25 has-checked:border-electric/70 has-checked:bg-sea/10 light:has-checked:border-sea light:has-checked:bg-sea/[0.06] has-focus-visible:outline-2 has-focus-visible:outline-electric">
+              <input type="radio" name="env" value="onshore" class="sr-only" />
+              <svg class="mt-0.5 size-5 shrink-0 text-electric light:text-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+              <span><span class="block font-semibold">Onshore well pads</span><span class="mt-0.5 block text-sm text-ice/60">Pad footprints: terrain, flood, ground and access.</span></span>
+            </label>
+          </div>
+        </fieldset>
+        <div>
+          <label for="new-name" class="field-label">Study name</label>
+          <input id="new-name" name="name" class="field mt-1.5" placeholder="e.g. Block 7 – anchor location screening" required aria-describedby="new-name-error" />
+          <p id="new-name-error" class="mt-1.5 hidden text-sm text-alert" data-name-error>Give the study a name.</p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="new-project" class="field-label">Project</label>
+            <select id="new-project" name="project" class="field mt-1.5" data-projects></select>
+          </div>
+          <div>
+            <label for="new-date" class="field-label">Decision needed by <span class="font-normal text-ice/45">(optional)</span></label>
+            <input id="new-date" name="date" type="date" class="field mt-1.5" />
+          </div>
+        </div>
+        <div>
+          <p class="field-label">Area of interest</p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-ice/20 px-4 py-3.5 text-sm text-ice/65">
+            <svg class="size-5 shrink-0 text-ice/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
+            <span class="flex-1">Add the boundary as GeoJSON, a zipped shapefile or GeoPackage, or draw it after the study is created.</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-fake-browse>Choose file</button>
+          </div>
+          <p class="mt-1.5 text-xs text-ice/50">The study grid is set from the area: WGS 84 / UTM for the zone of its centre. All analysis and exports use it.</p>
+        </div>
+      </div>
+      <div class="flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="create">Create study</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/studies.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

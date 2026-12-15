@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hazards · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 3 of a Smart GeoRisk study: the geohazard map. An offshore export cable corridor and wind farm block with bathymetry, sand-wave crests, dunes, mounds and rough ground, map layers, a hazard intensity legend with hatched no-data areas, and a checklist to accept, amend or reject each hazard type." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: hazards.html  →  Angular: pages/study/hazards (HazardsPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="hazards">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 3 of 7</p>
+          <h1 class="page-title mt-1">Hazards</h1>
+          <p class="page-lede">What the survey shows on the seabed, mapped from the released data. Check each hazard type before it's used in screening: accept, amend or reject it.</p>
+        </div>
+      </div>
+
+      <!-- ▼ Summary -->
+      <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-summary></dl>
+
+      <div class="mt-6 grid gap-4 xl:grid-cols-[16rem_minmax(0,1fr)_22rem]">
+
+        <!-- ▼ app-map-layers -->
+        <section class="panel self-start overflow-hidden max-xl:order-2" aria-labelledby="layers-title">
+          <div class="panel-head py-3"><h2 id="layers-title" class="panel-title">Map layers</h2></div>
+          <div class="space-y-4 px-4 py-4" data-layers></div>
+        </section>
+
+        <!-- ▼ app-study-map with its legend -->
+        <section class="panel flex min-w-0 flex-col overflow-hidden max-xl:order-1" aria-label="Hazard map">
+          <div class="relative h-[26rem] sm:h-[34rem]" data-map></div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ice/[0.07] px-4 py-3 text-xs text-ice/70 light:border-ice/10">
+            <span class="font-medium text-ice/85">Hazard intensity</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-1"></span>Low</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-2"></span>Medium</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-3"></span>High</span>
+            <span class="flex items-center gap-1.5"><span class="swatch-nodata"></span>No data: unknown, never low</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-10 rounded-sm" style="background:linear-gradient(90deg,#1B4F86,#2187B0,#3FB8C9)"></span>Seabed −130 to −85 m</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block size-3 rounded-full border border-dashed border-alert"></span>Wreck exclusion</span>
+          </div>
+          <p class="border-t border-ice/[0.07] px-4 py-2.5 text-xs text-ice/50 light:border-ice/10">Hazard intensity shows what is there and how severe. It isn't risk: no risk class is given until a risk matrix is approved.</p>
+        </section>
+
+        <!-- ▼ app-hazard-checklist -->
+        <section class="panel self-start overflow-hidden max-xl:order-3" aria-labelledby="types-title">
+          <div class="panel-head py-3">
+            <div><h2 id="types-title" class="panel-title">Hazard types</h2><p class="panel-sub">Select one to show it on the map.</p></div>
+          </div>
+          <ul class="divide-y divide-ice/[0.07] light:divide-ice/10" data-types></ul>
+          <div class="border-t border-ice/[0.07] p-4 light:border-ice/10" data-type-detail hidden></div>
+        </section>
+      </div>
+
+      <!-- ▼ app-hazard-catalogue -->
+      <section class="panel mt-6" aria-labelledby="cat-title">
+        <div class="panel-head">
+          <div><h2 id="cat-title" class="panel-title">Hazard types the method covers</h2><p class="panel-sub">Each comes from recognised practice. Status for this pilot: illustrative.</p></div>
+        </div>
+        <ul class="grid gap-x-8 gap-y-3 px-5 py-4 sm:grid-cols-2 xl:grid-cols-3" data-catalogue></ul>
+      </section>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/hazards.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

@@ -10,23 +10,45 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 ## Pages
 
+Sign in on `login.html`, or pick a demo seat, and you land on **Home**. Everything after that shares one header (Home, Studies, Marine, Administration, by role), one assistant and one status vocabulary.
+
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator: Caps Lock warning, show or hide the password, and *Forgot password?* (an administrator resets it). **Explore the demo** picks a seat: GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. A signed-in view stands in for the workspace. The brand panel is the **seabed relief**: a terrain wireframe in perspective, with short lights in Electric Cyan running along random lines. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. Signing in opens Home. The brand panel is the **seabed relief**. |
+| `home.html` | **Home**, different for each role: a greeting with the role's purpose, four figures, **Your tasks** (worked out from what blocks the study, most urgent first, each with one action), the **active study** (map, where each of the seven steps stands, *Continue*), the studies, and recent activity. |
+| `studies.html` | **Studies**: every study with its environment, stage, data and project. Filter Offshore / Onshore, search, see the selected study's facts and steps. **New study** (GIS analyst): offshore anchor sites or onshore well pads, name, project, decision date, area of interest. |
+| `readiness.html` | **1 · Data**: what blocks a governed run in one sentence, the **evidence gate** (9 items, mandatory or conditional, with grades A–D), the **dataset catalogue** (15), and **uploads**: checked, held in quarantine, then released with a reason by a named person into the working copy. |
+| `evidence.html` | **2 · Evidence**: what AI extracted from the geophysical report (98 items), filtered by state, with the quote, page and position. **Verify, amend, ask for a specialist or reject** (specialists only; reject and amend need a note). Optional AI suggestions. **AI detections** (none yet). |
+| `hazards.html` | **3 · Hazards**: the study map with map layers, the hazard intensity legend (no data is hatched, never low), and the **hazard types** (255 features): select one to show it, then accept, amend or reject it. The hazard types the method covers, with their references. |
+| `criteria.html` | **4 · Criteria**: the criteria set in use (draft v0.1; the engineering approver approves or returns it), **how a location is checked** (eight steps), **exclusions** (EX-OF-1 to 6), **suitability limits** (C-OF-1 to 6, worst criterion decides), the **demonstration risk matrix**, **confidence**, and **the six measures** explained. |
+| `screening.html` | **5 · Screening**: a new run on an anchor plan (the progress follows the method), the plan on the map, and the **results**: each pattern with its exclusions, suitability, confidence, risk and rank, **why** in plain words, sensitivity, and **compare runs**. |
+| `review.html` | **6 · Review**: the **lifecycle** S0–S7 (shown once), **what's stopping approval** with a *Fix* link each, the four **discipline reviews**, the **approval package**, the manager's **decision**, **external references** (S6, S7) and the history. |
+| `reports.html` | **7 · Reports**: exports grouped by when they become available (now, after a risk run, from S5), the **reproducibility** snapshot of a run, and the **audit log** with filters. |
+| `planner.html` | **Marine · Anchor planner**: the units of plan SCN-OF-002 (MP-01, MP-02), the map in metres on the study grid. **Drag an anchor**, or select it and use the arrow keys (10 m). Lines that cross another unit's turn red. Undo / redo, *Reset to saved*, **Save version**, *Run screening*. The selected anchor in WGS 84 and EPSG:32631, its bearing, line length and nearest hazard. The anchor table. |
+| `fleet.html` | **Marine · Fleet library**: vessels, rigs and barges with how they moor. *Plan with this unit* adds it to the planner. *Add a unit* (checked by a mooring engineer before use). |
+| `handover.html` | **Marine · Handover**: the four stages of an anchor plan, the **practicality statement**, **alternative position requests**, the **rig move record**, specialist feedback, the **handover pack** (from S5), screening history and external references. |
+| `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access**, **studies and projects**, and the **audit log**. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
-- Sign in with any username and the password `wrong` to see the error. Any other password signs you in.
-- Press **Forgot password?**, or type in the password field with Caps Lock on.
-- Choose **Explore the demo**, pick a seat, then **Enter as …**. Use **Sign out** to start again.
+- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, Home, the tasks and what each button lets you do follow the role.
+- Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
+- Click **Illustrative results** in the study bar to see why no result can be used to decide yet.
+- Open the **Assistant** on any page and try a suggested question. What-ifs ask you to confirm first.
+- In the **Anchor planner** (as a mooring engineer or GIS analyst), drag A1 of MP-01 away from MP-02: the red lines clear. Save a version, then run the screening.
+- Switch the study to NS-0003 in the study bar to see what a study with no data looks like.
 
 **Prototype-only behaviour** (remove or replace for production)
-- Any username and password sign in, except the password `wrong`. The signed-in view ends the flow until the workspace is designed.
-- The session (`sessionStorage`, `sgr.session`) holds the username, or the demo seat. The username is filled in again on the next visit in the same tab.
-- The relief is illustrative: a made-up seabed (a seamount, a smaller knoll, a winding channel, sand waves). It is drawn once into `login.html` as inline SVG.
+- Any username and password sign in, except the password `wrong`. A signed-in account gets the GIS analyst role.
+- The session (`sessionStorage`, `sgr.session`) holds the username, or the demo role. The active study (`sgr.study`), read notifications (`sgr.read`) and new studies (`sgr.newStudies`) are kept on this device (`localStorage`).
+- All content comes from `assets/js/data.js`: the Dudgeon OWF survey data (2013) and its illustrative screening. Actions update the page only; nothing is saved.
+- The evidence register shows a sample of 8 of the 98 extracted items.
+- The maps are inline SVG drawn from a fixed seed: schematic, but with real coordinates (WGS 84 and UTM zone 31N). The anchors of SCN-OF-002 match the source plan.
 
-**Assumption to confirm:** the four demo seats and their one-line descriptions come from the ASH product portfolio (December 2026).
+**Assumptions to confirm**
+- The four demo seats on the login page come from the ASH product portfolio. The ten roles inside the app come from the role guides; *Operations manager* stands for Management / Decision maker, and *Marine captain / engineer* for the Marine captain.
+- Geohazards Intelligence and Marine Intelligence are one product with two sections (Studies and Marine), and offshore or onshore is a property of each study, not a separate entry screen.
 
 ## Folder structure
 
@@ -34,6 +56,19 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 platform/
 ├─ index.html            → redirects to login.html
 ├─ login.html
+├─ home.html             Home
+├─ studies.html          Studies
+├─ readiness.html        1 Data            ┐
+├─ evidence.html         2 Evidence        │
+├─ hazards.html          3 Hazards         │ the seven steps of a study
+├─ criteria.html         4 Criteria        │ (study bar)
+├─ screening.html        5 Screening       │
+├─ review.html           6 Review          │
+├─ reports.html          7 Reports         ┘
+├─ planner.html          Marine · Anchor planner  ┐
+├─ fleet.html            Marine · Fleet library   │ (marine bar)
+├─ handover.html         Marine · Handover        ┘
+├─ admin.html            Administration
 ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 ├─ assets/
 │  ├─ css/sgr.css        ← compiled from src/styles.css (don't edit by hand)
@@ -41,8 +76,13 @@ platform/
 │  ├─ img/               sgr-logo.svg (light), sgr-logo-reversed.svg (dark), sgr-symbol.svg (light), sgr-symbol-reversed.svg (dark), favicon.svg
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice
-│     ├─ app.js          session and the four roles
-│     └─ login.js
+│     ├─ data.js         the sample content: studies, data, evidence, hazards, criteria, runs, plans, fleet, people
+│     ├─ app.js          session, the ten roles and what each may do, the study context, the header and context bars,
+│     │                  menus, tabs, toasts, and the status vocabulary
+│     ├─ assistant.js    the assistant drawer, the same on every page
+│     ├─ map.js          the study map and the anchor planner map (SVG), WGS 84 ↔ UTM
+│     ├─ login.js
+│     └─ <page>.js       one script per page
 └─ package.json          Tailwind build scripts
 ```
 
@@ -101,12 +141,36 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
   - In dark mode the brand panel is dark chocolate (`color-chocolate`, `.relief-panel`); the sign-in side keeps the slate surfaces.
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
-- **The entry panel** has three views: sign in, the demo seats and signed in. `login.js` swaps them and moves focus to each view's heading.
+- **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading. Signing in, or entering the demo, opens Home.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for Smart GeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
+
+## Workspace design
+
+The workspace was rebuilt from the content of the earlier Smart GeoRisk AI prototype and the product documents (BRS, BRD, PRD v0.4, the role guides and the end-to-end workflow), with a new structure and new writing.
+
+**Structure**
+- **One shell, as on AIROV.** A sticky header with the sections for your role (Home, Studies, Marine, Administration), the assistant, notifications, the colour mode and the account menu. No product picker and no environment picker before you can start: offshore or onshore is part of each study.
+- **A context bar under the header** says where you are. On study pages it names the study (with a switcher), its environment and stage, the *Illustrative results* label, and **the seven steps**, in the order of the end-to-end workflow: *Data → Evidence → Hazards → Criteria → Screening → Review → Reports*. Each step shows its state. On marine pages it holds *Anchor planner · Fleet library · Handover* and the study the plans use.
+- **Every page opens the same way:** *Step n of 7*, a title, one sentence on what the page is for, then the main action on the right. Study steps end with *Previous* and *Next* cards.
+- **Role-aware, not role-confusing.** Everyone sees the same pages for a section; buttons a role can't use are disabled and say who can ("Verified by a geohazards specialist…"). Home gives each role its own tasks.
+
+**States** (one vocabulary, `statusPill()` and `stateMark()` in `app.js`)
+- Steps and tasks: *Done* (tick), *Needs attention* (!), *Blocked* (lock), *Not started* (dashed ring). Colour is never the only cue.
+- Data: *Valid*, *Partial*, *Missing*, *Not checked*. Uploads: *In quarantine*, *Released*, *Rejected*. Evidence: *Unverified*, *Needs specialist*, *Verified*, *Rejected*, *Not enough evidence*. Locations: *Eligible*, *Excluded*, *Unknown*.
+- **Unknown and no data are hatched**, never shown in a colour that could read as safe. Hazard intensity (what is there) uses an amber scale; risk (likelihood × consequence) uses the risk scale; they are never mixed.
+- **Illustrative** is said once per study, in the study bar, with the reasons a click away, and as a watermark on maps and results.
+
+**Writing**
+- Sentence case everywhere. Buttons start with a verb (*Upload data*, *Run screening*, *Save version*). No arrows or capitals in labels.
+- Say what happened and what to do next: "Governed screening is blocked by 3 missing datasets…", "Fix the data".
+- Internal codes stay out of the interface (requirement IDs, rule numbers, model names). Record IDs people use stay in mono: NS-0002, RUN-OF-…, EV-001, C-OF-1, EX-OF-1, MP-01, A1.
+- Numbers as they are, never zero-padded. Dates as *14 Dec 2026, 16:36*.
+
+**The assistant** is one drawer with one name on every page (it replaces *Ask AI*, *Governed AI agent*, *Expert assistant* and *AI Assistant*). It suggests questions for the page, asks before a what-if runs, and says plainly what it can't do: approve, choose locations, change criteria or verify evidence.
 
 ## Moving to Angular
 
@@ -120,8 +184,14 @@ Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-sec
 | `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
 | `login.html` → brand panel | `<app-brand-panel>` with `<app-seabed-relief>` (static SVG + CSS) |
 | `login.html` → demo seats | `<app-role-picker [(role)]>` |
-| `app.js` → `session` | `SessionService` (auth guard + current user) |
+| `app.js` → `session`, `currentUser` | `SessionService` (auth guard + current user) |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |
+| `app.js` → `initShell` | `<app-header>`, `<app-context-bar>` (study steps or marine tabs), `<app-next-step>`; `StudyContextService`; `PermissionService` (`can()`, from the BRD permission matrix) |
+| `app.js` → `statusPill`, `stateMark` | `<app-status-pill>`, `<app-state-mark>` |
+| `assistant.js` | `AssistantService` + `<app-assistant-drawer>` |
+| `map.js` | `<app-study-map>`, `<app-anchor-map>` on MapLibre or the ArcGIS JS API |
+| `data.js` | the HTTP services (StudyService, DatasetService, EvidenceService, ScreeningService, PlanService …) |
+| `<page>.html` + `<page>.js` | one routed page each; comments mark the components (`<!-- ▼ app-… -->`) |
 
 ## Keeping everything in step
 

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administration · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Administration of the Smart GeoRisk Platform: people and their roles, assigning people to studies, linking studies to projects, and an audit log whose hash chain shows nothing was changed. Role changes are confirmed by the administrator." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: admin.html  →  Angular: pages/admin (AdministrationPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="admin">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="page-title">Administration</h1>
+          <p class="page-lede">People, roles and study access, and the integrity of the audit log. Administrators manage access but never edit engineering content.</p>
+        </div>
+      </div>
+
+      <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-summary></dl>
+
+      <div class="scroll-thin mt-8 flex gap-6 overflow-x-auto border-b border-ice/[0.08] light:border-ice/12" role="tablist" aria-label="Administration" data-tabs>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-people" data-tab="people" aria-controls="panel-people">People and roles</button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-assign" data-tab="assignments" aria-controls="panel-assign">Study access</button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-studies" data-tab="studies" aria-controls="panel-studies">Studies and projects</button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-audit" data-tab="audit" aria-controls="panel-audit">Audit log</button>
+      </div>
+
+      <!-- ▼ app-people -->
+      <section id="panel-people" role="tabpanel" aria-labelledby="tab-people" class="mt-6">
+        <div class="panel overflow-hidden">
+          <div class="panel-head"><div><h2 class="panel-title">People</h2><p class="panel-sub">Each person has one role. Their role decides what they see and what they can do.</p></div><button type="button" class="btn btn-primary btn-sm" data-add-person><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a person</button></div>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl [&_td]:align-middle"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Sees</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody data-people></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ▼ app-study-access -->
+      <section id="panel-assign" role="tabpanel" aria-labelledby="tab-assign" class="mt-6" hidden>
+        <div class="panel overflow-hidden">
+          <div class="panel-head"><div><h2 class="panel-title">Who works on which study</h2><p class="panel-sub">Assign people to a study in a role they already hold. Reviews can't start until the discipline reviewers are assigned.</p></div></div>
+          <form class="grid gap-3 border-b border-ice/[0.07] p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end light:border-ice/10" data-assign-form>
+            <div><label for="as-study" class="field-label">Study</label><select id="as-study" name="study" class="field mt-1.5" data-as-study></select></div>
+            <div><label for="as-person" class="field-label">Person and role</label><select id="as-person" name="person" class="field mt-1.5" data-as-person></select></div>
+            <button type="submit" class="btn btn-primary">Assign</button>
+          </form>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl [&_td]:align-middle"><thead><tr><th scope="col">Study</th><th scope="col">Person</th><th scope="col">Study role</th><th scope="col">Since</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody data-assignments></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ▼ app-studies-projects -->
+      <section id="panel-studies" role="tabpanel" aria-labelledby="tab-studies" class="mt-6 grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]" hidden>
+        <div class="panel self-start overflow-hidden">
+          <div class="panel-head"><h2 class="panel-title">Projects</h2></div>
+          <ul class="divide-y divide-ice/[0.07] light:divide-ice/10" data-projects></ul>
+          <form class="flex gap-2 border-t border-ice/[0.07] p-4 light:border-ice/10" data-project-form>
+            <label for="pj-name" class="sr-only">New project name</label>
+            <input id="pj-name" name="name" class="field h-9" placeholder="New project name" />
+            <button type="submit" class="btn btn-secondary btn-sm h-9 shrink-0">Create</button>
+          </form>
+        </div>
+        <div class="panel min-w-0 overflow-hidden">
+          <div class="panel-head"><div><h2 class="panel-title">Studies</h2><p class="panel-sub">Link each study to a project, so its activity is reported in the right place.</p></div></div>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl [&_td]:align-middle"><thead><tr><th scope="col">Study</th><th scope="col">Stage</th><th scope="col">Owner</th><th scope="col">Project</th></tr></thead><tbody data-studies></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ▼ app-audit-log -->
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" class="mt-6" hidden>
+        <div class="callout callout-ok mb-4" data-integrity></div>
+        <div class="panel overflow-hidden">
+          <div class="panel-head"><h2 class="panel-title">Events</h2><button type="button" class="btn btn-secondary btn-sm" data-export>Export audit extract (XLSX)</button></div>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What happened</th></tr></thead><tbody data-audit></tbody></table></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ▼ Change a role, or add a person -->
+  <dialog class="dialog" aria-labelledby="role-title" data-role-dialog>
+    <form method="dialog" data-role-form>
+      <div class="px-6 pt-6">
+        <h2 id="role-title" class="text-lg font-semibold" data-role-title></h2>
+        <p class="mt-2 text-sm leading-relaxed text-ice/70" data-role-text></p>
+        <div class="mt-5 space-y-4">
+          <div data-new-only><label for="rl-name" class="field-label">Name</label><input id="rl-name" name="name" class="field mt-1.5" placeholder="e.g. N. Rahman" /></div>
+          <div data-new-only><label for="rl-user" class="field-label">Username</label><input id="rl-user" name="user" class="field mt-1.5 font-mono" placeholder="e.g. n.rahman" /></div>
+          <div><label for="rl-role" class="field-label">Role</label><select id="rl-role" name="role" class="field mt-1.5" data-role-select></select></div>
+          <div><label for="rl-confirm" class="field-label">Confirm it's you: your username</label><input id="rl-confirm" name="confirm" class="field mt-1.5 font-mono" placeholder="s.admin" autocomplete="off" /><p class="mt-1.5 text-xs text-ice/50">Role changes need you to confirm who you are. They are written to the audit log.</p></div>
+        </div>
+      </div>
+      <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="save" data-role-ok>Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

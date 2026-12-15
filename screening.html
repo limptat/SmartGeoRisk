@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Screening · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 5 of a Smart GeoRisk study: anchor location screening. Start a run on an anchor plan and watch it go through the method, see the plan on the map, and read the results per mooring pattern with exclusions, suitability, confidence, risk and rank, why in plain words, and a comparison of runs." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: screening.html  →  Angular: pages/study/screening (ScreeningPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="screening">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 5 of 7</p>
+          <h1 class="page-title mt-1">Screening</h1>
+          <p class="page-lede">Run the screening on an anchor plan to see which locations are eligible, how they rank and why. Every run freezes its data and criteria, so it can be repeated exactly.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <!-- ▼ app-run-setup -->
+        <section class="panel self-start" aria-labelledby="setup-title">
+          <div class="panel-head"><h2 id="setup-title" class="panel-title">New run</h2></div>
+          <form class="space-y-4 p-5" data-run-form>
+            <div>
+              <label for="run-plan" class="field-label">Anchor plan</label>
+              <select id="run-plan" class="field mt-1.5" data-plan></select>
+              <a href="planner.html" class="link mt-1.5 inline-block text-xs">Open in the anchor planner</a>
+            </div>
+            <dl class="kv rounded-xl bg-ice/[0.04] p-3.5 light:bg-ice/[0.03]">
+              <dt>Units</dt><dd data-units></dd>
+              <dt>Criteria set</dt><dd><span class="font-mono text-[13px]">v0.1</span> <span class="pill pill-sm pill-warn ml-1">Draft</span></dd>
+              <dt>Run mode</dt><dd><span class="pill pill-sm pill-warn">Illustrative</span></dd>
+            </dl>
+            <p class="text-xs leading-relaxed text-ice/55">The run is illustrative and watermarked because the criteria are a draft and 3 mandatory datasets are missing. It can't enter approval.</p>
+            <div data-run-btn></div>
+            <ol class="hidden space-y-1.5 text-sm" data-progress aria-live="polite"></ol>
+          </form>
+        </section>
+
+        <!-- ▼ app-study-map around the plan -->
+        <section class="panel flex min-w-0 flex-col overflow-hidden" aria-label="Plan location">
+          <div class="relative h-[22rem] lg:h-full lg:min-h-[26rem]" data-map></div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ice/[0.07] px-4 py-3 text-xs text-ice/70 light:border-ice/10">
+            <span class="font-medium text-ice/85">Exclusion status</span>
+            <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-aqua"></span>Eligible</span>
+            <span class="flex items-center gap-1.5"><span class="swatch-nodata rounded-full"></span>Unknown</span>
+            <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-alert"></span>Excluded</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-2"></span>Mapped hazard</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- ▼ app-run-results -->
+      <section class="panel mt-6 overflow-hidden" aria-labelledby="results-title">
+        <div class="panel-head">
+          <div class="min-w-0">
+            <h2 id="results-title" class="panel-title">Results</h2>
+            <p class="panel-sub" data-run-meta></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="run-pick" class="text-sm text-ice/60">Run</label>
+            <select id="run-pick" class="field h-9 w-auto font-mono text-[13px]" data-run-pick></select>
+          </div>
+        </div>
+        <div class="flex gap-6 border-b border-ice/[0.07] px-5 light:border-ice/10" role="tablist" aria-label="Results" data-tabs>
+          <button type="button" role="tab" class="tab" id="tab-res" data-tab="results" aria-controls="panel-res">Locations</button>
+          <button type="button" role="tab" class="tab" id="tab-sens" data-tab="sensitivity" aria-controls="panel-sens">Sensitivity</button>
+          <button type="button" role="tab" class="tab" id="tab-cmp" data-tab="compare" aria-controls="panel-cmp">Compare runs</button>
+        </div>
+        <div id="panel-res" role="tabpanel" aria-labelledby="tab-res">
+          <div class="grid xl:grid-cols-[minmax(0,1fr)_24rem]">
+            <div class="relative min-w-0">
+              <div class="watermark"><span>Illustrative</span></div>
+              <div class="scroll-thin overflow-x-auto">
+                <table class="tbl"><thead><tr><th scope="col">Pattern</th><th scope="col">Exclusions</th><th scope="col">Suitability</th><th scope="col">Confidence</th><th scope="col">Risk</th><th scope="col">Rank</th></tr></thead><tbody data-rows></tbody></table>
+              </div>
+              <p class="border-t border-ice/[0.07] px-5 py-3 text-xs text-ice/50 light:border-ice/10">Ranks only compare locations within one run and one criteria set. Unknown and excluded locations never enter the ranking.</p>
+            </div>
+            <aside class="border-t border-ice/[0.07] p-5 xl:border-t-0 xl:border-l light:border-ice/10" aria-live="polite" data-why></aside>
+          </div>
+        </div>
+        <div id="panel-sens" role="tabpanel" aria-labelledby="tab-sens" hidden>
+          <div class="empty py-12"><span class="empty-icon"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+            <p class="mt-4 font-semibold">Nothing to test yet</p>
+            <p class="mt-1 max-w-md text-sm text-ice/60">Sensitivity shows whether the ranking holds when limits change. It needs at least two ranked locations; this run has none.</p>
+            <button type="button" class="btn btn-secondary mt-5" data-open-assistant data-ask="Try pipeline clearance +100 m">Try a what-if instead</button>
+          </div>
+        </div>
+        <div id="panel-cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
+          <div class="scroll-thin overflow-x-auto"><table class="tbl" data-compare></table></div>
+        </div>
+      </section>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/screening.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

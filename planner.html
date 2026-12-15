@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anchor planner · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Anchor planner in the Smart GeoRisk Platform: a map of a rig's anchor spread on the seabed with draggable anchors, mooring lines that turn red where two units' lines cross, survey coverage and hazards, undo and redo, save versions, and an anchor table in WGS 84 and UTM coordinates." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: planner.html  →  Angular: pages/marine/planner (AnchorPlannerPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="planner">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="flex w-full flex-1 flex-col">
+    <div data-page-body class="flex flex-1 flex-col">
+
+      <!-- ▼ Toolbar: plan, history, save and run -->
+      <div class="border-b border-ice/[0.07] light:border-ice/10">
+        <div class="mx-auto flex w-full max-w-[90rem] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div class="min-w-0">
+            <h1 class="sr-only">Anchor planner</h1>
+            <label for="plan-pick" class="sr-only">Plan</label>
+            <select id="plan-pick" class="field h-9 w-auto min-w-[16rem] font-medium" data-plan-pick></select>
+          </div>
+          <span data-dirty></span>
+          <div class="flex flex-wrap items-center gap-1.5 sm:ml-auto" data-toolbar></div>
+        </div>
+      </div>
+
+      <!-- ▼ Out-of-date or read-only notice -->
+      <div class="mx-auto w-full max-w-[90rem] px-4 pt-4 sm:px-6 lg:px-8" data-notice></div>
+
+      <div class="mx-auto grid w-full max-w-[90rem] flex-1 gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)_21rem] lg:px-8">
+
+        <!-- ▼ app-plan-units -->
+        <section class="panel self-start overflow-hidden" aria-labelledby="units-title">
+          <div class="panel-head py-3"><h2 id="units-title" class="panel-title">Units in this plan</h2></div>
+          <ul class="divide-y divide-ice/[0.07] light:divide-ice/10" data-units></ul>
+          <div class="border-t border-ice/[0.07] p-4 light:border-ice/10" data-add-unit></div>
+        </section>
+
+        <!-- ▼ app-anchor-map -->
+        <section class="panel flex min-w-0 flex-col overflow-hidden" aria-label="Anchor plan map">
+          <div class="relative h-[28rem] lg:h-[36rem]" data-map></div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ice/[0.07] px-4 py-3 text-xs text-ice/70 light:border-ice/10">
+            <span class="flex items-center gap-1.5"><span class="h-0.5 w-5 bg-alert"></span>Conflict</span>
+            <span class="flex items-center gap-1.5"><span class="h-0 w-5 border-t-2 border-dashed border-ice/70"></span>Not enough data</span>
+            <span class="flex items-center gap-1.5"><span class="h-0.5 w-5 bg-aqua"></span>Clear</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-4 rounded-sm bg-electric/30"></span>Drag zone</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-1"></span>Sand-wave crest</span>
+            <span class="flex items-center gap-1.5"><span class="swatch haz-2"></span>Mound or rough ground</span>
+            <span class="flex items-center gap-1.5"><span class="swatch-nodata"></span>No survey data</span>
+          </div>
+        </section>
+
+        <!-- ▼ app-selection-detail: the selected anchor and its unit -->
+        <aside class="panel self-start overflow-hidden" aria-live="polite" data-detail></aside>
+      </div>
+
+      <!-- ▼ app-anchor-table -->
+      <div class="mx-auto w-full max-w-[90rem] px-4 pb-8 sm:px-6 lg:px-8">
+        <section class="panel overflow-hidden" aria-labelledby="table-title">
+          <div class="panel-head py-3">
+            <div><h2 id="table-title" class="panel-title">Anchors of <span data-table-unit></span></h2><p class="panel-sub">Bearing and line length are measured from each fairlead. Coordinates in WGS 84 and the study grid (EPSG:32631).</p></div>
+          </div>
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl"><thead><tr><th scope="col">Anchor</th><th scope="col">Fairlead</th><th scope="col" class="text-right">Latitude</th><th scope="col" class="text-right">Longitude</th><th scope="col" class="text-right">Easting (m)</th><th scope="col" class="text-right">Northing (m)</th><th scope="col" class="text-right">Bearing</th><th scope="col" class="text-right">Line</th><th scope="col">Status</th></tr></thead><tbody data-anchors></tbody></table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ▼ Save a new version -->
+  <dialog class="dialog" aria-labelledby="save-title" data-save-dialog>
+    <form method="dialog" data-save-form>
+      <div class="px-6 pt-6">
+        <h2 id="save-title" class="text-lg font-semibold">Save a new version</h2>
+        <p class="mt-2 text-sm leading-relaxed text-ice/70">Each save is a new version of <span class="font-mono" data-save-plan></span>. Earlier versions and their screenings are kept.</p>
+        <label for="save-note" class="field-label mt-5">What changed <span class="font-normal text-ice/45">(optional)</span></label>
+        <input id="save-note" name="note" class="field mt-1.5" placeholder="e.g. Moved A3 and A5 clear of MP-02" />
+      </div>
+      <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" value="save">Save version</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/planner.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

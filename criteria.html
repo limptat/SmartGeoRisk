@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Criteria · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 4 of a Smart GeoRisk study: the screening criteria. The criteria set and its approval, the eight checks a location goes through, exclusion rules, suitability limits (pass, caution, fail), a demonstration 5 by 5 risk matrix, evidence confidence grades and the six measures explained." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: criteria.html  →  Angular: pages/study/criteria (CriteriaPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="criteria">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 4 of 7</p>
+          <h1 class="page-title mt-1">Criteria</h1>
+          <p class="page-lede">The rules every candidate location is checked against: exclusions first, then the suitability limits, then risk and confidence. No value is invented: each needs a cited source and an approval.</p>
+        </div>
+      </div>
+
+      <!-- ▼ app-criteria-set: the version in use and its approval -->
+      <section class="panel mt-6 flex flex-col gap-4 p-5 md:flex-row md:items-center" aria-labelledby="set-title">
+        <div class="grid size-11 shrink-0 place-items-center rounded-xl bg-warn/12 text-warn">
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-ice/55">Criteria set in use</p>
+          <h2 id="set-title" class="mt-0.5 flex flex-wrap items-center gap-2 font-semibold"><span class="font-mono">CS-OF-ANCHOR-SEMISUB-DEMO v0.1</span><span class="pill pill-sm pill-warn">Draft</span></h2>
+          <p class="mt-1 text-sm text-ice/65">Moored semi-submersible, 8-line spread. Not approved, so every result that uses it is illustrative.</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2" data-set-actions></div>
+      </section>
+
+      <!-- ▼ app-method: how a location is checked, in order -->
+      <section class="mt-6" aria-labelledby="method-title">
+        <h2 id="method-title" class="text-base font-semibold">How a location is checked</h2>
+        <ol class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" data-method></ol>
+      </section>
+
+      <!-- ▼ Tabs -->
+      <div class="scroll-thin mt-8 flex gap-6 overflow-x-auto border-b border-ice/[0.08] light:border-ice/12" role="tablist" aria-label="Criteria" data-tabs>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-ex" data-tab="exclusions" aria-controls="panel-ex">Exclusions <span class="chip-count">6</span></button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-cr" data-tab="criteria" aria-controls="panel-cr">Suitability limits <span class="chip-count">6</span></button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-rm" data-tab="matrix" aria-controls="panel-rm">Risk matrix</button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-cf" data-tab="confidence" aria-controls="panel-cf">Confidence</button>
+        <button type="button" role="tab" class="tab shrink-0" id="tab-ms" data-tab="measures" aria-controls="panel-ms">The six measures</button>
+      </div>
+
+      <!-- Exclusions -->
+      <section id="panel-ex" role="tabpanel" aria-labelledby="tab-ex" class="mt-6">
+        <div class="callout callout-info mb-4">
+          <svg class="mt-0.5 size-5 shrink-0 text-electric light:text-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <p class="text-ice/80">Exclusions are checked before any score. An excluded location is never ranked. An exclusion that can't be checked, for example because data is missing, is <strong class="font-semibold">Unknown</strong>, never a pass.</p>
+        </div>
+        <div class="panel overflow-hidden">
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl"><thead><tr><th scope="col">Rule</th><th scope="col">Excluded when</th><th scope="col">Status</th></tr></thead><tbody data-exclusions></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suitability limits -->
+      <section id="panel-cr" role="tabpanel" aria-labelledby="tab-cr" class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]" hidden>
+        <div class="panel min-w-0 overflow-hidden">
+          <div class="scroll-thin overflow-x-auto">
+            <table class="tbl"><thead><tr><th scope="col">Criterion</th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-aqua"></span>Pass</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-warn"></span>Caution</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-alert"></span>Fail</span></th><th scope="col">Owner</th></tr></thead><tbody data-criteria></tbody></table>
+          </div>
+          <p class="border-t border-ice/[0.07] px-5 py-3 text-xs text-ice/50 light:border-ice/10">Limits come from the criteria set's control points. They are illustrative until the set is approved.</p>
+        </div>
+        <aside class="panel self-start p-5">
+          <h3 class="panel-title">Suitability bands</h3>
+          <ol class="mt-3 space-y-1.5 text-sm" data-bands></ol>
+          <p class="mt-4 text-sm leading-relaxed text-ice/65"><strong class="font-semibold text-ice">The worst criterion decides.</strong> Every criterion is checked and the location takes the band of its worst one. There are no weights.</p>
+        </aside>
+      </section>
+
+      <!-- Risk matrix -->
+      <section id="panel-rm" role="tabpanel" aria-labelledby="tab-rm" class="mt-6" hidden>
+        <div class="callout callout-warn mb-4">
+          <svg class="mt-0.5 size-5 shrink-0 text-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+          <p class="text-ice/80"><strong class="font-semibold text-ice">Demonstration matrix.</strong> The client hasn't provided an approved risk matrix yet, so this one is for demonstration only and every risk class reads <strong class="font-semibold">Not classified</strong>.</p>
+        </div>
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div class="panel min-w-0 overflow-x-auto p-5 scroll-thin">
+            <table class="w-full min-w-[36rem] border-separate border-spacing-1 text-center text-sm" data-matrix></table>
+          </div>
+          <aside class="panel self-start p-5 text-sm leading-relaxed text-ice/70">
+            <h3 class="panel-title">Reading the matrix</h3>
+            <p class="mt-2">Rows are likelihood, columns are consequence. A hazard is placed by the screening run; none is placed yet, because no risk run has been made for this study.</p>
+            <p class="mt-2">Risk is shown for information. It never changes the suitability band.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Confidence -->
+      <section id="panel-cf" role="tabpanel" aria-labelledby="tab-cf" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+        <div class="panel p-5">
+          <h3 class="panel-title">Evidence grades</h3>
+          <p class="panel-sub">Confidence is the weakest grade a result depends on.</p>
+          <ul class="mt-4 space-y-3 text-sm" data-grades></ul>
+        </div>
+        <div class="panel p-5">
+          <h3 class="panel-title">Report evidence for this study</h3>
+          <p class="panel-sub">Only verified evidence can raise confidence.</p>
+          <ul class="mt-4 space-y-2.5 text-sm" data-verify-counts></ul>
+          <a href="evidence.html" class="link mt-4 inline-block text-sm">Verify evidence</a>
+        </div>
+      </section>
+
+      <!-- The six measures -->
+      <section id="panel-ms" role="tabpanel" aria-labelledby="tab-ms" class="mt-6" hidden>
+        <p class="max-w-3xl text-sm leading-relaxed text-ice/70">Each result carries six measures, stored and shown separately so one is never mistaken for another. Scores are relative suitability, never a probability of failure.</p>
+        <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-measures></dl>
+      </section>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/criteria.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reports · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Step 7 of a Smart GeoRisk study: reports and audit. Exports grouped by when they become available, the reproducibility snapshot of a screening run (criteria, engine version, data manifest, seed) and a filterable audit log with an intact hash chain." />
+  <meta name="theme-color" content="#070B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/sgr.css" />
+  <!-- Page: reports.html  →  Angular: pages/study/reports (ReportsPage). See README.md. -->
+</head>
+
+<body class="flex min-h-dvh flex-col" data-page="reports">
+  <div data-app-header></div>
+  <div data-context-bar></div>
+
+  <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div data-page-body>
+
+      <!-- ▼ Page heading -->
+      <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="page-eyebrow">Step 7 of 7</p>
+          <h1 class="page-title mt-1">Reports</h1>
+          <p class="page-lede">Export what you need when the study allows it. Illustrative exports carry a watermark. The formal report and the engineering handover only come from S5.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <!-- ▼ app-exports -->
+        <div class="flex min-w-0 flex-col gap-6" data-exports></div>
+
+        <!-- ▼ app-reproducibility: the frozen snapshot of a run -->
+        <aside class="flex min-w-0 flex-col gap-6">
+          <section class="panel" aria-labelledby="snap-title">
+            <div class="panel-head"><div><h2 id="snap-title" class="panel-title">Reproducibility</h2><p class="panel-sub">What a run froze, so it gives the same result if it's run again.</p></div></div>
+            <dl class="kv p-5" data-snapshot></dl>
+          </section>
+        </aside>
+      </div>
+
+      <!-- ▼ app-audit-log -->
+      <section id="audit" class="panel mt-6 overflow-hidden" aria-labelledby="audit-title">
+        <div class="panel-head">
+          <div><h2 id="audit-title" class="panel-title">Audit log</h2><p class="panel-sub" data-audit-sub></p></div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter events" data-audit-filter>
+            <button type="button" class="chip" aria-pressed="true" data-kind="all">All</button>
+            <button type="button" class="chip" aria-pressed="false" data-kind="data">Data</button>
+            <button type="button" class="chip" aria-pressed="false" data-kind="run">Runs and plans</button>
+            <button type="button" class="chip" aria-pressed="false" data-kind="access">Access</button>
+          </div>
+        </div>
+        <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What happened</th></tr></thead><tbody data-audit></tbody></table></div>
+      </section>
+    </div>
+    <div data-next-step></div>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/reports.js"></script>
+  <script src="assets/js/assistant.js"></script>
+</body>
+</html>
