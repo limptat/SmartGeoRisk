@@ -390,25 +390,30 @@
   fill: none; stroke: var(--relief-line); stroke-opacity: var(--o); stroke-width: 1; vector-effect: non-scaling-stroke;
   animation: relief-in 0.9s ease-out both; animation-delay: calc(0.1s + var(--k) * 16ms);
 }
-/* The glints: short lights in the brand colours, Electric Cyan with a Sea Blue glow (Sea Blue in light mode).
+/* The glints: short lights in the brand colours, Electric Cyan (Sea Blue in light mode). Each is one line (.glint)
+   stroked with its own gradient (.glint-grad): full at the head, fading smoothly to nothing at the tail, over a wider,
+   fainter copy (.glint-glow) for its glow, with a long faint wake (.glint-wake) that tints the terrain line behind it.
    login.js starts them one by one, each on a profile picked at random and placed right after it, so nearer profiles
-   still hide it. It sets the dash and the width (2 px on screen) and runs each one with Web Animations. */
-.relief .glint {
-  fill: none; stroke: var(--color-electric); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 1; opacity: 0;
-  filter: drop-shadow(0 0 3px #026BE3);
-}
+   still hide it, and draws every frame. */
+.relief .glint, .relief .glint-glow, .relief .glint-wake { fill: none; stroke-linecap: round; opacity: 0; }
+.relief .glint-grad stop { stop-color: var(--color-electric); }
 [data-color-mode="light"] .relief .profile { stroke-opacity: calc(var(--o) * 0.8); }
-[data-color-mode="light"] .relief .glint { stroke: #026BE3; filter: none; }
-/* Where a glint stops, its tail catches up into this dot at its tip; the dot blinks, then the line shoots out of it again (login.js) */
-.relief .glint-dot {
-  fill: var(--color-electric); opacity: 0; transform-box: fill-box; transform-origin: center;
-  filter: drop-shadow(0 0 4px #026BE3) drop-shadow(0 0 2px var(--color-electric));
-}
+[data-color-mode="light"] .relief .glint-grad stop { stop-color: #026BE3; }
+/* Where a glint stops, its tail glides into its head and the line fades into this dot; the dot pulses, then the line
+   grows out of it again (login.js) */
+.relief .glint-dot { fill: var(--color-electric); opacity: 0; filter: drop-shadow(0 0 4px #026BE3); }
 [data-color-mode="light"] .relief .glint-dot { fill: #026BE3; filter: drop-shadow(0 0 3px rgb(2 107 227 / 0.5)); }
+/* What the dot builds: a small line drawing of an offshore structure (nine, see BUILDS in login.js) that draws itself from the dot,
+   holds and fades away (login.js draws it in with stroke-dashoffset over pathLength 1) */
+.relief .glint-build {
+  fill: none; stroke: var(--color-electric); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 3px #026BE3);
+}
+[data-color-mode="light"] .relief .glint-build { stroke: #026BE3; filter: none; }
 
 @keyframes relief-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .relief .profile { animation: none; }
-  .relief .glint, .relief .glint-dot { display: none; }
+  .relief .glint, .relief .glint-glow, .relief .glint-wake, .relief .glint-dot, .relief .glint-build { display: none; }
 }
