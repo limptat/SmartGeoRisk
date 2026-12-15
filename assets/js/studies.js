@@ -13,9 +13,9 @@
   const canCreate = SG.can('upload-data') && user.role === 'gis-analyst';
   document.querySelector('[data-new-wrap]').innerHTML = canCreate
     ? `<button type="button" class="btn btn-primary" data-open-new>${icon('plus')}New study</button>`
-    : `<p class="max-w-xs text-sm text-ice/55">New studies are set up by ${SG.whoCan('release-data')}.</p>`;
+    : SG.note(`New studies are set up by ${SG.whoCan('release-data')}.`, { size: 'sm', cls: 'max-w-xs' });
 
-  let env = 'all', query = '', selected = active.id;
+  let env = 'all', query = '', selected = active.id, shown = [];
   const rows = document.querySelector('[data-rows]');
   const empty = document.querySelector('[data-empty]');
   const detail = document.querySelector('[data-detail]');
@@ -32,7 +32,7 @@
     const list = all().filter((s) => (env === 'all' || s.env === env) && (!query || `${s.id} ${s.name} ${s.owner}`.toLowerCase().includes(query)));
     rows.innerHTML = list.map((s) => `
       <tr data-row="${esc(s.id)}" aria-selected="${s.id === selected}" tabindex="0">
-        <td class="min-w-[18rem]">
+        <td class="min-w-[15rem]">
           <span class="block font-mono text-xs whitespace-nowrap text-ice/55">${esc(s.id)}${s.id === active.id ? '<span class="pill pill-sm pill-info ml-2 h-5 px-2 font-sans">Active</span>' : ''}</span>
           <span class="mt-0.5 block font-medium">${esc(s.name)}</span>${s.parent ? `<span class="mt-0.5 block text-xs text-ice/50">Working copy of ${esc(s.parent)} for released uploads</span>` : ''}
         </td>
@@ -52,12 +52,24 @@
           ${canCreate ? `<button type="button" class="btn btn-primary mt-5" data-open-new data-env-preset="onshore">${icon('plus')}New onshore study</button>` : ''}</div>`
         : `<div class="empty py-14"><span class="empty-icon">${icon('search', 'size-6')}</span><p class="mt-4 font-semibold">No studies match</p><p class="mt-1 text-sm text-ice/60">Try another word, or clear the search.</p></div>`;
     }
+    shown = list;
     renderDetail();
   }
 
+  /* The detail panel follows the table: it shows the selected study only while that study is listed.
+     Nothing listed: no panel, and the table's empty state takes the full width. Listed, but the selection is
+     filtered out: a quiet "Select a study" note. The selection is kept, so clearing the filter brings it back. */
   function renderDetail() {
-    const s = SG.study.get(selected);
-    if (!s) { detail.innerHTML = ''; return; }
+    const s = shown.some((x) => x.id === selected) ? SG.study.get(selected) : null;
+    detail.hidden = !shown.length;
+    rows.closest('section').classList.toggle('xl:col-span-2', !shown.length);
+    if (!s) {
+      detail.innerHTML = shown.length ? `
+        <div class="empty py-12"><span class="empty-icon">${icon('folder', 'size-6')}</span>
+          <p class="mt-4 font-semibold">No study selected</p>
+          <p class="mt-1 max-w-xs text-sm text-ice/60">Select a study in the list to see its details and steps.</p></div>` : '';
+      return;
+    }
     const progress = s.content ? D.progress : null;
     detail.innerHTML = `
       ${s.content ? '<div class="relative h-56 border-b border-ice/[0.07] light:border-ice/10" data-detail-map></div>' : ''}

@@ -18,12 +18,15 @@
   const SEES = { home: null, studies: 'Studies', marine: 'Marine', admin: 'Administration' };
 
   function summary() {
-    document.querySelector('[data-summary]').innerHTML = [
-      ['People', people.length, 'each with one role'],
-      ['Study assignments', assignments.length, assignments.length ? 'across studies' : 'none yet'],
-      ['Studies without a project', studies.filter((s) => !s.project).length, `of ${studies.length}`],
-      ['Audit events', D.audit.events + (events.length - D.history.length), 'hash chain intact'],
-    ].map(([l, v, n]) => `<div class="panel p-4"><dt class="eyebrow-stat">${l}</dt><dd class="stat-value">${v}</dd><dd class="mt-1.5 text-xs text-ice/55">${n}</dd></div>`).join('');
+    const unlinked = studies.filter((s) => !s.project).length;
+    const own = studies.filter((s) => !s.parent);
+    const staffed = own.filter((s) => assignments.some((a) => a.study === s.id)).length;
+    document.querySelector('[data-summary]').innerHTML = SG.statStrip([
+      { label: 'People with a role', icon: 'users', value: people.length, of: people.length, note: 'one role each' },
+      { label: 'Studies with people assigned', icon: 'clipboard', value: staffed, of: own.length, note: assignments.length ? `${assignments.length} assignments` : 'none assigned yet', tone: staffed < own.length ? 'warn' : '' },
+      { label: 'Studies in a project', icon: 'folder', value: studies.length - unlinked, of: studies.length, note: unlinked ? `${unlinked} without one` : 'all linked', tone: unlinked ? 'warn' : '' },
+      { label: 'Audit events', icon: 'shield', value: D.audit.events + (events.length - D.history.length), note: 'hash chain intact' },
+    ]);
   }
 
   function renderPeople() {
@@ -33,8 +36,8 @@
         <td class="whitespace-nowrap"><span class="font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${esc(p.id)}</span></td>
         <td class="whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-sm">${icon(r.icon, 'size-3.5 text-ice/60')}${r.label}</span></td>
         <td class="text-sm text-ice/70">${r.nav.map((n) => SEES[n]).filter(Boolean).join(', ')}</td>
-        <td>${p.demo ? statusPill('active', { label: 'Active · demo' }) : statusPill('pending', { label: 'Invited' })}</td>
-        <td class="text-right"><button type="button" class="btn btn-ghost btn-sm" data-change="${i}">Change role</button></td>
+        <td>${p.demo ? statusPill('active', { label: 'Active · demo' }) : statusPill('pending', { label: 'Invited', tip: 'Signs in with a temporary password first' })}</td>
+        <td class="w-px text-right">${SG.iconButton('pencil', `Change the role of ${p.name}`, { tip: 'Change role', kind: 'ghost', attrs: `data-change="${i}"` })}</td>
       </tr>`;
     }).join('');
   }
@@ -82,7 +85,7 @@
   function renderAssignments() {
     document.querySelector('[data-assignments]').innerHTML = assignments.length ? assignments.map((a, i) => `
       <tr><td class="font-mono text-sm">${a.study}</td><td>${esc(a.name)}</td><td class="text-sm">${a.role}</td><td class="text-sm text-ice/60">Just now</td>
-      <td class="text-right"><button type="button" class="btn btn-ghost btn-sm" data-unassign="${i}">Remove</button></td></tr>`).join('')
+      <td class="w-px text-right">${SG.iconButton('userMinus', `Remove ${a.name} from ${a.study}`, { tip: 'Remove from study', kind: 'ghost', attrs: `data-unassign="${i}"` })}</td></tr>`).join('')
       : '<tr><td colspan="5" class="py-8 text-center text-sm text-ice/55">No one is assigned to a study yet.</td></tr>';
   }
   document.querySelector('[data-assign-form]').addEventListener('submit', (e) => {
@@ -118,7 +121,7 @@
   });
 
   // Audit
-  document.querySelector('[data-integrity]').innerHTML = `${icon('shield', 'mt-0.5 size-5 text-aqua')}<p class="text-ice/80"><strong class="font-semibold text-ice">The hash chain is intact.</strong> ${D.audit.events} events, none changed or removed. Nobody can edit or delete an event, administrators included.</p>`;
+  document.querySelector('[data-integrity]').innerHTML = `${icon('shield', 'mt-0.5 size-5 text-ok')}<p class="text-ice/80"><strong class="font-semibold text-ice">The hash chain is intact.</strong> ${D.audit.events} events, none changed or removed. Nobody can edit or delete an event, administrators included.</p>`;
   function renderAudit() {
     document.querySelector('[data-audit]').innerHTML = events.map((e) => `
       <tr><td class="text-sm whitespace-nowrap text-ice/70">${fmtShort(e.when)}</td><td class="text-sm whitespace-nowrap">${esc(e.who)}<span class="block text-xs text-ice/50">${esc(e.role)}</span></td>

@@ -23,7 +23,7 @@
   const canRun = SG.can('run-screening');
   document.querySelector('[data-run-btn]').innerHTML = canRun
     ? `<button type="submit" class="btn btn-primary w-full">${icon('play', 'size-4')}Run screening</button>`
-    : `<button type="button" class="btn btn-primary w-full" disabled>${icon('play', 'size-4')}Run screening</button><p class="mt-2 text-xs text-ice/55">Runs are started by ${SG.whoCan('run-screening')}.</p>`;
+    : `<button type="button" class="btn btn-primary w-full" disabled>${icon('play', 'size-4')}Run screening</button>${SG.note(`Runs are started by ${SG.whoCan('run-screening')}.`, { cls: 'mt-2' })}`;
 
   SG.map.study(document.querySelector('[data-map]'), { fitTo: 'rig', layers: { contacts: false } });
 
@@ -40,7 +40,7 @@
         <td class="whitespace-nowrap"><span class="font-mono font-medium">${p.id}</span><span class="block text-xs text-ice/55">${esc(p.unit)}</span></td>
         <td>${statusPill(p.exclusion === 'unknown' ? 'exclusion-unknown' : p.exclusion)}<span class="mt-1 block text-xs text-ice/55">${p.missing.length} can't be checked</span></td>
         <td class="text-sm">${p.suitability || '<span class="text-ice/60">Not ranked</span>'}</td>
-        <td>${statusPill(p.confidence === 'Low' ? 'missing' : 'valid', { label: p.confidence })}</td>
+        <td>${statusPill(p.confidence === 'Low' ? 'missing' : 'valid', { label: p.confidence, tip: 'Set by the weakest evidence it depends on' })}</td>
         <td class="text-sm text-ice/60">${p.risk || 'Not classified'}</td>
         <td class="font-mono text-sm text-ice/60">${p.rank || '–'}</td>
       </tr>`).join('');
@@ -88,6 +88,7 @@
     const prog = document.querySelector('[data-progress]');
     const btn = e.target.querySelector('button[type="submit"]');
     btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true'); // stays blue while the run is going
     prog.classList.remove('hidden');
     prog.innerHTML = D.method.map((m, i) => `<li class="flex items-center gap-2 text-ice/45" data-p="${i}">${stateMark('todo')}${esc(m.name)}</li>`).join('');
     D.method.forEach((m, i) => setTimeout(() => {
@@ -101,6 +102,7 @@
         current = id;
         renderRunPick(); renderResults();
         btn.disabled = false;
+        btn.removeAttribute('aria-busy');
         SG.toast(`${id} finished. Illustrative: 0 eligible, 1 unknown.`, { tone: 'success' });
         setTimeout(() => prog.classList.add('hidden'), 2500);
       }

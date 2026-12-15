@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Home · Smart GeoRisk Platform</title>
-  <meta name="claude:search" content="Home of the Smart GeoRisk Platform, an offshore geohazard and marine operations workspace. It greets the person by role, lists their tasks worked out from what blocks the study, shows where the active study stands across seven steps with a small map, and recent activity. Dark and light mode." />
+  <title>Dashboard · Smart GeoRisk Platform</title>
+  <meta name="claude:search" content="Dashboard of the Smart GeoRisk Platform, an offshore geohazard and marine operations workspace. It greets the person by role, lists their tasks worked out from what blocks the study, shows where the active study stands across seven steps with a small map, and recent activity. Dark and light mode." />
   <meta name="theme-color" content="#070B12" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/sgr.css" />
-  <!-- Page: home.html  →  Angular: pages/home (HomePage). See README.md. -->
+  <!-- Page: home.html (the Dashboard)  →  Angular: pages/dashboard (DashboardPage). See README.md. -->
 </head>
 
 <body class="flex min-h-dvh flex-col" data-page="home">
@@ -19,18 +19,24 @@
   <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
     <div data-page-body>
 
-      <!-- ▼ Greeting: who you are, what your role does here, and your main action -->
+      <!-- ▼ Profile header: who you are (the role icon, as on the account button), your role and your last login on one
+           line, what your role does here, and your main action. No greeting. -->
       <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p class="page-eyebrow" data-today></p>
-          <h1 class="page-title mt-1" data-greeting>Welcome</h1>
-          <p class="page-lede" data-purpose></p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-4">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-sea text-white sm:size-14" aria-hidden="true" data-role-avatar></span>
+            <div class="min-w-0">
+              <h1 class="page-title" data-greeting>Dashboard</h1>
+              <p class="mt-1 flex flex-wrap items-center gap-x-2 text-[15px] text-ice/60"><span class="font-medium text-ice" data-role-label></span><span aria-hidden="true" data-last-login-sep>·</span><span data-last-login></span></p>
+            </div>
+          </div>
+          <p class="page-lede mt-4" data-purpose></p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2" data-main-actions></div>
       </div>
 
       <!-- ▼ At a glance: four figures for the role -->
-      <dl class="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4" data-glance></dl>
+      <dl class="stat-strip mt-6" data-glance></dl>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div class="flex min-w-0 flex-col gap-6">
@@ -39,7 +45,7 @@
           <section class="panel" aria-labelledby="tasks-title">
             <div class="panel-head">
               <div>
-                <h2 id="tasks-title" class="panel-title">Your tasks <span class="ml-1 font-mono text-sm font-normal text-ice/45" data-task-count></span></h2>
+                <h2 id="tasks-title" class="panel-title">Your tasks <span class="count ml-1.5" data-task-count></span></h2>
                 <p class="panel-sub">For your role, across your studies. The most urgent first.</p>
               </div>
             </div>

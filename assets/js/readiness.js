@@ -13,21 +13,26 @@
   const canRelease = SG.can('release-data');
   document.querySelector('[data-actions]').innerHTML = canUpload
     ? `<button type="button" class="btn btn-primary" data-open-upload>${icon('upload')}Upload data</button>`
-    : `<p class="max-w-xs text-sm text-ice/55">Data is uploaded by ${SG.whoCan('upload-data')}.</p>`;
+    : SG.note(`Data is uploaded by ${SG.whoCan('upload-data')}.`, { size: 'sm', cls: 'max-w-xs' });
 
   const uploads = D.uploads.map((u) => ({ ...u }));
   const mand = D.gate.filter((g) => g.need === 'Mandatory');
   const cond = D.gate.filter((g) => g.need === 'Conditional');
-  const tally = (list) => ['valid', 'missing', 'partial'].map((k) => [k, list.filter((g) => g.status === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${SG.STATUS[k][0].toLowerCase()}`).join(' · ');
+  // "4 valid · 2 missing · 1 partial", with the words that need attention in their tone
+  const TALLY_TONE = { missing: 'text-alert', partial: 'text-warn' };
+  const tally = (list) => ['valid', 'missing', 'partial'].map((k) => [k, list.filter((g) => g.status === k).length]).filter(([, n]) => n)
+    .map(([k, n]) => `<span class="${TALLY_TONE[k] || ''}">${n} ${SG.STATUS[k][0].toLowerCase()}</span>`).join(' · ');
 
   function summary() {
     const q = uploads.filter((u) => u.status === 'quarantine').length;
-    document.querySelector('[data-summary]').innerHTML = [
-      ['Mandatory items', mand.length, tally(mand)],
-      ['Conditional items', cond.length, tally(cond)],
-      ['Datasets', D.datasets.length, `${D.datasets.filter((d) => d.status === 'valid').length} valid · ${D.datasets.filter((d) => d.status !== 'valid').length} partial`],
-      ['Waiting for release', q, q ? 'uploads in quarantine' : 'nothing waiting'],
-    ].map(([l, v, n]) => `<div class="panel p-4"><dt class="eyebrow-stat">${l}</dt><dd class="stat-value">${v}</dd><dd class="mt-1.5 text-xs text-ice/55">${n}</dd></div>`).join('');
+    const valid = (list) => list.filter((g) => g.status === 'valid').length;
+    const rest = (list) => tally(list.filter((g) => g.status !== 'valid')) || 'all valid';
+    document.querySelector('[data-summary]').innerHTML = SG.statStrip([
+      { label: 'Mandatory items valid', icon: 'shield', value: valid(mand), of: mand.length, note: rest(mand) },
+      { label: 'Conditional items valid', icon: 'sliders', value: valid(cond), of: cond.length, note: rest(cond) },
+      { label: 'Datasets valid', icon: 'database', value: valid(D.datasets), of: D.datasets.length, note: D.datasets.length - valid(D.datasets) ? `<span class="text-warn">${D.datasets.length - valid(D.datasets)} partial</span>` : 'all valid' },
+      { label: 'Uploads waiting for release', icon: 'clock', value: q, of: uploads.length, note: q ? 'in quarantine' : 'nothing waiting', tone: q ? 'warn' : '' },
+    ]);
     document.querySelector('[data-n="gate"]').textContent = D.gate.length;
     document.querySelector('[data-n="datasets"]').textContent = D.datasets.length;
     document.querySelector('[data-n="uploads"]').textContent = uploads.length;
@@ -40,7 +45,7 @@
       <td class="text-sm text-ice/70">${g.need}</td>
       <td class="font-mono text-sm">${g.grade}</td>
       <td>${statusPill(g.status)}</td>
-      <td class="text-right">${g.status === 'missing' && canUpload ? `<button type="button" class="btn btn-secondary btn-sm" data-open-upload data-fill="${esc(g.name)}">${icon('upload', 'size-3.5')}Upload</button>` : ''}</td>
+      <td class="w-px text-right">${g.status === 'missing' && canUpload ? SG.iconButton('upload', `Upload ${g.name}`, { tip: 'Upload', attrs: `data-open-upload data-fill="${esc(g.name)}"` }) : ''}</td>
     </tr>`).join('');
   document.querySelector('[data-grades]').innerHTML = D.evidenceGrades.map((g) => `
     <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-md bg-ice/[0.07] font-mono text-xs font-semibold">${g.grade}</span><span class="text-ice/75">${esc(g.text)}</span></li>`).join('');
@@ -72,7 +77,7 @@
         <td class="text-sm whitespace-nowrap text-ice/70">${esc(u.by)}<span class="block text-xs text-ice/50">${fmtShort(u.when)}</span></td>
         <td class="text-right whitespace-nowrap">${u.status === 'quarantine'
           ? (canRelease ? `<button type="button" class="btn btn-secondary btn-sm" data-release="${i}">Release</button> <button type="button" class="btn btn-ghost btn-sm" data-reject="${i}">Reject</button>`
-                        : `<span class="text-xs text-ice/50">Released by ${SG.whoCan('release-data')}</span>`)
+                        : SG.note(`Released by ${SG.whoCan('release-data')}.`, { cls: 'justify-end whitespace-normal' }))
           : ''}</td>
       </tr>`).join('');
     summary();

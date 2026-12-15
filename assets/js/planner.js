@@ -87,9 +87,11 @@
   });
   const toolbar = document.querySelector('[data-toolbar]');
   toolbar.innerHTML = canEdit ? `
-    <button type="button" class="btn btn-ghost btn-sm" data-undo aria-label="Undo" data-tip="Undo">${icon('arrowLeft', 'size-4')}<span class="max-md:hidden">Undo</span></button>
-    <button type="button" class="btn btn-ghost btn-sm" data-redo aria-label="Redo" data-tip="Redo"><span class="max-md:hidden">Redo</span>${icon('arrowRight', 'size-4')}</button>
-    <button type="button" class="btn btn-ghost btn-sm" data-reset>Reset to saved</button>
+    <div class="flex items-center gap-0.5" role="group" aria-label="History">
+      ${SG.iconButton('undo', 'Undo', { tip: 'Undo (Ctrl+Z)', kind: 'ghost', side: 'below', attrs: 'data-undo' })}
+      ${SG.iconButton('redo', 'Redo', { tip: 'Redo (Ctrl+Shift+Z)', kind: 'ghost', side: 'below', attrs: 'data-redo' })}
+      ${SG.iconButton('reset', 'Reset to the saved version', { tip: 'Reset to saved', kind: 'ghost', side: 'below', attrs: 'data-reset' })}
+    </div>
     <span class="mx-1 h-6 w-px bg-ice/10"></span>
     <button type="button" class="btn btn-secondary btn-sm" data-open-assistant data-ask="Which anchors are close to mapped hazards?">${icon('sparkles', 'size-3.5 text-electric light:text-sea')}Check with the assistant</button>
     <button type="button" class="btn btn-secondary btn-sm" data-save>${icon('check', 'size-3.5')}Save version</button>
@@ -112,7 +114,7 @@
     toolbar.querySelector('[data-save]')?.toggleAttribute('disabled', !d);
     const conflicts = lines.filter((l) => l.status === 'conflict');
     n.innerHTML = !canEdit
-      ? `<div class="callout callout-info">${icon('eye', 'mt-0.5 size-5 text-electric light:text-sea')}<p class="text-ice/80">You're viewing this plan. It's edited by ${SG.whoCan('edit-plan')}. To ask for other positions, request an alternative.</p></div>`
+      ? `<div class="callout callout-info">${icon('eye', 'mt-0.5 size-5 text-info')}<p class="text-ice/80">You're viewing this plan. It's edited by ${SG.whoCan('edit-plan')}. To ask for other positions, request an alternative.</p></div>`
       : d
         ? `<div class="callout callout-warn">${icon('warn', 'mt-0.5 size-5 text-warn')}<p class="text-ice/80">The latest screening, <span class="font-mono text-[13px]">RUN-OF-69E43A326B</span>, is now out of date: this plan has unsaved changes. Save a new version, then run the screening.</p></div>`
         : conflicts.length

@@ -52,7 +52,7 @@
   --color-signature: #00338F;  /* ASH Signature Blue — large brand moments */
   --color-sea: #026BE3;        /* Sea Blue — the Smart GeoRisk wordmark, primary actions */
   --color-electric: #00CCFF;   /* Electric Cyan — focus, selection, signal, plans on the map */
-  --color-aqua: #45D6C5;       /* Aqua Teal — approved / healthy */
+  --color-aqua: #45D6C5;       /* Aqua Teal — an ASH brand colour; not for status (use ok) */
   --color-ice: #EEF2F6;        /* text, and hairlines / tints at low opacity */
 
   /* Smart GeoRisk surfaces: slate, a little more neutral than AIROV's deep ocean, so the risk colours lead */
@@ -61,9 +61,17 @@
   --color-hull: #151D2A;       /* raised controls, menus */
   --color-chocolate: #100A07;  /* dark chocolate, the same in both modes: a warm brand ground (the login brand panel in dark mode) */
 
-  /* Functional colours */
-  --color-warn: #F5B544;       /* waiting, caution */
-  --color-alert: #FF7A85;      /* errors, destructive actions */
+  /* System colours: status only. Kept apart from the brand: a brand colour never shows a status, and a status
+     never borrows a brand colour. ok = done / valid / approved, warn = needs attention, alert = blocked / missing /
+     error, info = information and work in progress. The -mark values fill the solid state marks. */
+  --color-ok: #4ADE80;         /* green: done, valid, approved */
+  --color-warn: #FBBF24;       /* amber: needs attention, waiting */
+  --color-alert: #F87171;      /* red: blocked, missing, errors, destructive actions */
+  --color-info: #A5B4FC;       /* indigo: information, in review */
+  --color-ok-mark: #4ADE80;
+  --color-warn-mark: #FBBF24;
+  --color-alert-mark: #F87171;
+  --color-on-mark: #0B1220;    /* the icon on a solid mark at night */
   --color-mist: #8E9BAE;       /* neutral metadata, seabed features */
   --color-shade: #000;         /* drop shadows */
 
@@ -99,9 +107,15 @@
     --color-trench: #FFFFFF;     /* panels */
     --color-hull: #FFFFFF;       /* raised controls, menus */
     --color-electric: #0079A8;   /* focus, selection, signal */
-    --color-aqua: #00857A;       /* approved / healthy */
-    --color-warn: #875400;       /* caution (4.5:1 even on its own pill tint) */
-    --color-alert: #C8323F;      /* errors, destructive actions */
+    --color-aqua: #00857A;       /* Aqua Teal, brand */
+    --color-ok: #15803D;         /* green: text and icons keep 4.5:1 on white and on their own tint */
+    --color-warn: #B45309;       /* amber */
+    --color-alert: #C8323F;      /* red */
+    --color-info: #4F46E5;       /* indigo */
+    --color-ok-mark: #16A34A;    /* solid marks by day: brighter, with a white or ink icon */
+    --color-warn-mark: #F59E0B;
+    --color-alert-mark: #DC2626;
+    --color-on-mark: #FFFFFF;
     --color-mist: #5B6779;       /* neutral metadata */
     --color-shade: rgb(14 23 38 / 0.4);
     --color-risk-low: #0B7A54;
@@ -119,8 +133,14 @@
     --color-hull: #151D2A;
     --color-electric: #00CCFF;
     --color-aqua: #45D6C5;
-    --color-warn: #F5B544;
-    --color-alert: #FF7A85;
+    --color-ok: #4ADE80;
+    --color-warn: #FBBF24;
+    --color-alert: #F87171;
+    --color-info: #A5B4FC;
+    --color-ok-mark: #4ADE80;
+    --color-warn-mark: #FBBF24;
+    --color-alert-mark: #F87171;
+    --color-on-mark: #0B1220;
     --color-mist: #8E9BAE;
     --color-shade: #000;
     --color-risk-low: #46D39A;
@@ -151,6 +171,12 @@
   .btn-icon { @apply w-10 px-0; }
   .btn-sm.btn-icon { @apply w-8; }
   .btn-primary { @apply bg-sea text-white hover:bg-[#0A78F2] active:bg-[#0560C9]; }
+  /* A primary button you can't use yet stops being the loudest thing on the page: it turns neutral, so the eye goes
+     to what can be done. A busy one (aria-busy, e.g. a run in progress) keeps its colour. */
+  .btn-primary:disabled:not([aria-busy="true"]) {
+    @apply bg-ice/[0.07] text-ice/50 opacity-100 hover:bg-ice/[0.07] active:bg-ice/[0.07] light:bg-ice/[0.06] light:text-ice/55 light:hover:bg-ice/[0.06];
+  }
+  .btn-primary[aria-busy="true"] { @apply opacity-80; }
   .btn-secondary { @apply border border-ice/10 bg-ice/[0.06] text-ice hover:border-ice/20 hover:bg-ice/10 light:border-ice/15 light:bg-trench light:hover:border-ice/25 light:hover:bg-ice/[0.04]; }
   .btn-ghost { @apply text-ice/70 hover:bg-ice/[0.06] hover:text-ice light:text-ice/80; }
   .btn-danger { @apply border border-alert/35 bg-alert/10 text-alert hover:border-alert/60 hover:bg-alert/15; }
@@ -173,12 +199,22 @@
   [data-tip] { @apply relative; }
   [data-tip]::after {
     content: attr(data-tip);
-    @apply pointer-events-none absolute top-full right-0 z-50 mt-1.5 rounded-md bg-ice px-2 py-1 font-sans text-xs font-medium whitespace-nowrap text-abyss opacity-0 shadow-lg shadow-shade/30 transition-opacity;
+    @apply pointer-events-none absolute top-full right-0 z-50 mt-1.5 hidden rounded-md bg-ice px-2 py-1 font-sans text-xs font-medium whitespace-nowrap text-abyss opacity-0 shadow-lg shadow-shade/30 transition-opacity;
   }
-  [data-tip]:hover::after, [data-tip]:focus-visible::after { @apply opacity-100; }
+  /* Hidden tips take no room (display: none, not just transparent), so a tip under the last row of a table never gives
+     the table a scrollbar. Shown, it still fades in (@starting-style). */
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { @apply block opacity-100 starting:opacity-0; }
   [data-tip]:disabled::after { @apply hidden; } /* a greyed-out button would fade its tip too, so it shows none */
   [data-tip][data-tip-center]::after { @apply right-auto left-1/2 -translate-x-1/2; } /* centred under wide controls */
   [data-tip][data-tip-up]::after { @apply top-auto bottom-full mt-0 mb-1.5; } /* opens upwards, for controls near the bottom edge */
+  /* Opens to the left, centred on the button: for icon buttons at the end of a table row or list item,
+     so the tip stays inside the row and is never cut off by a scrolling table or a panel's rounded edge. */
+  [data-tip][data-tip-left]::after { @apply top-1/2 right-full mt-0 mr-2 -translate-y-1/2; }
+  [data-tip][data-tip-right]::after { @apply top-1/2 right-auto left-full mt-0 ml-2 -translate-y-1/2; } /* beside, to the right */
+  [data-tip][data-tip-start]::after { @apply right-auto left-0; } /* below or above, aligned to the element's left edge */
+  [data-tip][data-tip-up][data-tip-left]::after, [data-tip][data-tip-up][data-tip-right]::after { @apply top-1/2 bottom-auto mb-0; }
+  /* A link or row that holds a tipped icon shows the tip when the row has keyboard focus */
+  :focus-visible > [data-tip]::after { @apply block opacity-100 starting:opacity-0; }
 
   /* Read-only value with copy button (IDs, keys, coordinates) */
   .value-box {
@@ -187,7 +223,7 @@
 
   /* Status pills */
   .pill { @apply inline-flex h-7 items-center gap-2 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap; }
-  .pill-live { @apply border-aqua/30 bg-aqua/10 text-aqua; }
+  .pill-live { @apply border-ok/30 bg-ok/10 text-ok; }
   .pill-idle { @apply border-ice/12 bg-ice/[0.04] text-ice/70 light:text-ice/80; }
   .pill-warn { @apply border-warn/30 bg-warn/10 text-warn; }
   .pill-alert { @apply border-alert/30 bg-alert/10 text-alert; }
@@ -232,8 +268,8 @@
   .toggle {
     @apply relative inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full border border-ice/15 bg-ice/10 pr-2.5 pl-[25px] text-[11px] font-medium whitespace-nowrap text-ice/70
            transition-[padding,background-color,border-color,color] outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric
-           aria-checked:border-aqua/50 aria-checked:bg-aqua/80 aria-checked:pr-[25px] aria-checked:pl-2.5 aria-checked:text-abyss
-           light:border-ice/20 light:bg-ice/15 light:aria-checked:border-aqua light:aria-checked:bg-aqua;
+           aria-checked:border-ok/50 aria-checked:bg-ok/80 aria-checked:pr-[25px] aria-checked:pl-2.5 aria-checked:text-abyss
+           light:border-ice/20 light:bg-ice/15 light:aria-checked:border-ok light:aria-checked:bg-ok;
   }
   .toggle-knob {
     @apply pointer-events-none absolute top-[3px] left-[3px] size-4 rounded-full bg-ice shadow transition-[left,background-color]
@@ -245,7 +281,7 @@
   .toggle[aria-checked="true"] .toggle-on { @apply inline-block; }
 
   /* Compact switch (role="switch") for a list of settings, such as map layers: a 32 × 18 track with no text inside.
-     The row's own text names it (aria-labelledby). On is Sea Blue, like a ticked checkbox; .toggle (aqua) is for
+     The row's own text names it (aria-labelledby). On is Sea Blue, like a ticked checkbox; .toggle (system green) is for
      switching a live process on.
      Markup: <button type="button" role="switch" aria-checked="false" class="switch" aria-labelledby="…"></button> */
   .switch {
@@ -265,10 +301,10 @@
   /* Small uppercase label over a group of rows in a panel or menu (map layers: Survey, Maritime …). */
   .group-label { @apply text-[11px] font-semibold tracking-[0.12em] text-ice/45 uppercase; }
 
-  /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (aqua), "warn" or "alert" recolour it. */
+  /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (ok), "warn" or "alert" recolour it. */
   .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
   .progress > span { @apply absolute inset-y-0 left-0 rounded-full bg-electric transition-[width] duration-700 ease-out motion-reduce:transition-none light:bg-sea; }
-  .progress[data-tone="done"] > span { @apply bg-aqua light:bg-[#00A08E]; }
+  .progress[data-tone="done"] > span { @apply bg-ok-mark; }
   .progress[data-tone="warn"] > span { @apply bg-warn; }
   .progress[data-tone="alert"] > span { @apply bg-alert; }
 
@@ -339,7 +375,7 @@
   /* Page heading: eyebrow, title, one sentence on what the page is for, actions on the right */
   .page-eyebrow { @apply text-[13px] font-medium text-ice/55 light:text-ice/65; }
   .page-title { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]; }
-  .page-lede { @apply mt-2 max-w-3xl text-base leading-relaxed text-pretty text-ice/65; }
+  .page-lede { @apply mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-ice/60; }
 
   /* Context bar steps: like .nav-link, a full-height link with an underline for the current step */
   .step-link {
@@ -349,6 +385,10 @@
            aria-[current=page]:text-ice aria-[current=page]:after:bg-electric
            light:text-ice/72 light:aria-[current=page]:after:bg-sea;
   }
+  /* Stepper marks: the step's state in a 20px circle (the same four state marks, larger), joined by .step-line.
+     The current step's mark gets a ring in the selection colour. */
+  .step-link[aria-current="page"] .step-mark { @apply outline-2 outline-offset-2 outline-electric light:outline-sea; }
+  .step-line { @apply h-px w-4 shrink-0 bg-ice/15 light:bg-ice/20 sm:w-6; }
   .step-num {
     @apply grid size-5 shrink-0 place-items-center rounded-full border border-ice/20 font-mono text-[11px] text-ice/70 light:border-ice/25;
   }
@@ -356,14 +396,16 @@
 
   /* State marks for steps, checks and tasks: the same four everywhere. Colour is never the only cue: each has its own shape. */
   .state-mark { @apply inline-grid size-4 shrink-0 place-items-center rounded-full; }
-  .state-done { @apply bg-aqua/15 text-aqua; }
-  .state-attention { @apply bg-warn/15 text-warn; }
-  .state-blocked { @apply bg-alert/15 text-alert; }
+  /* Solid marks in the system colours: green with a tick, amber with "!" (always an ink icon, as on a warning sign),
+     red with a lock. Not started stays a dashed ring. */
+  .state-done { @apply bg-ok-mark text-on-mark; }
+  .state-attention { @apply bg-warn-mark text-[#0B1220]; }
+  .state-blocked { @apply bg-alert-mark text-on-mark; }
   .state-todo { @apply border border-dashed border-ice/30 text-ice/40; }
 
   /* Small pills for tables and dense lists */
   .pill-sm { @apply h-6 gap-1.5 px-2.5 text-xs; }
-  .pill-info { @apply border-electric/30 bg-electric/10 text-electric light:border-sea/30 light:bg-sea/[0.07] light:text-sea; }
+  .pill-info { @apply border-info/30 bg-info/10 text-info; }
   /* Hatched pill for "no data" and "unknown": never shown in a colour that could read as safe */
   .pill-unknown {
     @apply border-dashed border-ice/25 text-ice/70 light:text-ice/80;
@@ -385,11 +427,14 @@
   .tbl tbody tr:first-child th { @apply border-t-0; }
 
   /* Callouts: one sentence of what is going on, one of what to do */
-  .callout { @apply flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm leading-relaxed; }
-  .callout-info { @apply border-electric/25 bg-electric/[0.06] light:border-sea/25 light:bg-sea/[0.05]; }
-  .callout-warn { @apply border-warn/30 bg-warn/[0.07]; }
-  .callout-alert { @apply border-alert/30 bg-alert/[0.07]; }
-  .callout-ok { @apply border-aqua/30 bg-aqua/[0.07]; }
+  /* Filled, like a toast: no border, a soft fill in the callout's tone, and the icon in a round badge (below, unlayered).
+     callout-alert (what blocks the study) is warm: a coral between alert and orange, on a peach fill by day. */
+  .callout { @apply flex items-center gap-3.5 rounded-xl px-4 py-3 text-sm leading-relaxed; }
+  .callout-info { @apply bg-info/[0.08] light:bg-info/[0.06]; }
+  .callout-warn { @apply bg-warn/[0.1] light:bg-warn/[0.09]; }
+  .callout-alert { --callout-warm: color-mix(in oklab, var(--color-alert) 55%, var(--color-risk-high)); background-color: color-mix(in oklab, var(--callout-warm) 14%, transparent); }
+  .callout-alert:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { background-color: color-mix(in oklab, var(--callout-warm) 10%, white); }
+  .callout-ok { @apply bg-ok/[0.09] light:bg-ok/[0.07]; }
 
   /* Filter chips (aria-pressed) and segmented controls */
   .chip {
@@ -398,7 +443,14 @@
            aria-pressed:border-electric/60 aria-pressed:bg-sea/15 aria-pressed:text-ice
            light:border-ice/15 light:bg-trench light:aria-pressed:border-sea light:aria-pressed:bg-sea/[0.08];
   }
-  .chip-count { @apply font-mono text-xs text-ice/50; }
+  /* Count badge: one filled pill for every count beside a label (tabs, filter chips, panel titles).
+     <span class="count">5</span>. .chip-count is the same badge (older markup). */
+  .count, .chip-count {
+    @apply inline-grid h-5 min-w-5 place-items-center rounded-full bg-ice/10 px-1.5 align-[1px] font-sans text-[11px] leading-none font-semibold tabular-nums text-ice/75
+           light:bg-ice/[0.08] light:text-ice/80;
+  }
+  .tab[aria-selected="true"] :is(.count, .chip-count),
+  .chip[aria-pressed="true"] :is(.count, .chip-count) { @apply bg-electric/20 text-ice light:bg-sea light:text-white; }
 
   /* Key–value list in a panel */
   .kv { @apply grid grid-cols-[minmax(7rem,auto)_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm; }
@@ -407,6 +459,28 @@
 
   /* Figures in summary tiles */
   .stat-value { @apply mt-1 font-mono text-2xl leading-none text-ice tabular-nums; }
+
+  /* Summary cards, with context: each figure out of its total, with a bar (2 of 3, 3 of 9 missing).
+     Label and icon on top, the figure (the count in the card's tone) with "of N", the bar, then a note at the bottom.
+     The bar is green toward done, or amber / red in the card's tone when the figure is a problem: system colours only.
+     Built by statStrip() in app.js. A figure with no total has no bar; notes still line up at the bottom. */
+  .stat-strip { @apply grid grid-cols-2 gap-3 lg:grid-cols-4; }
+  .stat { @apply flex min-w-0 flex-col rounded-2xl bg-trench p-4 ring-1 ring-ice/[0.07] light:ring-0 light:shadow-sm light:shadow-shade/10; }
+  .stat > dt { @apply flex items-center justify-between gap-2 text-[13px] font-medium text-ice/60 light:text-ice/70; }
+  .stat-icon { @apply shrink-0 text-ice/45; }
+  .stat > .stat-value { @apply mt-2 font-sans text-[1.75rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]; }
+  .stat-of { @apply text-base font-medium tracking-normal text-ice/45; }
+  .stat > .stat-bar { @apply mt-3; }
+  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55; }
+  .stat[data-tone="alert"] .stat-num { @apply text-alert; }
+  .stat[data-tone="warn"] .stat-num { @apply text-warn; }
+
+  /* Note: one line of information, labelled "Note" in the information colour (note() in app.js). Used for who does
+     something when it isn't you, when something becomes available, and short hints. Not a callout: callouts are for
+     what blocks the study. */
+  .note { @apply flex items-baseline gap-2 text-xs leading-relaxed text-ice/60 light:text-ice/70; }
+  .note-sm { @apply text-sm; }
+  .note-label { @apply inline-flex shrink-0 items-center rounded-md bg-info/10 px-1.5 py-px text-[11px] leading-4 font-semibold text-info light:bg-info/[0.08]; }
 
   /* Inline link */
   .link { @apply cursor-pointer rounded-sm font-medium text-electric underline-offset-2 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea; }
@@ -441,6 +515,14 @@
   .watermark > span { @apply -rotate-[18deg] text-[clamp(1.5rem,4vw,3rem)] font-semibold tracking-[0.2em] whitespace-nowrap text-ice/[0.05] uppercase light:text-ice/[0.06]; }
 }
 
+/* Callout icon: a round badge in its own tone. Unlayered, so it wins over the icon's margin and colour utilities. */
+.callout > svg:first-child { box-sizing: content-box; padding: 7px; margin: 0; border-radius: 9999px; background-color: color-mix(in oklab, currentColor 16%, transparent); }
+.callout-alert > svg:first-child { color: var(--callout-warm); }
+
+/* Stepper mark: the state mark at 20px with a 12px icon (unlayered, so it wins over the mark's own size utilities) */
+.state-mark.step-mark { width: 1.25rem; height: 1.25rem; }
+.state-mark.step-mark > svg { width: 0.75rem; height: 0.75rem; }
+
 /* Map (inline SVG, drawn by map.js) */
 .sgr-map { --map-sea: #0B1420; --map-land: #1A2230; --map-land-line: rgb(238 242 246 / 0.22); --map-label: rgb(238 242 246 / 0.55); }
 [data-color-mode="light"] .sgr-map { --map-sea: #E4ECF3; --map-land: #F7F7F4; --map-land-line: rgb(14 23 38 / 0.25); --map-label: rgb(14 23 38 / 0.6); }
@@ -472,10 +554,9 @@
   :where([data-color-mode="light"]) [class~="text-ice/70"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 78%, transparent); }
 }
 
-/* Light mode: live dots are graphics, not text, so they take a brighter teal than the text-safe
-   --color-aqua (#00A08E, 3.3:1 on white, enough for a non-text mark), as on AIROV. */
-:is(.pill-live, .text-aqua) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
-.live-dot.text-aqua:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: #00A08E; }
+/* Light mode: live dots are graphics, not text, so they take the brighter mark green rather than the text-safe --color-ok. */
+:is(.pill-live, .text-ok) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
+.live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
 /* ── Login: the seabed relief behind the brand panel ─────────────────────────
    Smart GeoRisk's brand moment: the seabed as a survey-grade terrain wireframe in perspective,

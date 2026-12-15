@@ -19,14 +19,14 @@
       <p class="mt-2 text-xs text-ice/50">${esc(s.note)}</p>
     </li>`).join('');
 
-  const disabledNote = (action) => `<p class="mt-2 text-xs text-ice/50">Recorded by ${SG.whoCan(action)}.</p>`;
+  const disabledNote = (action) => SG.note(`Recorded by ${SG.whoCan(action)}.`, { cls: 'mt-2' });
 
   // Practicality statement
   const prac = document.querySelector('[data-practicality]');
   const canPrac = SG.can('practicality');
   const renderPrac = (saved) => {
     prac.innerHTML = `
-      ${saved ? `<div class="mb-5 rounded-xl border border-aqua/30 bg-aqua/[0.06] p-4 text-sm"><p class="font-semibold">${esc(saved.assessment)} · ${esc(user.name)}</p><p class="mt-1 text-ice/75">${esc(saved.text)}</p><p class="mt-1 text-xs text-ice/50">Just now</p></div>` : '<p class="mb-4 text-sm text-ice/55">No statement recorded yet.</p>'}
+      ${saved ? `<div class="mb-5 rounded-xl bg-ok/[0.08] p-4 text-sm"><p class="font-semibold">${esc(saved.assessment)} · ${esc(user.name)}</p><p class="mt-1 text-ice/75">${esc(saved.text)}</p><p class="mt-1 text-xs text-ice/50">Just now</p></div>` : '<p class="mb-4 text-sm text-ice/55">No statement recorded yet.</p>'}
       <form class="space-y-4" data-prac-form>
         <div><label for="prac-a" class="field-label">Assessment</label>
           <select id="prac-a" name="assessment" class="field mt-1.5" ${canPrac ? '' : 'disabled'}><option>Workable</option><option>Workable with conditions</option><option>Not workable</option></select></div>
@@ -57,9 +57,9 @@
       <form class="grid gap-3 border-t border-ice/[0.07] p-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end light:border-ice/10" data-alt-form>
         <div><label for="alt-l" class="field-label">Lines</label><input id="alt-l" name="lines" class="field mt-1.5 font-mono" placeholder="e.g. A3, A5" ${canAlt ? '' : 'disabled'} /></div>
         <div><label for="alt-r" class="field-label">Reason</label><input id="alt-r" name="reason" class="field mt-1.5" placeholder="e.g. Clear of MP-02 lines, shorter run for the AHTS" ${canAlt ? '' : 'disabled'} /></div>
-        <button type="submit" class="btn btn-primary" ${canAlt ? '' : 'disabled'}>Send request</button>
+        <button type="submit" class="btn btn-secondary" ${canAlt ? '' : 'disabled'}>Send request</button>
       </form>
-      ${canAlt ? '' : `<p class="-mt-3 px-5 pb-4 text-xs text-ice/50">Requested by ${SG.whoCan('request-alternative')}.</p>`}`;
+      ${canAlt ? '' : SG.note(`Requested by ${SG.whoCan('request-alternative')}.`, { cls: '-mt-3 px-5 pb-4' })}`;
     alt.querySelector('[data-alt-form]').addEventListener('submit', (e) => {
       e.preventDefault();
       const f = e.target;
@@ -75,7 +75,7 @@
   const move = document.querySelector('[data-rigmove]');
   const canMove = SG.can('rig-move-record');
   const renderMove = (rec) => {
-    document.querySelector('[data-lead]').innerHTML = rec ? statusPill('valid', { label: 'Record started' }) : statusPill('nodata', { label: 'No move record yet' });
+    document.querySelector('[data-lead]').innerHTML = rec ? statusPill('valid', { label: 'Record started' }) : statusPill('nodata', { tip: false, label: 'No move record yet' });
     move.innerHTML = `
       <dl class="kv mb-5"><dt>Mobilisation</dt><dd>${rec ? esc(rec.date) : '<span class="text-ice/50">Not set</span>'}</dd><dt>Approval route</dt><dd>${rec ? esc(rec.route) : '<span class="text-ice/50">Not set</span>'}</dd><dt>Unit</dt><dd>${rec ? esc(rec.unit) : '<span class="text-ice/50">Not set</span>'}</dd></dl>
       <form class="grid gap-4 sm:grid-cols-3" data-move-form>
@@ -106,7 +106,7 @@
     </form>`;
   fb.querySelector('[data-fb-form]').addEventListener('submit', (e) => {
     e.preventDefault();
-    fb.querySelector('[data-thread]').outerHTML = `<div class="rounded-xl bg-ice/[0.04] p-3.5 text-sm" data-thread><p class="font-medium">${esc(user.name)} asked G. Specialist</p><p class="mt-0.5 text-ice/70">${esc(e.target.text.value.trim() || 'Please review SCN-OF-002 version 1.')}</p><p class="mt-1 text-xs text-ice/50">Just now · waiting for a reply</p></div>`;
+    fb.querySelector('[data-thread]').outerHTML = `<div class="rounded-xl bg-ice/[0.04] p-3.5 text-sm" data-thread><p class="font-medium">${esc(user.name)} asked Umar Hadhif</p><p class="mt-0.5 text-ice/70">${esc(e.target.text.value.trim() || 'Please review SCN-OF-002 version 1.')}</p><p class="mt-1 text-xs text-ice/50">Just now · waiting for a reply</p></div>`;
     SG.toast('Review requested from the geohazards specialist', { tone: 'success' });
   });
 

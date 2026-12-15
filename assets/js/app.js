@@ -65,13 +65,20 @@
     clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15M9 3.236v15"/>',
     history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+    external: '<path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="m21 3-9 9M15 3h6v6"/>',
+    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    userMinus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    filePlus: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6M12 12v6"/>',
   };
   const icon = (name, cls = 'size-4') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ''}</svg>`;
 
   /* ── Roles ───────────────────────────────────────────────────────────────
      The ten roles of the Smart GeoRisk role guides. The login offers four demo seats
      (GIS analyst, Geohazards specialist, Marine captain / engineer, Operations manager); the account menu can switch to any role.
-     nav: the header sections the role sees. focus: the study steps that matter most to the role (marked on its Home). */
+     nav: the header sections the role sees. focus: the study steps that matter most to the role (marked on its Dashboard). */
   const ROLES = {
     'gis-analyst': { label: 'GIS analyst', icon: 'layers', nav: ['home', 'studies', 'marine'], group: 'Data and studies',
       purpose: 'Prepares studies and data, processes reports, runs screening and submits results for review.' },
@@ -130,7 +137,7 @@
 
   /* ── Session ─────────────────────────────────────────────────────────────
      Kept for this browser session (sessionStorage): who signed in, and whether it is the demo.
-     { user: 'a.rahman', demo: false }  or  { role: 'geohazards-specialist', demo: true } */
+     { user: 'w.hafzan', demo: false }  or  { role: 'geohazards-specialist', demo: true } */
   const session = {
     get() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } },
     set(value) { try { sessionStorage.setItem(KEY, JSON.stringify(value)); } catch {} },
@@ -143,7 +150,7 @@
     const role = s?.role && ROLES[s.role] ? s.role : 'gis-analyst';
     if (!s || s.demo) {
       const person = D()?.people.find((p) => p.role === role);
-      return { name: person?.name || 'Demo user', id: person?.id || 'demo', role, demo: true };
+      return { name: person?.name || 'Demo user', id: person?.id || 'demo', role, demo: true, lastLogin: person?.lastLogin || null };
     }
     return { name: s.name || s.user, id: s.user, role, demo: false };
   }
@@ -174,30 +181,34 @@
   };
 
   /* ── Status vocabulary: one word, one tone and one shape per state, everywhere ── */
+  // [word, tone, shape, tooltip]. The tooltip explains the states whose word alone doesn't say what follows from them.
   const STATUS = {
-    valid: ['Valid', 'live', 'check'], partial: ['Partial', 'warn', 'half'], missing: ['Missing', 'alert', 'x'], unknown: ['Not checked', 'unknown', 'dash'],
-    released: ['Released', 'live', 'check'], quarantine: ['In quarantine', 'warn', 'clock'], rejected: ['Rejected', 'alert', 'x'],
-    unverified: ['Unverified', 'idle', 'dash'], review: ['Needs specialist', 'warn', 'clock'], verified: ['Verified', 'live', 'check'], insufficient: ['Not enough evidence', 'unknown', 'dash'],
-    eligible: ['Eligible', 'live', 'check'], excluded: ['Excluded', 'alert', 'x'], 'exclusion-unknown': ['Unknown', 'unknown', 'dash'],
+    valid: ['Valid', 'live', 'check'], partial: ['Partial', 'warn', 'half'], missing: ['Missing', 'alert', 'x', 'Needed, and not in the study yet'], unknown: ['Not checked', 'unknown', 'dash', 'No specialist has checked it yet'],
+    released: ['Released', 'live', 'check'], quarantine: ['In quarantine', 'warn', 'clock', 'Checked, and waiting for a named person to release it'], rejected: ['Rejected', 'alert', 'x'],
+    unverified: ['Unverified', 'idle', 'dash', 'Extracted by AI. No specialist has verified it'], review: ['Needs specialist', 'warn', 'clock', 'Flagged for a specialist to verify'], verified: ['Verified', 'live', 'check'], insufficient: ['Not enough evidence', 'unknown', 'dash', 'Too little evidence to verify either way'],
+    eligible: ['Eligible', 'live', 'check'], excluded: ['Excluded', 'alert', 'x'], 'exclusion-unknown': ['Unknown', 'unknown', 'dash', 'Can\'t be checked with this data, so never a pass'],
     'not-started': ['Not started', 'idle', 'dash'], 'in-review': ['In review', 'info', 'clock'], accepted: ['Accepted', 'live', 'check'], conditions: ['Accepted with conditions', 'warn', 'check'],
-    pending: ['To confirm', 'warn', 'clock'], 'needs-value': ['Needs a value', 'alert', 'x'], cited: ['Cited', 'info', 'check'],
+    pending: ['To confirm', 'warn', 'clock', 'Adopted for the pilot. The technical authority confirms it'], 'needs-value': ['Needs a value', 'alert', 'x', 'No approved value or boundary yet'], cited: ['Cited', 'info', 'check', 'The value comes from a recognised source'],
     ready: ['Ready', 'live', 'check'], run: ['After a screening run', 'idle', 'lock'], s5: ['From S5', 'idle', 'lock'],
-    illustrative: ['Illustrative', 'warn', 'warn'], governed: ['Governed', 'live', 'check'], draft: ['Draft', 'warn', 'dash'], approved: ['Approved', 'live', 'check'],
-    conflict: ['Conflict', 'alert', 'x'], clear: ['Clear', 'live', 'check'], nodata: ['Not enough data', 'unknown', 'dash'], 'no-survey': ['No survey data', 'unknown', 'dash'],
+    illustrative: ['Illustrative', 'warn', 'warn', 'Watermarked. It can\'t be used to decide'], governed: ['Governed', 'live', 'check'], draft: ['Draft', 'warn', 'dash', 'Not approved yet'], approved: ['Approved', 'live', 'check'],
+    conflict: ['Conflict', 'alert', 'x', 'Crosses another unit\'s mooring lines'], clear: ['Clear', 'live', 'check'], nodata: ['Not enough data', 'unknown', 'dash', 'Missing data is unknown, never clear'], 'no-survey': ['No survey data', 'unknown', 'dash', 'Outside survey coverage: unknown, never clear'],
     active: ['Active', 'live', 'check'],
   };
   const SHAPE = {
     check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', dash: '<path d="M6 12h12"/>', half: '<path d="M12 3v18"/><circle cx="12" cy="12" r="9"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', warn: ICON.warn,
   };
-  function statusPill(key, { label, size = 'sm' } = {}) {
-    const [text, tone, shape] = STATUS[key] || [key, 'idle', 'dash'];
-    return `<span class="pill ${size === 'sm' ? 'pill-sm' : ''} pill-${tone}"><svg class="size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHAPE[shape]}</svg>${esc(label || text)}</span>`;
+  // tip: false for none, or a text in place of the state's own explanation
+  function statusPill(key, { label, size = 'sm', tip } = {}) {
+    const [text, tone, shape, explain] = STATUS[key] || [key, 'idle', 'dash'];
+    const t = tip === false ? '' : tip || explain || '';
+    return `<span class="pill ${size === 'sm' ? 'pill-sm' : ''} pill-${tone}"${t ? ` data-tip="${esc(t)}" data-tip-center` : ''}><svg class="size-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHAPE[shape]}</svg>${esc(label || text)}</span>`;
   }
   // Step and task state: done, attention, blocked, todo
   const STATE_ICON = { done: SHAPE.check, attention: '<path d="M12 7v6M12 17h.01"/>', blocked: '<rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>', todo: '' };
   const STATE_LABEL = { done: 'Done', attention: 'Needs attention', blocked: 'Blocked', todo: 'Not started' };
-  const stateMark = (state, cls = '') => `<span class="state-mark state-${state} ${cls}" aria-hidden="true"><svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${STATE_ICON[state] || ''}</svg></span>`;
+  // The mark's word shows as a tooltip (as AIROV's "Unsaved" dot); tip: false where the word is already beside it.
+  const stateMark = (state, cls = '', { tip = true } = {}) => `<span class="state-mark state-${state} ${cls}" aria-hidden="true"${tip && STATE_LABEL[state] ? ` data-tip="${STATE_LABEL[state]}" data-tip-center` : ''}><svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${STATE_ICON[state] || ''}</svg></span>`;
 
   /* ── Formatting ──────────────────────────────────────────────────────── */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -206,12 +217,55 @@
     const d = new Date(iso);
     return `${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)}, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(d)}`;
   };
-  const fmtShort = (iso) => {
-    const d = new Date(iso);
-    return `${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d)}, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(d)}`;
+  // Timestamps always carry the year: "14 Dec 2026, 16:36" (the same as fmtDateTime; kept for the pages that call it)
+  const fmtShort = (iso) => fmtDateTime(iso);
+  // A day in full: "Tuesday, 15 December 2026"
+  const fmtDay = (date) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(date).map((x) => [x.type, x.value]));
+    return `${p.weekday}, ${p.day} ${p.month} ${p.year}`;
   };
   const fmtNumber = (n) => new Intl.NumberFormat('en').format(n);
   const plural = (n, one, many = `${one}s`) => `${fmtNumber(n)} ${n === 1 ? one : many}`;
+
+  /* ── Icon-only buttons ───────────────────────────────────────────────────
+     For actions everyone recognises from the icon, repeated on rows: open, download, upload, edit, remove, undo, redo.
+     The words are still there: the tooltip shows them on hover and keyboard focus, and they are the accessible name.
+     Decisions (release, reject, verify, approve) and the page's main action keep their words.
+     label: the accessible name, specific to the row ("Download Ranking table, CSV").  tip: the short tooltip ("Download CSV").
+     side: 'left' (default, for row ends: the tip opens beside the button and stays inside the row), 'below' or 'up'. */
+  // Just the icon at rest (ghost: no fill, no outline); hover and focus give it a soft background.
+  function iconButton(name, label, { tip = label, href, kind = 'ghost', size = 'sm', side = 'left', attrs = '' } = {}) {
+    const cls = `btn btn-${kind} btn-icon${size === 'sm' ? ' btn-sm' : ''}`;
+    const a = `aria-label="${esc(label)}" data-tip="${esc(tip)}"${side === 'left' ? ' data-tip-left' : side === 'up' ? ' data-tip-up' : ''}${attrs ? ` ${attrs}` : ''}`;
+    const ic = icon(name, size === 'sm' ? 'size-4' : 'size-[18px]');
+    return href ? `<a href="${href}" class="${cls}" ${a}>${ic}</a>` : `<button type="button" class="${cls}" ${a}>${ic}</button>`;
+  }
+
+  /* ── Notes ───────────────────────────────────────────────────────────────
+     One line of information that isn't an action: who does something when it isn't you ("Runs are started by …"),
+     when something becomes available ("Available after a governed screening (S2)"), or a hint before you act.
+     Always labelled "Note" (information colour), so it never reads as a stray caption.
+     size: 'xs' under buttons and in panels, 'sm' in a page heading. cls: margins or alignment. text may hold markup. */
+  const note = (text, { size = 'xs', cls = '' } = {}) =>
+    `<p class="note${size === 'sm' ? ' note-sm' : ''}${cls ? ` ${cls}` : ''}"><span class="note-label">Note</span><span class="min-w-0">${text}</span></p>`;
+
+  /* ── Summary cards, with context (.stat-strip) ─────────────────────────────
+     items: { label, icon, value, of, unit, note, tone }
+       value / of: the figure out of its total ("2 of 3"); unit: words after the total ("missing"); no 'of': no bar.
+       tone: 'alert' or 'warn' when the figure is a problem: it colours the figure and its bar. Otherwise the bar is
+       green, progress toward done. icon: an ICON name for what the figure counts. note may hold markup. */
+  const statStrip = (items) => items.map((s) => {
+    const total = s.of !== undefined && s.of !== null;
+    const pct = total && s.of > 0 ? Math.round((s.value / s.of) * 100) : 0;
+    const bar = s.tone === 'alert' || s.tone === 'warn' ? s.tone : 'done';
+    return `
+    <div class="stat"${s.tone ? ` data-tone="${s.tone}"` : ''}>
+      <dt>${s.label}${s.icon ? `<span class="stat-icon" aria-hidden="true">${icon(s.icon)}</span>` : ''}</dt>
+      <dd class="stat-value"><span class="stat-num">${s.value}</span>${total ? `<span class="stat-of"> of ${s.of}${s.unit ? ` ${s.unit}` : ''}</span>` : ''}</dd>
+      ${total ? `<dd class="progress stat-bar" data-tone="${bar}" aria-hidden="true"><span style="width: ${pct}%"></span></dd>` : ''}
+      ${s.note ? `<dd class="stat-note">${s.note}</dd>` : ''}
+    </div>`;
+  }).join('');
 
   /* ── Menus (menu button pattern, as on AIROV) ────────────────────────────
      [data-menu] holds [data-menu-trigger] and [data-menu-panel]. Click or Enter / Space / ↓ opens it.
@@ -284,6 +338,60 @@
     return { select: (name) => { const t = tabs.find((x) => x.dataset.tab === name); if (t) select(t); } };
   }
 
+  /* ── Tooltips ────────────────────────────────────────────────────────────
+     The tips are AIROV's: CSS only, text in data-tip, shown on hover and keyboard focus, placed by data-tip-up,
+     -left, -right, -center, -start. This only moves a tip that would be cut off: just before it shows, its box is
+     worked out for the side the markup asks for, and if that crosses the window or a scrolling or clipping parent
+     (a table, a rounded panel), the first side that fits is used. Angular: MatTooltip / CDK overlay flip the same way. */
+  const TIP_ATTRS = ['data-tip-up', 'data-tip-left', 'data-tip-right', 'data-tip-center', 'data-tip-start'];
+  const tipRuler = Object.assign(document.createElement('span'), { className: 'pointer-events-none fixed -top-96 left-0 px-2 py-1 font-sans text-xs font-medium whitespace-nowrap opacity-0' });
+  tipRuler.setAttribute('aria-hidden', 'true');
+  function clipBox(el) {
+    let box = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+        const r = p.getBoundingClientRect();
+        box = { left: Math.max(box.left, r.left), top: Math.max(box.top, r.top), right: Math.min(box.right, r.right), bottom: Math.min(box.bottom, r.bottom) };
+      }
+    }
+    return box;
+  }
+  function placeTip(el) {
+    if (!el.dataset.tipPref) el.dataset.tipPref = TIP_ATTRS.filter((a) => el.hasAttribute(a)).join(' ') || 'below';
+    if (!tipRuler.isConnected) document.body.append(tipRuler);
+    tipRuler.textContent = el.dataset.tip;
+    const w = tipRuler.offsetWidth, h = tipRuler.offsetHeight;
+    const r = el.getBoundingClientRect(), clip = clipBox(el), gap = 6;
+    const pref = el.dataset.tipPref.split(' ');
+    const sideOf = (list) => (list.includes('data-tip-left') ? 'left' : list.includes('data-tip-right') ? 'right' : list.includes('data-tip-up') ? 'up' : 'below');
+    const alignOf = (list) => (list.includes('data-tip-center') ? 'center' : list.includes('data-tip-start') ? 'start' : 'end');
+    const box = (side, align) => {
+      if (side === 'left' || side === 'right') {
+        const left = side === 'left' ? r.left - 8 - w : r.right + 8, top = r.top + r.height / 2 - h / 2;
+        return { left, right: left + w, top, bottom: top + h };
+      }
+      const top = side === 'up' ? r.top - gap - h : r.bottom + gap;
+      const left = align === 'center' ? r.left + r.width / 2 - w / 2 : align === 'start' ? r.left : r.right - w;
+      return { left, right: left + w, top, bottom: top + h };
+    };
+    const fits = (b) => b.left >= clip.left && b.right <= clip.right && b.top >= clip.top && b.bottom <= clip.bottom;
+    const sides = [sideOf(pref), 'below', 'up', 'left', 'right'];
+    const aligns = [alignOf(pref), 'end', 'center', 'start'];
+    let pick = null;
+    for (const side of sides) {
+      for (const align of side === 'left' || side === 'right' ? ['end'] : aligns) if (fits(box(side, align))) { pick = [side, align]; break; }
+      if (pick) break;
+    }
+    const [side, align] = pick || [sideOf(pref), alignOf(pref)];
+    TIP_ATTRS.forEach((a) => el.removeAttribute(a));
+    if (side !== 'below') el.setAttribute(`data-tip-${side}`, '');
+    if (side === 'below' || side === 'up') { if (align === 'center') el.setAttribute('data-tip-center', ''); if (align === 'start') el.setAttribute('data-tip-start', ''); }
+  }
+  const onTip = (e) => { const el = e.target.closest?.('[data-tip]'); if (el) placeTip(el); };
+  document.addEventListener('pointerover', onTip);
+  document.addEventListener('focusin', (e) => { const host = e.target.closest?.('[data-tip]') || e.target.querySelector?.(':scope > [data-tip]'); if (host) placeTip(host); });
+
   /* ── Dialogs: <dialog class="dialog">; [data-close-dialog] closes the dialog it sits in ── */
   document.addEventListener('click', (e) => {
     const closer = e.target.closest('[data-close-dialog]');
@@ -291,7 +399,7 @@
   });
 
   /* ── Toasts ──────────────────────────────────────────────────────────── */
-  const TOAST_TONE = { info: 'text-electric', success: 'text-aqua', alert: 'text-alert' };
+  const TOAST_TONE = { info: 'text-info', success: 'text-ok', alert: 'text-alert' };
   const TOAST_ICON = { info: ICON.info, success: ICON.check, alert: ICON.alert };
   function toast(message, { tone = 'info', duration = 3600 } = {}) {
     let outlet = document.querySelector('[data-toast-outlet]');
@@ -328,7 +436,7 @@
      page:    the page's id (home, studies, data … reports, planner, fleet, handover, admin)
      context: 'study' (context bar with the seven steps), 'marine' (Planner, Fleet, Handover), or none */
   const NAV = [
-    { id: 'home', label: 'Home', href: 'home.html' },
+    { id: 'home', label: 'Dashboard', href: 'home.html' },
     { id: 'studies', label: 'Studies', href: 'studies.html' },
     { id: 'marine', label: 'Marine', href: 'planner.html' },
     { id: 'admin', label: 'Administration', href: 'admin.html' },
@@ -395,13 +503,13 @@
     <a href="home.html" class="shrink-0 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric">${logo}</a>
     <nav aria-label="Main" class="scroll-thin flex min-w-0 gap-1 self-stretch overflow-x-auto">${nav}</nav>
     <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-      <button type="button" class="btn btn-secondary btn-sm max-sm:btn-icon" data-open-assistant aria-label="Open the assistant">
+      <button type="button" class="btn btn-secondary btn-sm max-sm:btn-icon" data-open-assistant aria-label="Open the assistant" data-tip="Ask about this page">
         ${icon('sparkles', 'size-4 text-electric light:text-sea')}<span class="max-sm:hidden">Assistant</span>
       </button>
 
       <!-- ▼ app-notifications -->
       <div class="relative" data-menu data-notifications>
-        <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}">
+        <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}" data-tip="Notifications">
           ${icon('bell', 'size-[18px]')}${unread ? `<span class="badge-dot" data-unread>${unread}</span>` : ''}
         </button>
         <div class="menu absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))]" role="menu" aria-label="Notifications" data-menu-panel hidden>
@@ -456,7 +564,7 @@
 
   function stagePill(s) {
     const stage = D().lifecycle[s.stage || 0];
-    return `<span class="pill pill-sm pill-idle"><span class="font-mono text-[11px] text-ice/60">${stage.code}</span>${stage.name}</span>`;
+    return `<span class="pill pill-sm pill-idle" data-tip="Stage ${stage.code} of S7: ${esc(stage.who.toLowerCase())}" data-tip-center><span class="font-mono text-[11px] text-ice/60">${stage.code}</span>${stage.name}</span>`;
   }
   const ENV = { offshore: ['Offshore', 'anchor'], onshore: ['Onshore', 'mountain'] };
   const envPill = (s) => `<span class="pill pill-sm pill-idle">${icon(ENV[s.env][1], 'size-3.5')}${ENV[s.env][0]}</span>`;
@@ -515,12 +623,16 @@
         ${studySwitcherHTML(s)}
         <div class="flex flex-wrap items-center gap-2">${envPill(s)}${stagePill(s)}${illustrativeHTML(s)}</div>
       </div>
-      <nav aria-label="Study steps" class="scroll-thin -mx-3 mt-1 flex overflow-x-auto">
+      <!-- A stepper, not a row of counts: each step opens with its state (done, needs attention, blocked, not started),
+           the steps are joined by a line in workflow order, and the current one is ringed and underlined.
+           The number is in the page heading ("Step 1 of 7") and read out to screen readers. -->
+      <nav aria-label="Study steps" class="scroll-thin -mx-3 mt-1 flex items-center overflow-x-auto lg:overflow-visible">
         ${STEPS.map((st, i) => {
           const p = progress[st.id];
+          const state = p ? p.state : 'todo';
           const note = p ? `${STATE_LABEL[p.state]}: ${p.note}` : 'No data yet';
-          return `<a href="${st.href}" class="step-link"${st.id === step ? ' aria-current="page"' : ''} title="${esc(note)}">
-            <span class="step-num">${i + 1}</span>${st.label}${p ? stateMark(p.state) : ''}<span class="sr-only">. ${esc(note)}</span></a>`;
+          return `${i ? '<span class="step-line" aria-hidden="true"></span>' : ''}<a href="${st.href}" class="step-link"${st.id === step ? ' aria-current="page"' : ''}>
+            <span class="flex items-center gap-2" data-tip="${esc(note)}" data-tip-center>${stateMark(state, 'step-mark', { tip: false })}<span class="sr-only">Step ${i + 1}: </span>${st.label}</span><span class="sr-only">. ${esc(note)}</span></a>`;
         }).join('')}
       </nav>
     </div>
@@ -549,12 +661,12 @@
     const prev = STEPS[i - 1];
     const next = STEPS[i + 1];
     const card = (st, dir) => `
-      <a href="${st.href}" class="group panel flex flex-1 items-center gap-4 p-4 transition-colors outline-offset-2 hover:border-ice/20 focus-visible:outline-2 focus-visible:outline-electric ${dir === 'next' ? 'sm:flex-row-reverse sm:text-right' : ''}">
-        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-ice/[0.06] text-ice/70 transition-colors group-hover:bg-sea group-hover:text-white">${icon(dir === 'next' ? 'arrowRight' : 'arrowLeft')}</span>
+      <a href="${st.href}" class="group flex flex-1 items-center gap-3.5 rounded-xl px-3 py-3 transition-colors outline-offset-2 hover:bg-ice/[0.04] focus-visible:outline-2 focus-visible:outline-electric ${dir === 'next' ? 'sm:flex-row-reverse sm:text-right' : ''}">
+        <span class="grid size-9 shrink-0 place-items-center rounded-full border border-ice/12 text-ice/70 transition-colors group-hover:border-sea group-hover:bg-sea group-hover:text-white">${icon(dir === 'next' ? 'arrowRight' : 'arrowLeft')}</span>
         <span class="min-w-0"><span class="block text-xs text-ice/55">${dir === 'next' ? 'Next' : 'Previous'} · Step ${STEPS.indexOf(st) + 1}</span>
-        <span class="block font-semibold">${st.title}</span><span class="block text-sm text-ice/60">${st.does}</span></span>
+        <span class="block font-semibold">${st.title}</span><span class="block text-sm text-ice/55">${st.does}</span></span>
       </a>`;
-    return `<nav aria-label="Step navigation" class="mt-10 flex flex-col gap-3 border-t border-ice/[0.07] pt-6 sm:flex-row light:border-ice/10">
+    return `<nav aria-label="Step navigation" class="mt-10 flex flex-col gap-2 border-t border-ice/[0.07] pt-4 sm:flex-row light:border-ice/10">
       ${prev ? card(prev, 'prev') : '<span class="hidden flex-1 sm:block"></span>'}${next ? card(next, 'next') : '<span class="hidden flex-1 sm:block"></span>'}</nav>`;
   }
 
@@ -586,7 +698,7 @@
         <span class="empty-icon">${icon('lock', 'size-6')}</span>
         <h2 class="mt-4 text-lg font-semibold">Not part of your role</h2>
         <p class="mt-1.5 max-w-md text-sm leading-relaxed text-ice/60">As ${role.label.toLowerCase()} you don't use this page. Ask your administrator if you need access.</p>
-        <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="home.html" class="btn btn-primary">Go to Home</a>${home.id !== 'home' ? `<a href="${home.href}" class="btn btn-secondary">${home.label}</a>` : ''}</div>
+        <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="home.html" class="btn btn-primary">Go to Dashboard</a>${home.id !== 'home' ? `<a href="${home.href}" class="btn btn-secondary">${home.label}</a>` : ''}</div>
       </div>
     </section>`;
   }
@@ -645,8 +757,8 @@
   window.SmartGeoRisk = {
     ...(window.SmartGeoRisk || {}),
     ROLES, ROLE_LABEL, session, currentUser, can, whoCan, study, STEPS,
-    ICON, icon, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
-    esc, fmtDate, fmtDateTime, fmtShort, fmtNumber, plural,
+    ICON, icon, iconButton, statStrip, note, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
+    esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, plural,
     initShell, initMenu, initTabs, toast, copy,
   };
 })();

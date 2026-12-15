@@ -16,12 +16,15 @@
 
   function summary() {
     const checked = types.filter((t) => t.state !== 'unknown').reduce((s, t) => s + t.count, 0);
-    document.querySelector('[data-summary]').innerHTML = [
-      ['Features mapped', 255, 'from 15 released datasets'],
-      ['Checked by a specialist', checked, `${255 - checked} still to check`],
-      ['Hazard types', types.length, 'in this study'],
-      ['Layers with no data', 2, 'pipelines and cables, geotechnical points'],
-    ].map(([l, v, n]) => `<div class="panel p-4"><dt class="eyebrow-stat">${l}</dt><dd class="stat-value">${v}</dd><dd class="mt-1.5 text-xs text-ice/55">${n}</dd></div>`).join('');
+    const typesDone = types.filter((t) => t.state !== 'unknown').length;
+    const allLayers = D.layers.flatMap((g) => g.layers || g.items || []);
+    const withData = allLayers.filter((l) => l.available !== false).length;
+    document.querySelector('[data-summary]').innerHTML = SG.statStrip([
+      { label: 'Features checked', icon: 'clipboard', value: checked, of: 255, note: `${255 - checked} still to check`, tone: checked < 255 ? 'warn' : '' },
+      { label: 'Hazard types checked', icon: 'warn', value: typesDone, of: types.length, note: typesDone < types.length ? 'accept, amend or reject each' : 'all checked', tone: typesDone < types.length ? 'warn' : '' },
+      { label: 'Map layers with data', icon: 'layers', value: withData, of: allLayers.length, note: 'no data: pipelines and cables, geotechnical points' },
+      { label: 'Features mapped', icon: 'map', value: 255, note: 'from 15 released datasets' },
+    ]);
   }
 
   // Map
@@ -65,7 +68,7 @@
         <button type="button" class="btn btn-secondary btn-sm" data-check="conditions" ${canCheck ? '' : 'disabled'}>Amend</button>
         <button type="button" class="btn btn-danger btn-sm" data-check="rejected" ${canCheck ? '' : 'disabled'}>Reject</button>
       </div>
-      <p class="mt-2.5 text-xs text-ice/50">${canCheck ? 'Accepting checks every feature of this type at once. You can amend single features on the map later.' : `Checked by ${SG.whoCan('verify-hazards')}.`}</p>`;
+      ${SG.note(canCheck ? 'Accepting checks every feature of this type at once. You can amend single features on the map later.' : `Checked by ${SG.whoCan('verify-hazards')}.`, { cls: 'mt-2.5' })}`;
   }
   function select(type) {
     selected = type && selected !== type ? type : null;

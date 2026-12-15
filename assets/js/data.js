@@ -12,17 +12,18 @@
 (() => {
   /* ── People: one demo person per role (the ten roles in the Smart GeoRisk role guides).
      Roles and what each can see and do are defined in app.js (ROLES). */
+  // lastLogin: the person's previous sign-in (sample), shown in the Dashboard's profile header
   const people = [
-    { id: 'a.analyst', name: 'A. Analyst', role: 'gis-analyst' },
-    { id: 'g.specialist', name: 'G. Specialist', role: 'geohazards-specialist' },
-    { id: 't.geotech', name: 'T. Geotech', role: 'geotechnical-engineer' },
-    { id: 'h.hse', name: 'H. HSE-Reviewer', role: 'hse-reviewer' },
-    { id: 'e.approver', name: 'E. Approver', role: 'engineering-approver' },
-    { id: 'm.manager', name: 'M. Manager', role: 'operations-manager' },
-    { id: 'm.captain', name: 'M. Captain', role: 'marine' },
-    { id: 'm.mooring', name: 'M. Mooring', role: 'mooring-engineer' },
-    { id: 'r.coordinator', name: 'R. Coordinator', role: 'rig-move-coordinator' },
-    { id: 's.admin', name: 'S. Admin', role: 'system-admin' },
+    { id: 'w.hafzan', name: 'Widad Hafzan', role: 'gis-analyst', lastLogin: '2026-12-14T16:12:00' },
+    { id: 'u.hadhif', name: 'Umar Hadhif', role: 'geohazards-specialist', lastLogin: '2026-12-14T09:15:00' },
+    { id: 'o.bennett', name: 'Oliver Bennett', role: 'geotechnical-engineer', lastLogin: '2026-12-12T11:02:00' },
+    { id: 'c.hughes', name: 'Charlotte Hughes', role: 'hse-reviewer', lastLogin: '2026-12-14T00:46:00' },
+    { id: 'j.whitfield', name: 'James Whitfield', role: 'engineering-approver', lastLogin: '2026-12-11T15:30:00' },
+    { id: 'n.arumi', name: 'Naira Arumi', role: 'operations-manager', lastLogin: '2026-12-13T08:55:00' },
+    { id: 'n.rose', name: 'Najla Rose', role: 'marine', lastLogin: '2026-12-14T07:20:00' },
+    { id: 't.reid', name: 'Thomas Reid', role: 'mooring-engineer', lastLogin: '2026-12-13T14:05:00' },
+    { id: 'e.carter', name: 'Emily Carter', role: 'rig-move-coordinator', lastLogin: '2026-12-10T10:45:00' },
+    { id: 'd.brooks', name: 'Daniel Brooks', role: 'system-admin', lastLogin: '2026-12-14T18:10:00' },
   ];
 
   /* ── Study lifecycle: S0 → S7. The platform can move a study up to S5; S6 and S7 are recorded from outside. */
@@ -45,24 +46,24 @@
   const studies = [
     {
       id: 'NS-0002', name: 'Dudgeon OWF – anchor location screening (2013)', env: 'offshore', stage: 0,
-      project: null, owner: 'A. Analyst', created: '2026-12-09T10:41:00', updated: '2026-12-14T16:36:00',
+      project: null, owner: 'Widad Hafzan', created: '2026-12-09T10:41:00', updated: '2026-12-14T16:36:00',
       source: 'Dudgeon OWF survey data (2013)', crs: 'EPSG:32631', crsName: 'WGS 84 / UTM zone 31N', vertical: 'LAT',
       revision: '6c6013a8c216', area: 'Export cable corridor and wind farm block, north Norfolk',
       content: true, workingCopy: 'USR-OFF-24ADE6',
     },
     {
       id: 'USR-OFF-24ADE6', name: 'Dudgeon OWF – survey package and reports (2013)', env: 'offshore', stage: 0,
-      project: null, owner: 'A. Analyst', created: '2026-12-12T09:12:00', updated: '2026-12-14T00:47:00',
+      project: null, owner: 'Widad Hafzan', created: '2026-12-12T09:12:00', updated: '2026-12-14T00:47:00',
       parent: 'NS-0002', crs: 'EPSG:32631', content: false,
     },
     {
       id: 'NS-0003', name: 'Gippsland CarbonNet seabed survey', env: 'offshore', stage: 0,
-      project: null, owner: 'A. Analyst', created: '2026-12-11T03:20:00', updated: '2026-12-11T03:20:00',
+      project: null, owner: 'Widad Hafzan', created: '2026-12-11T03:20:00', updated: '2026-12-11T03:20:00',
       crs: 'EPSG:28355', content: false,
     },
     {
       id: 'NS-0001', name: 'Test study', env: 'offshore', stage: 0,
-      project: 'PRJ-0001', owner: 'A. Analyst', created: '2026-12-09T10:28:00', updated: '2026-12-09T10:28:00',
+      project: 'PRJ-0001', owner: 'Widad Hafzan', created: '2026-12-09T10:28:00', updated: '2026-12-09T10:28:00',
       crs: 'EPSG:32631', content: false,
     },
   ];
@@ -73,7 +74,7 @@
   ];
 
   /* ── Where NS-0002 stands in each step of the study workflow ─────────────
-     state: done | attention | blocked | todo.  Shown in the study bar and on Home. */
+     state: done | attention | blocked | todo.  Shown in the study bar and on the Dashboard. */
   const progress = {
     data:      { state: 'blocked',   note: '3 mandatory datasets missing' },
     hazards:   { state: 'attention', note: '0 of 255 features checked' },
@@ -118,9 +119,9 @@
 
   /* ── Data: uploads. Every upload is checked, then held in quarantine until a named person releases it. */
   const uploads = [
-    { id: 'PKG-F5794E6A', file: 'ST13504_DOWF_WGS84UTM31_V3_20130414_102_risk_package.zip', kind: 'Survey package', reports: 'Geophysical', qc: 'Accepted with warnings', status: 'released', by: 'A. Analyst', when: '2026-12-12T09:12:00' },
-    { id: 'PKG-8B444DBE', file: 'Seismic_Water_Bottom_Anomalies_-6189337868398244614.zip', kind: 'Survey package', reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: 'A. Analyst', when: '2026-12-13T11:05:00' },
-    { id: 'PKG-A7A84490', file: 'ST13504_DOWF_WGS84UTM31_V3_20130414_102.gdb.zip', kind: 'Survey package', reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: 'A. Analyst', when: '2026-12-13T11:09:00' },
+    { id: 'PKG-F5794E6A', file: 'ST13504_DOWF_WGS84UTM31_V3_20130414_102_risk_package.zip', kind: 'Survey package', reports: 'Geophysical', qc: 'Accepted with warnings', status: 'released', by: 'Widad Hafzan', when: '2026-12-12T09:12:00' },
+    { id: 'PKG-8B444DBE', file: 'Seismic_Water_Bottom_Anomalies_-6189337868398244614.zip', kind: 'Survey package', reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: 'Widad Hafzan', when: '2026-12-13T11:05:00' },
+    { id: 'PKG-A7A84490', file: 'ST13504_DOWF_WGS84UTM31_V3_20130414_102.gdb.zip', kind: 'Survey package', reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: 'Widad Hafzan', when: '2026-12-13T11:09:00' },
   ];
 
   /* ── Hazards: what the survey data shows (255 mapped features) ───────── */
@@ -172,7 +173,7 @@
 
   /* ── Evidence extracted from the reports. Nothing is verified automatically. */
   const reports = [
-    { id: 'DOC-76B5E539', title: 'Geophysical site investigation report', kind: 'Geophysical', pages: 109, text: 'Native text', crs: 'Not stated', by: 'A. Analyst', items: 98, unlocated: 96 },
+    { id: 'DOC-76B5E539', title: 'Geophysical site investigation report', kind: 'Geophysical', pages: 109, text: 'Native text', crs: 'Not stated', by: 'Widad Hafzan', items: 98, unlocated: 96 },
   ];
   const evidenceCounts = { unverified: 87, review: 11, verified: 0, rejected: 0, insufficient: 0 };
   const evidence = [
@@ -246,8 +247,8 @@
   /* ── Marine: plans (each save is a new version) and the anchor spread of the current plan.
      Anchor positions are in the study grid (EPSG:32631, metres). The rig sits at the centre. */
   const plans = [
-    { id: 'SCN-OF-002', name: 'Rig move plan', version: 1, saved: '2026-12-14T16:36:00', by: 'A. Analyst', units: 2, runs: 1, current: true },
-    { id: 'SCN-OF-001', name: 'Rig move plan', version: 1, saved: '2026-12-09T22:10:00', by: 'A. Analyst', units: 1, runs: 1 },
+    { id: 'SCN-OF-002', name: 'Rig move plan', version: 1, saved: '2026-12-14T16:36:00', by: 'Widad Hafzan', units: 2, runs: 1, current: true },
+    { id: 'SCN-OF-001', name: 'Rig move plan', version: 1, saved: '2026-12-09T22:10:00', by: 'Widad Hafzan', units: 1, runs: 1 },
   ];
   const rigCentre = { e: 385875.0, n: 5888750.0 };
   const anchors = [
@@ -264,7 +265,7 @@
   /* ── Screening runs. Both are illustrative: the criteria are a draft and mandatory data is missing. */
   const runs = [
     {
-      id: 'RUN-OF-69E43A326B', plan: 'SCN-OF-002', planVersion: 1, when: '2026-12-14T16:36:00', by: 'A. Analyst', mode: 'Illustrative',
+      id: 'RUN-OF-69E43A326B', plan: 'SCN-OF-002', planVersion: 1, when: '2026-12-14T16:36:00', by: 'Widad Hafzan', mode: 'Illustrative',
       evidence: '6c6013a8c216', criteria: 'CS-OF-ANCHOR-SEMISUB-DEMO v0.1',
       patterns: [
         { id: 'MP-01', unit: 'SYN Semi-sub Alpha', exclusion: 'unknown', suitability: null, confidence: 'Low', rank: null, risk: null, missing: ['EX-OF-1', 'EX-OF-2', 'EX-OF-6'] },
@@ -272,7 +273,7 @@
       summary: '1 pattern · 0 eligible · 1 unknown', current: true,
     },
     {
-      id: 'RUN-OF-2DD85513C7', plan: 'SCN-OF-001', planVersion: 1, when: '2026-12-09T22:36:00', by: 'A. Analyst', mode: 'Illustrative',
+      id: 'RUN-OF-2DD85513C7', plan: 'SCN-OF-001', planVersion: 1, when: '2026-12-09T22:36:00', by: 'Widad Hafzan', mode: 'Illustrative',
       evidence: '6c6013a8c216', criteria: 'CS-OF-ANCHOR-SEMISUB-DEMO v0.1',
       created: '2026-12-09T14:36:43', engine: '0.1.0 · 00ba346b8319…a99cbc', manifest: '2f3ab5e558c6…ae694e', seed: '20261027',
       patterns: [
@@ -292,10 +293,10 @@
     { name: 'Specialist conditions', detail: 'No discipline reviews recorded yet', status: 'unknown' },
   ];
   const disciplines = [
-    { name: 'Geohazards', reviewer: 'G. Specialist', status: 'not-started' },
-    { name: 'Geotechnical', reviewer: 'T. Geotech', status: 'not-started' },
-    { name: 'HSE and environment', reviewer: 'H. HSE-Reviewer', status: 'not-started' },
-    { name: 'Marine and mooring', reviewer: 'M. Captain', status: 'not-started' },
+    { name: 'Geohazards', reviewer: 'Umar Hadhif', status: 'not-started' },
+    { name: 'Geotechnical', reviewer: 'Oliver Bennett', status: 'not-started' },
+    { name: 'HSE and environment', reviewer: 'Charlotte Hughes', status: 'not-started' },
+    { name: 'Marine and mooring', reviewer: 'Najla Rose', status: 'not-started' },
   ];
   // Marine sign-off: the four stages of an anchor plan, three of them recorded from outside the platform
   const marineStages = [
@@ -322,16 +323,16 @@
 
   /* ── Study history (newest first). The full log has 126 events; its hash chain is intact. */
   const history = [
-    { when: '2026-12-14T16:36:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Ran an illustrative screening', detail: 'RUN-OF-69E43A326B on plan SCN-OF-002 version 1' },
-    { when: '2026-12-14T16:31:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Saved a plan', detail: 'SCN-OF-002 version 1, 2 units' },
-    { when: '2026-12-14T00:47:49', who: 'H. HSE-Reviewer', role: 'HSE / environmental reviewer', what: 'Was refused an approval', detail: 'Approving a study for engineering verification needs the engineering approver', tone: 'alert' },
-    { when: '2026-12-13T11:09:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Uploaded a survey package', detail: 'PKG-A7A84490 is in quarantine' },
-    { when: '2026-12-13T11:05:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Uploaded a survey package', detail: 'PKG-8B444DBE is in quarantine' },
-    { when: '2026-12-12T09:40:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Extracted a report', detail: 'DOC-76B5E539, 98 evidence items to verify' },
-    { when: '2026-12-12T09:12:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Released a survey package', detail: 'PKG-F5794E6A into the working copy USR-OFF-24ADE6' },
-    { when: '2026-12-09T22:36:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Ran an illustrative screening', detail: 'RUN-OF-2DD85513C7 on plan SCN-OF-001 version 1' },
-    { when: '2026-12-09T22:10:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Saved a plan', detail: 'SCN-OF-001 version 1, 1 unit' },
-    { when: '2026-12-09T10:41:00', who: 'A. Analyst', role: 'GIS analyst', what: 'Created the study', detail: 'NS-0002 from the Dudgeon OWF survey data (2013)' },
+    { when: '2026-12-14T16:36:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Ran an illustrative screening', detail: 'RUN-OF-69E43A326B on plan SCN-OF-002 version 1' },
+    { when: '2026-12-14T16:31:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Saved a plan', detail: 'SCN-OF-002 version 1, 2 units' },
+    { when: '2026-12-14T00:47:49', who: 'Charlotte Hughes', role: 'HSE / environmental reviewer', what: 'Was refused an approval', detail: 'Approving a study for engineering verification needs the engineering approver', tone: 'alert' },
+    { when: '2026-12-13T11:09:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Uploaded a survey package', detail: 'PKG-A7A84490 is in quarantine' },
+    { when: '2026-12-13T11:05:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Uploaded a survey package', detail: 'PKG-8B444DBE is in quarantine' },
+    { when: '2026-12-12T09:40:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Extracted a report', detail: 'DOC-76B5E539, 98 evidence items to verify' },
+    { when: '2026-12-12T09:12:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Released a survey package', detail: 'PKG-F5794E6A into the working copy USR-OFF-24ADE6' },
+    { when: '2026-12-09T22:36:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Ran an illustrative screening', detail: 'RUN-OF-2DD85513C7 on plan SCN-OF-001 version 1' },
+    { when: '2026-12-09T22:10:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Saved a plan', detail: 'SCN-OF-001 version 1, 1 unit' },
+    { when: '2026-12-09T10:41:00', who: 'Widad Hafzan', role: 'GIS analyst', what: 'Created the study', detail: 'NS-0002 from the Dudgeon OWF survey data (2013)' },
   ];
   const audit = { events: 126, chain: 'intact' };
 

@@ -1,13 +1,13 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   Home (prototype)
-   Angular: HomePage with <app-my-tasks>, <app-active-study>, <app-studies-mini>, <app-recent-activity>.
+   Dashboard (prototype; the file stays home.html)
+   Angular: DashboardPage with <app-my-tasks>, <app-active-study>, <app-studies-mini>, <app-recent-activity>.
    Tasks come from TaskService: they are worked out from what blocks each study, per role (here: TASKS below).
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
   const { icon, esc, stateMark, statusPill, fmtShort, ROLES } = SG;
-  const { user, study } = SG.initShell({ page: 'home', title: 'Home' });
+  const { user, study } = SG.initShell({ page: 'home', title: 'Dashboard' });
   const role = ROLES[user.role];
 
   // Tasks per role: state (blocked, attention, todo, done), what to do, why, and where.
@@ -61,7 +61,7 @@
     'system-admin': [
       { state: 'attention', title: 'Assign reviewers to NS-0002', detail: 'No study role assignments yet, so its discipline reviews can\'t start.', href: 'admin.html#assignments', action: 'Assign roles' },
       { state: 'attention', title: 'Link 3 studies to a project', detail: 'NS-0002, NS-0003 and USR-OFF-24ADE6 have no project.', href: 'admin.html#studies', action: 'Open studies' },
-      { state: 'attention', title: 'Check 1 refused action', detail: 'H. HSE-Reviewer was refused an approval on 14 Dec. Only the engineering approver can approve.', href: 'admin.html#audit', action: 'Open audit log' },
+      { state: 'attention', title: 'Check 1 refused action', detail: 'Charlotte Hughes was refused an approval on 14 Dec. Only the engineering approver can approve.', href: 'admin.html#audit', action: 'Open audit log' },
       { state: 'done', title: 'Audit log integrity', detail: '126 events, hash chain intact.', href: 'admin.html#audit', action: 'Open audit log' },
     ],
   };
@@ -78,40 +78,58 @@
     'system-admin': [['admin.html', 'users', 'Open Administration', 'primary']],
   };
 
-  // Greeting
-  const now = new Date();
-  const h = now.getHours();
-  document.querySelector('[data-today]').textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-  document.querySelector('[data-greeting]').textContent = `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}, ${user.name}`;
-  document.querySelector('[data-purpose]').innerHTML = `<span class="font-medium text-ice">${esc(role.label)}.</span> ${esc(role.purpose)}`;
+  // Profile header: the person's name, their role and their last login (left out when there is none), then what the role does here
+  document.querySelector('[data-role-avatar]').innerHTML = icon(role.icon, 'size-6 sm:size-7');
+  document.querySelector('[data-greeting]').textContent = user.name;
+  document.querySelector('[data-role-label]').textContent = role.label;
+  const lastLogin = document.querySelector('[data-last-login]');
+  if (user.lastLogin) lastLogin.textContent = `Last login ${SG.fmtDateTime(user.lastLogin)}`;
+  else { lastLogin.remove(); document.querySelector('[data-last-login-sep]').remove(); }
+  document.querySelector('[data-purpose]').textContent = role.purpose;
   document.querySelector('[data-main-actions]').innerHTML = (MAIN[user.role] || []).map(([href, ic, label, kind]) => `<a href="${href}" class="btn btn-${kind}">${icon(ic)}${label}</a>`).join('');
 
   // At a glance
   const tasks = TASKS[user.role] || [];
   const open = tasks.filter((t) => t.state !== 'done' && t.state !== 'todo').length;
   const marineRole = ['marine', 'mooring-engineer', 'rig-move-coordinator'].includes(user.role);
+  // Each figure out of its total. A figure that needs you takes its tone: open tasks amber, blocking gaps red.
+  const tasksCard = { label: 'Your tasks', icon: 'clipboard', value: open, of: tasks.length, note: open ? 'need you now' : 'nothing needs you now', tone: open ? 'warn' : '' };
+  const governed = D.runs.filter((r) => r.mode === 'Governed').length;
+  const screeningsCard = { label: 'Governed screenings', icon: 'target', value: governed, of: D.runs.length, note: `${D.runs.length - governed} ${D.runs.length - governed === 1 ? 'is' : 'are'} illustrative` };
+  const withData = D.studies.filter((s) => s.content).length;
+  const missing = D.gate.filter((g) => g.status === 'missing').length;
+  const linked = D.studies.filter((s) => s.project).length;
   const glance = user.role === 'system-admin'
-    ? [['People', D.people.length, 'with a role'], ['Studies', D.studies.length, 'on the platform'], ['Without a project', D.studies.filter((s) => !s.project).length, 'studies'], ['Audit events', 126, 'hash chain intact']]
+    ? [{ label: 'People with a role', icon: 'users', value: D.people.length, of: D.people.length, note: 'one role each' },
+       { label: 'Studies with reviewers', icon: 'clipboard', value: 0, of: D.studies.filter((s) => !s.parent).length, note: 'none assigned yet', tone: 'warn' },
+       { label: 'Studies in a project', icon: 'layers', value: linked, of: D.studies.length, note: `${D.studies.length - linked} without one`, tone: linked < D.studies.length ? 'warn' : '' },
+       { label: 'Audit events', icon: 'shield', value: D.audit.events, note: 'hash chain intact' }]
     : marineRole
-      ? [['Your tasks', open, 'need you now'], ['Plans', D.plans.length, 'SCN-OF-001, SCN-OF-002'], ['Units in the latest plan', 2, 'MP-01, MP-02'], ['Screenings', D.runs.length, 'both illustrative']]
-      : [['Your tasks', open, 'need you now'], ['Studies', D.studies.length, '1 with data'], ['Blocking data gaps', 3, 'in NS-0002'], ['Screenings', D.runs.length, 'both illustrative']];
-  document.querySelector('[data-glance]').innerHTML = glance.map(([label, value, note]) => `
-    <div class="panel p-4"><dt class="eyebrow-stat">${label}</dt><dd class="stat-value">${value}</dd><dd class="mt-1.5 text-xs text-ice/55">${note}</dd></div>`).join('');
+      ? [tasksCard,
+         { label: 'Lines in conflict', icon: 'anchor', value: 4, of: 16, unit: 'lines', note: 'SCN-OF-002: MP-01 and MP-02 cross', tone: 'alert' },
+         { label: 'Practicality statements', icon: 'handover', value: 0, of: D.plans.length, unit: 'plans', note: 'none recorded yet', tone: 'warn' },
+         screeningsCard]
+      : [tasksCard,
+         { label: 'Studies with data', icon: 'folder', value: withData, of: D.studies.length, note: `${D.studies.length - withData} have no data yet` },
+         { label: 'Evidence gate, NS-0002', icon: 'database', value: missing, of: D.gate.length, unit: 'missing', note: 'blocking a governed run', tone: missing ? 'alert' : '' },
+         screeningsCard];
+  document.querySelector('[data-glance]').innerHTML = SG.statStrip(glance);
 
-  // Tasks
+  // Tasks: each row is one link to where the task is done. The arrow carries the action's words as its tooltip.
   document.querySelector('[data-task-count]').textContent = tasks.length;
+  const urgent = (t) => t.state === 'blocked' || t.state === 'attention';
   document.querySelector('[data-tasks]').innerHTML = tasks.map((t) => `
-    <li class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
-      <div class="flex min-w-0 flex-1 gap-3">
-        ${stateMark(t.state, 'mt-1 size-5')}
-        <div class="min-w-0">
-          <p class="font-semibold">${esc(t.title)}</p>
-          <p class="mt-0.5 text-sm leading-relaxed text-ice/60">${esc(t.detail)}</p>
-          <p class="mt-1.5 text-xs text-ice/45"><span class="font-mono">NS-0002</span> · ${SG.STATE_LABEL[t.state]}</p>
-        </div>
-      </div>
-      <a href="${t.href}" class="btn ${t.state === 'blocked' || t.state === 'attention' ? 'btn-secondary' : 'btn-ghost'} btn-sm shrink-0 self-start sm:self-center">${esc(t.action)}${icon('arrowRight', 'size-3.5')}</a>
-    </li>`).join('') || `<li class="empty"><span class="empty-icon">${icon('check', 'size-6')}</span><p class="mt-4 font-semibold">You're all caught up</p></li>`;
+    <li><a href="${t.href}" class="group flex items-start gap-3 px-5 py-4 transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric">
+      ${stateMark(t.state, 'mt-1 size-5')}
+      <span class="min-w-0 flex-1">
+        <span class="block font-semibold ${urgent(t) ? '' : 'text-ice/80'}">${esc(t.title)}</span>
+        <span class="mt-0.5 block text-sm leading-relaxed text-ice/60">${esc(t.detail)}</span>
+        <span class="mt-1.5 block text-xs text-ice/45"><span class="font-mono">NS-0002</span> · ${SG.STATE_LABEL[t.state]}</span>
+      </span>
+      <span class="grid size-8 shrink-0 place-items-center self-center rounded-lg text-ice/60 transition-colors group-hover:bg-ice/[0.06] group-hover:text-ice"
+            data-tip="${esc(t.action)}" data-tip-left aria-hidden="true">${icon('arrowRight', 'size-4')}</span>
+      <span class="sr-only">. ${esc(t.action)}</span>
+    </a></li>`).join('') || `<li class="empty"><span class="empty-icon">${icon('check', 'size-6')}</span><p class="mt-4 font-semibold">You're all caught up</p></li>`;
 
   // Active study
   const active = document.querySelector('[data-active-study]');
@@ -125,6 +143,7 @@
   } else if (study.content) {
     const progress = D.progress;
     const firstOpen = SG.STEPS.find((s) => ['blocked', 'attention'].includes(progress[s.id].state));
+    // The page's primary action is in the greeting, so Continue here is secondary: one blue button per page.
     active.innerHTML = `
       <div class="panel-head">
         <div class="min-w-0">
@@ -144,8 +163,8 @@
                 <span class="min-w-0 flex-1"><span class="font-medium group-hover:underline">${i + 1}. ${s.title}</span><span class="block text-ice/55">${esc(progress[s.id].note)}</span></span>
               </a></li>`).join('')}
           </ol>
-          ${marineRole ? `<a href="planner.html" class="btn btn-primary mt-5 w-full">${icon('anchor')}Open the anchor planner</a>`
-            : `<a href="${firstOpen.href}" class="btn btn-primary mt-5 w-full">Continue: ${firstOpen.title}${icon('arrowRight')}</a>`}
+          ${marineRole ? `<a href="planner.html" class="btn btn-secondary btn-sm mt-5">${icon('anchor', 'size-3.5')}Open the anchor planner</a>`
+            : `<a href="${firstOpen.href}" class="btn btn-secondary btn-sm mt-5">Continue: ${firstOpen.title}${icon('arrowRight', 'size-3.5')}</a>`}
         </div>
       </div>`;
     SG.map.study(active.querySelector('[data-mini-map]'), { interactive: false, watermark: false, layers: { contacts: false, gaps: true } });
@@ -155,11 +174,10 @@
 
   // Studies
   document.querySelector('[data-studies]').innerHTML = SG.study.all().map((s) => `
-    <li><button type="button" class="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric" data-pick-study="${esc(s.id)}">
-      <span class="mt-0.5 font-mono text-xs text-ice/55">${esc(s.id)}</span>
-      <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">${esc(s.name)}</span>
-      <span class="mt-0.5 block text-xs text-ice/50">${s.env === 'onshore' ? 'Onshore' : 'Offshore'} · ${D.lifecycle[s.stage].code} ${D.lifecycle[s.stage].name}${s.content ? '' : ' · No data yet'}</span></span>
-      ${s.id === study.id ? '<span class="pill pill-sm pill-info">Active</span>' : ''}
+    <li><button type="button" class="block w-full cursor-pointer px-5 py-3 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric" data-pick-study="${esc(s.id)}">
+      <span class="flex min-h-5 items-center gap-2"><span class="font-mono text-xs text-ice/55">${esc(s.id)}</span>${s.id === study.id ? '<span class="pill pill-info h-5 px-2 text-[11px]">Active</span>' : ''}</span>
+      <span class="mt-0.5 block text-sm font-medium">${esc(s.name)}</span>
+      <span class="mt-0.5 block text-xs text-ice/50">${s.env === 'onshore' ? 'Onshore' : 'Offshore'} · ${D.lifecycle[s.stage].code} ${D.lifecycle[s.stage].name}${s.content ? '' : ' · No data yet'}</span>
     </button></li>`).join('');
   if (user.role === 'system-admin') document.querySelector('[data-all-studies]').href = 'admin.html#studies';
 
@@ -167,7 +185,7 @@
   document.querySelector('[data-activity]').innerHTML = D.history.slice(0, 6).map((e, i, all) => `
     <li class="relative flex gap-3 pb-4 last:pb-0">
       ${i < all.length - 1 ? '<span class="absolute top-4 bottom-0 left-[5px] w-px bg-ice/10"></span>' : ''}
-      <span class="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 ${e.tone === 'alert' ? 'border-alert' : 'border-ice/30'} bg-trench"></span>
+      <span class="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 ${e.tone === 'alert' ? 'border-alert bg-alert' : 'border-ice/30 bg-trench'}"${e.tone === 'alert' ? ' role="img" aria-label="Refused" data-tip="Refused" data-tip-right' : ''}></span>
       <div class="min-w-0 text-sm">
         <p><span class="font-medium">${esc(e.who)}</span> <span class="text-ice/70">${esc(e.what.charAt(0).toLowerCase() + e.what.slice(1))}</span></p>
         <p class="text-ice/55">${esc(e.detail)}</p>

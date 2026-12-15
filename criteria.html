@@ -41,14 +41,22 @@
         <div class="flex shrink-0 flex-wrap gap-2" data-set-actions></div>
       </section>
 
-      <!-- ▼ app-method: how a location is checked, in order -->
-      <section class="mt-6" aria-labelledby="method-title">
-        <h2 id="method-title" class="text-base font-semibold">How a location is checked</h2>
-        <ol class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" data-method></ol>
+      <!-- ▼ app-method: how a location is checked, in order. One panel, read as a pipeline: the checks that stand
+           now (1–5), then the ones that only run with the screening (6–8, quieter). Each check: its state on the line,
+           its number, its name, and a note in the state's tone. -->
+      <section class="panel mt-6 overflow-hidden" aria-labelledby="method-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="method-title" class="panel-title">How a location is checked</h2>
+            <p class="panel-sub">Eight checks, in this order. A location that fails one never reaches the next.</p>
+          </div>
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-method-summary></p>
+        </div>
+        <div class="grid xl:grid-cols-[5fr_3fr]" data-method></div>
       </section>
 
       <!-- ▼ Tabs -->
-      <div class="scroll-thin mt-8 flex gap-6 overflow-x-auto border-b border-ice/[0.08] light:border-ice/12" role="tablist" aria-label="Criteria" data-tabs>
+      <div class="mt-8 flex gap-6 overflow-x-auto border-b border-ice/[0.08] pb-px [scrollbar-width:none] light:border-ice/12 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Criteria" data-tabs>
         <button type="button" role="tab" class="tab shrink-0" id="tab-ex" data-tab="exclusions" aria-controls="panel-ex">Exclusions <span class="chip-count">6</span></button>
         <button type="button" role="tab" class="tab shrink-0" id="tab-cr" data-tab="criteria" aria-controls="panel-cr">Suitability limits <span class="chip-count">6</span></button>
         <button type="button" role="tab" class="tab shrink-0" id="tab-rm" data-tab="matrix" aria-controls="panel-rm">Risk matrix</button>
@@ -59,7 +67,7 @@
       <!-- Exclusions -->
       <section id="panel-ex" role="tabpanel" aria-labelledby="tab-ex" class="mt-6">
         <div class="callout callout-info mb-4">
-          <svg class="mt-0.5 size-5 shrink-0 text-electric light:text-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <svg class="mt-0.5 size-5 shrink-0 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           <p class="text-ice/80">Exclusions are checked before any score. An excluded location is never ranked. An exclusion that can't be checked, for example because data is missing, is <strong class="font-semibold">Unknown</strong>, never a pass.</p>
         </div>
         <div class="panel overflow-hidden">
@@ -73,7 +81,7 @@
       <section id="panel-cr" role="tabpanel" aria-labelledby="tab-cr" class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]" hidden>
         <div class="panel min-w-0 overflow-hidden">
           <div class="scroll-thin overflow-x-auto">
-            <table class="tbl"><thead><tr><th scope="col">Criterion</th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-aqua"></span>Pass</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-warn"></span>Caution</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-alert"></span>Fail</span></th><th scope="col">Owner</th></tr></thead><tbody data-criteria></tbody></table>
+            <table class="tbl"><thead><tr><th scope="col">Criterion</th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-ok"></span>Pass</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-warn"></span>Caution</span></th><th scope="col"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-alert"></span>Fail</span></th><th scope="col">Owner</th></tr></thead><tbody data-criteria></tbody></table>
           </div>
           <p class="border-t border-ice/[0.07] px-5 py-3 text-xs text-ice/50 light:border-ice/10">Limits come from the criteria set's control points. They are illustrative until the set is approved.</p>
         </div>

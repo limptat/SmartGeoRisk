@@ -365,6 +365,6 @@
     }, 700);
   });
 
-  /* ── Signed in: open Home ────────────────────────────────────────────── */
+  /* ── Signed in: open the Dashboard ────────────────────────────────────────────── */
   function done() { window.location.href = 'home.html'; }
 })();

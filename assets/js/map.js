@@ -460,7 +460,7 @@
     const wm = document.createElement('div'); wm.className = 'watermark'; wm.innerHTML = '<span>Illustrative</span>'; root.append(wm);
 
     let current = state, lines = [], selected = null, upp = 4, frame = 0;
-    const COLOR = { conflict: 'var(--color-alert)', clear: 'var(--color-aqua)', nodata: 'var(--color-ice)', 'no-survey': 'var(--color-ice)' };
+    const COLOR = { conflict: 'var(--color-alert)', clear: 'var(--color-ok)', nodata: 'var(--color-ice)', 'no-survey': 'var(--color-ice)' };
 
     function draw() {
       lines = assess(current, geo);

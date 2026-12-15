@@ -10,17 +10,17 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 ## Pages
 
-Sign in on `login.html`, or pick a demo seat, and you land on **Home**. Everything after that shares one header (Home, Studies, Marine, Administration, by role), one assistant and one status vocabulary.
+Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**. Everything after that shares one header (Dashboard, Studies, Marine, Administration, by role), one assistant and one status vocabulary.
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. Signing in opens Home. The brand panel is the **seabed relief**. |
-| `home.html` | **Home**, different for each role: a greeting with the role's purpose, four figures, **Your tasks** (worked out from what blocks the study, most urgent first, each with one action), the **active study** (map, where each of the seven steps stands, *Continue*), the studies, and recent activity. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. Signing in opens the Dashboard. The brand panel is the **seabed relief**. |
+| `home.html` | **Dashboard** (the file keeps its name), different for each role: a **profile header** (the role icon, the person's name, then role · last login, and what the role does), four figures with an icon each, **Your tasks** (worked out from what blocks the study, most urgent first, each with one action), the **active study** (map, where each of the seven steps stands, *Continue*), the studies, and recent activity. |
 | `studies.html` | **Studies**: every study with its environment, stage, data and project. Filter Offshore / Onshore, search, see the selected study's facts and steps. **New study** (GIS analyst): offshore anchor sites or onshore well pads, name, project, decision date, area of interest. |
 | `readiness.html` | **1 · Data**: what blocks a governed run in one sentence, the **evidence gate** (9 items, mandatory or conditional, with grades A–D), the **dataset catalogue** (15), and **uploads**: checked, held in quarantine, then released with a reason by a named person into the working copy. |
 | `evidence.html` | **2 · Evidence**: what AI extracted from the geophysical report (98 items), filtered by state, with the quote, page and position. **Verify, amend, ask for a specialist or reject** (specialists only; reject and amend need a note). Optional AI suggestions. **AI detections** (none yet). |
 | `hazards.html` | **3 · Hazards**: the study map with map layers, the hazard intensity legend (no data is hatched, never low), and the **hazard types** (255 features): select one to show it, then accept, amend or reject it. The hazard types the method covers, with their references. |
-| `criteria.html` | **4 · Criteria**: the criteria set in use (draft v0.1; the engineering approver approves or returns it), **how a location is checked** (eight steps), **exclusions** (EX-OF-1 to 6), **suitability limits** (C-OF-1 to 6, worst criterion decides), the **demonstration risk matrix**, **confidence**, and **the six measures** explained. |
+| `criteria.html` | **4 · Criteria**: the criteria set in use (draft v0.1; the engineering approver approves or returns it), **how a location is checked** (eight steps), **exclusions** (EX-OF-1 to 6), **suitability limits** (C-OF-1 to 6, worst criterion decides), the **demonstration risk matrix**, **confidence**, and **the six measures** explained: a card each, with an icon for what it measures at the top right and, under a hairline, where its value comes from; the three that can't be shown yet (likelihood, consequence, risk) say why in warn, with a lock. |
 | `screening.html` | **5 · Screening**: a new run on an anchor plan (the progress follows the method), the plan on the map, and the **results**: each pattern with its exclusions, suitability, confidence, risk and rank, **why** in plain words, sensitivity, and **compare runs**. |
 | `review.html` | **6 · Review**: the **lifecycle** S0–S7 (shown once), **what's stopping approval** with a *Fix* link each, the four **discipline reviews**, the **approval package**, the manager's **decision**, **external references** (S6, S7) and the history. |
 | `reports.html` | **7 · Reports**: exports grouped by when they become available (now, after a risk run, from S5), the **reproducibility** snapshot of a run, and the **audit log** with filters. |
@@ -32,7 +32,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on **Home**. Everythi
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
-- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, Home, the tasks and what each button lets you do follow the role.
+- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, the Dashboard, the tasks and what each button lets you do follow the role.
 - Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
 - Click **Illustrative results** in the study bar to see why no result can be used to decide yet.
 - Open the **Assistant** on any page and try a suggested question. What-ifs ask you to confirm first.
@@ -44,6 +44,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on **Home**. Everythi
 - The session (`sessionStorage`, `sgr.session`) holds the username, or the demo role. The active study (`sgr.study`), read notifications (`sgr.read`) and new studies (`sgr.newStudies`) are kept on this device (`localStorage`).
 - All content comes from `assets/js/data.js`: the Dudgeon OWF survey data (2013) and its illustrative screening. Actions update the page only; nothing is saved.
 - The evidence register shows a sample of 8 of the 98 extracted items.
+- The ten people (`people` in `data.js`, one per role) are made-up sample names with usernames such as `w.hafzan`; they appear in the account menu, Administration, the reviews and the history.
 - The maps are inline SVG drawn from a fixed seed: schematic, but with real coordinates (WGS 84 and UTM zone 31N). The anchors of SCN-OF-002 match the source plan.
 
 **Assumptions to confirm**
@@ -56,7 +57,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on **Home**. Everythi
 platform/
 ├─ index.html            → redirects to login.html
 ├─ login.html
-├─ home.html             Home
+├─ home.html             Dashboard
 ├─ studies.html          Studies
 ├─ readiness.html        1 Data            ┐
 ├─ evidence.html         2 Evidence        │
@@ -105,14 +106,17 @@ Smart GeoRisk uses the same token roles and component classes as AIROV, so the A
 | `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth behind the login relief) |
 | `sea` | `#026BE3` | `#026BE3` | The Smart GeoRisk wordmark; primary buttons |
 | `electric` | `#00CCFF` | `#0079A8` | Focus, selection, signal; the moving lights on the login relief |
-| `aqua` | `#45D6C5` | `#00857A` | Approved / healthy |
+| `aqua` | `#45D6C5` | `#00857A` | Aqua Teal, an ASH brand colour. Not for status (use `ok`) |
 | `ice` | `#EEF2F6` | `#0E1726` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
 | `abyss` | `#070B12` | `#F2F5F8` | Page background |
 | `trench` | `#0D131D` | `#FFFFFF` | Panels |
 | `hull` | `#151D2A` | `#FFFFFF` | Raised controls, menus |
 | `chocolate` | `#100A07` | `#100A07` | Dark chocolate: a warm brand ground, the same in both modes. The login brand panel in dark mode |
-| `warn` | `#F5B544` | `#875400` | Waiting, caution |
-| `alert` | `#FF7A85` | `#C8323F` | Errors, destructive actions |
+| `ok` | `#4ADE80` | `#15803D` | System green: done, valid, approved, live |
+| `warn` | `#FBBF24` | `#B45309` | System amber: needs attention, waiting |
+| `alert` | `#F87171` | `#C8323F` | System red: blocked, missing, errors, destructive actions |
+| `info` | `#A5B4FC` | `#4F46E5` | System indigo: information, in review |
+| `ok-mark`, `warn-mark`, `alert-mark` | as above | `#16A34A`, `#F59E0B`, `#DC2626` | The fill of the solid state marks (brighter by day); the icon on them is `on-mark` (ink at night, white by day; always ink on amber) |
 | `mist` | `#8E9BAE` | `#5B6779` | Neutral metadata, seabed features |
 | `shade` | `#000` | navy at 40% | Drop shadows (`shadow-shade/50`) |
 | `risk-low` | `#46D39A` | `#0B7A54` | Geohazard risk: low |
@@ -121,6 +125,8 @@ Smart GeoRisk uses the same token roles and component classes as AIROV, so the A
 | `risk-critical` | `#FF5A6E` | `#C8283E` | Geohazard risk: critical |
 
 The token names describe a role, so in light mode `ice` is the dark text colour and `abyss` is the light page.
+
+**System colours are not brand colours (15 Dec 2026).** A status is shown only in the system colours (`ok`, `warn`, `alert`, `info`, plus neutral grey and the hatched *unknown*); the brand colours (Signature Blue, Sea Blue, Electric Cyan, Aqua Teal) are for identity, primary actions, selection, focus, links and the assistant, and never show a status. The geohazard risk scale and hazard intensity are their own domain scales. The four state marks are solid circles in the system colours (green tick, amber "!", red lock; *Not started* stays a dashed ring), so they read at 16 px in both modes.
 Light-mode accents and risk colours are deepened so text in them keeps at least 4.5:1 contrast on white, and the risk colours also on their own pill tints.
 
 ## Light and dark mode
@@ -141,23 +147,46 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
   - In dark mode the brand panel is dark chocolate (`color-chocolate`, `.relief-panel`); the sign-in side keeps the slate surfaces.
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
-- **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading. Signing in, or entering the demo, opens Home.
+- **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading. Signing in, or entering the demo, opens the Dashboard.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
 - **Minimum height.** Side by side (from 1024px wide), the page is never shorter than 720px: that is where `--fit` reaches 0 and both views fit (sign in needs about 560px, the demo seats about 670px). In a shorter window the whole page scrolls, brand panel and entry panel together; the entry panel no longer scrolls on its own. Stacked, the page simply scrolls.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for Smart GeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
+Workspace additions: `stat-strip` (`stat`, `stat-value`, `stat-note`), `count`, `role-note`, and tooltips on any element with `data-tip` (`data-tip-left`, `data-tip-up`, `data-tip-center`).
 
 ## Workspace design
 
 The workspace was rebuilt from the content of the earlier Smart GeoRisk AI prototype and the product documents (BRS, BRD, PRD v0.4, the role guides and the end-to-end workflow), with a new structure and new writing.
 
 **Structure**
-- **One shell, as on AIROV.** A sticky header with the sections for your role (Home, Studies, Marine, Administration), the assistant, notifications, the colour mode and the account menu. No product picker and no environment picker before you can start: offshore or onshore is part of each study.
+- **One shell, as on AIROV.** A sticky header with the sections for your role (Dashboard, Studies, Marine, Administration), the assistant, notifications, the colour mode and the account menu. No product picker and no environment picker before you can start: offshore or onshore is part of each study.
 - **A context bar under the header** says where you are. On study pages it names the study (with a switcher), its environment and stage, the *Illustrative results* label, and **the seven steps**, in the order of the end-to-end workflow: *Data → Evidence → Hazards → Criteria → Screening → Review → Reports*. Each step shows its state. On marine pages it holds *Anchor planner · Fleet library · Handover* and the study the plans use.
-- **Every page opens the same way:** *Step n of 7*, a title, one sentence on what the page is for, then the main action on the right. Study steps end with *Previous* and *Next* cards.
-- **Role-aware, not role-confusing.** Everyone sees the same pages for a section; buttons a role can't use are disabled and say who can ("Verified by a geohazards specialist…"). Home gives each role its own tasks.
+- **Every page opens the same way:** *Step n of 7*, a title, one sentence on what the page is for, then the main action on the right. Study steps end with *Previous* and *Next* links.
+- **Role-aware, not role-confusing.** Everyone sees the same pages for a section; buttons a role can't use are disabled and say who can ("Verified by a geohazards specialist…"). The Dashboard gives each role its own tasks.
+
+**Hierarchy and actions** (15 Dec 2026)
+- **One blue button per page:** the main action, in the heading. Buttons inside panels are secondary (the Dashboard's *Continue*, Handover's *Send request*). A primary button you can't use yet turns neutral (`.btn-primary:disabled`), so the eye goes to what you can do; one that is busy (`aria-busy="true"`, a screening run) keeps its colour.
+- **Key figures with context** (`.stat-strip` cards, built by `statStrip()` in `app.js`; chosen by the user on 15 Dec 2026 from five options): each figure out of its total with a bar (*2 of 3* tasks, *1 of 4* studies with data, *3 of 9 missing* in the evidence gate, *0 of 255* features checked). Label and icon on top, the figure, the bar, then a note at the bottom. The bar is green toward done, or amber / red when the figure is a problem (`tone: 'warn' | 'alert'`, which also colours the count): system colours only. A figure with no total (*Audit events 126*) has no bar. Used on the Dashboard (per role), Data, Hazards and Administration.
+- **Callouts are filled, like a toast:** no border, a soft fill in their tone and the icon in a round badge. The one that says what blocks the study (`callout-alert`) is warm: a coral between alert and orange, on a peach fill by day.
+- **Counts are one filled badge** (`.count`; `.chip-count` is the same) beside every label that has one: tabs, filter chips and panel titles (*Your tasks*, *Ready now*). On the selected tab or chip it turns Sea Blue by day, cyan-tinted at night.
+- **Icon-only buttons are just the icon** (ghost: no fill or outline at rest; a soft background on hover and focus), for actions everyone knows by their icon, repeated on rows: open, download, upload, change role, remove from study, undo, redo, reset to saved (`iconButton()` in `app.js`). The words are still there: the tooltip shows them on hover and keyboard focus, and they are the accessible name, specific to the row ("Download Ranking table, CSV"). At the end of a row the tip opens to the left (`data-tip-left`), so it stays inside the row and is never cut off. Decisions (release, reject, verify, approve, send) and each page's main action keep their words.
+- **Dashboard tasks are whole-row links**, each ending in the same plain arrow (just the icon, like the other icon buttons), whose tooltip says where it goes (*Open Data*, *See what blocks it*). Tasks for later have a quieter title.
+- **Studies: the detail panel follows the table.** It shows the selected study only while that study is listed. With nothing listed (e.g. *Onshore*), there is no panel and the empty state takes the full width; with the selection filtered out, the panel says *No study selected*. Clearing the filter brings the selection back.
+- **Dashboard profile header:** no greeting. The role icon (as on the account button), the person's name as the title, then *role · Last login 14 Dec 2026, 16:12* on one line (the person's previous sign-in, `lastLogin` in `data.js`; left out when unknown), and what the role does as the lede.
+- **Dashboard studies** are three lines each: the ID (with *Active* beside it), the name in full, then environment and stage.
+- **Audit log:** *Hash chain intact* is a green pill beside the title; the line under it gives the event count.
+- **Reports:** ready exports have one icon button (*Open* for PNG and HTML, *Download* for files). Locked exports are quieter (dashed format badge, muted text) with a lock where the button would be; the group's heading already says why.
+- **Tooltips, as on AIROV** (the same CSS: text in `data-tip`, on hover and keyboard focus). Where they are:
+  - every icon-only button, with the shortcut where there is one (*Undo (Ctrl+Z)*, *Redo (Ctrl+Shift+Z)*), and every Copy button says what it copies (*Copy run ID*);
+  - the header's *Assistant* (*Ask about this page*) and notifications;
+  - each study step in the study bar (its state and why: *Blocked: 3 mandatory datasets missing*), stage pills (*Stage S0 of S7: analyst inputs*) and the state marks (*Blocked*, *Needs attention*);
+  - status pills whose word alone doesn't say what follows (*In quarantine*, *Unknown*, *No survey data*, *To confirm*…): the explanation is the 4th field of `STATUS` in `app.js`, and `statusPill(key, { tip })` can replace or drop it.
+  One addition to AIROV: just before a tip shows, `app.js` checks it fits, and if it would be cut off by the window, a scrolling table or a rounded panel, it moves it to the first side that fits (below, above, left, right; `data-tip-right` and `data-tip-start` were added for this). Angular's MatTooltip / CDK overlay flip the same way.
+- **Who-can notes are one quiet line** (`.role-note`, with a lock), not a callout. Callouts are kept for what blocks the study.
+- **Previous and Next** at the end of a step are plain links, not panels, so the step's own content leads.
+- The page lede is a step smaller (15 px) and quieter than panel titles.
 
 **States** (one vocabulary, `statusPill()` and `stateMark()` in `app.js`)
 - Steps and tasks: *Done* (tick), *Needs attention* (!), *Blocked* (lock), *Not started* (dashed ring). Colour is never the only cue.
@@ -169,7 +198,7 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 - Sentence case everywhere. Buttons start with a verb (*Upload data*, *Run screening*, *Save version*). No arrows or capitals in labels.
 - Say what happened and what to do next: "Governed screening is blocked by 3 missing datasets…", "Fix the data".
 - Internal codes stay out of the interface (requirement IDs, rule numbers, model names). Record IDs people use stay in mono: NS-0002, RUN-OF-…, EV-001, C-OF-1, EX-OF-1, MP-01, A1.
-- Numbers as they are, never zero-padded. Dates as *14 Dec 2026, 16:36*.
+- Numbers as they are, never zero-padded. Dates always carry the year: *14 Dec 2026, 16:36* (`fmtDateTime`; timestamps in activity, notifications, logs and uploads too), and a day in full as *Tuesday, 15 December 2026* (`fmtDay`).
 
 **The assistant** is one drawer with one name on every page (it replaces *Ask AI*, *Governed AI agent*, *Expert assistant* and *AI Assistant*). It suggests questions for the page, asks before a what-if runs, and says plainly what it can't do: approve, choose locations, change criteria or verify evidence.
 

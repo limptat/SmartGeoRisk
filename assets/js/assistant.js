@@ -45,7 +45,7 @@
     'Why is MP-01 not ranked?': 'Three exclusions can\'t be checked: EX-OF-1 and EX-OF-2 need pipeline, cable and structure data, which is missing, and EX-OF-6 flags positions outside survey coverage. Unknown exclusions never enter the ranking. Confidence is Low and risk is Not classified.',
     'What happens if slope gets more weight?': 'Nothing changes: the method has no weights. Each location takes the band of its worst criterion. To test a different slope limit, use a what-if instead.',
     'What\'s stopping approval?': 'Three things: mandatory data is missing, the risk criteria aren\'t approved (no risk matrix yet) and no discipline reviews are recorded. Also, an illustrative study (S1) can\'t enter approval at all: it needs a governed run first (S2).',
-    'Who has to review this study?': 'Four named discipline owners: G. Specialist (geohazards), T. Geotech (geotechnical), H. HSE-Reviewer (HSE and environment) and M. Captain (marine). Then E. Approver, the engineering approver, decides. Only that role can approve for engineering verification.',
+    'Who has to review this study?': 'Four named discipline owners: Umar Hadhif (geohazards), Oliver Bennett (geotechnical), Charlotte Hughes (HSE and environment) and Najla Rose (marine). Then James Whitfield, the engineering approver, decides. Only that role can approve for engineering verification.',
     'What can I export now?': '5 of the 11 exports: the working hazard map, the explanation and evidence pack, the ranking table, the gap register and the audit extract. Four more need a screening run of this study; the formal report and the engineering handover come from S5.',
     'Is the audit trail intact?': 'Yes. The log has 126 events and its hash chain is intact, so no event has been changed or removed. Every run freezes its data, criteria, engine version and random seed, so it can be re-run with the same result.',
     'Assess my current anchor pattern': 'MP-01 (SYN Semi-sub Alpha, 8 lines) can\'t be ranked yet: EX-OF-1, EX-OF-2 and EX-OF-6 are unknown, because pipeline, cable and structure data is missing and some anchors sit outside survey coverage. Confidence is Low. Lines that cross another unit\'s lines show as conflicts.',
@@ -90,7 +90,7 @@
     handover: ['What does the handover need?', 'Assess my current anchor pattern'],
     admin: ['Who can see each product?', 'Is the audit trail intact?'],
   };
-  const CONTEXT = { home: 'Home', studies: 'Studies', data: 'Data', evidence: 'Evidence', hazards: 'Hazards', criteria: 'Criteria', screening: 'Screening', review: 'Review', reports: 'Reports', planner: 'Anchor planner', fleet: 'Fleet library', handover: 'Handover', admin: 'Administration' };
+  const CONTEXT = { home: 'Dashboard', studies: 'Studies', data: 'Data', evidence: 'Evidence', hazards: 'Hazards', criteria: 'Criteria', screening: 'Screening', review: 'Review', reports: 'Reports', planner: 'Anchor planner', fleet: 'Fleet library', handover: 'Handover', admin: 'Administration' };
 
   const study = SG.study.current();
   const drawer = document.createElement('aside');
@@ -104,7 +104,7 @@
         <h2 id="assistant-title" class="font-semibold">Assistant</h2>
         <p class="truncate text-xs text-ice/55">${esc(CONTEXT[page] || 'Workspace')}${study?.content ? ` · ${esc(study.id)}` : ''}</p>
       </div>
-      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-assistant aria-label="Close the assistant">${icon('x')}</button>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-assistant aria-label="Close the assistant" data-tip="Close">${icon('x')}</button>
     </div>
     <div class="scroll-thin flex-1 space-y-4 overflow-y-auto px-5 py-5" data-thread aria-live="polite">
       <div class="text-sm leading-relaxed text-ice/80">
@@ -119,7 +119,7 @@
       <label for="assistant-input" class="sr-only">Ask the assistant</label>
       <div class="flex items-end gap-2">
         <textarea id="assistant-input" rows="2" class="field h-auto min-h-[2.75rem] resize-none py-2.5" placeholder="Ask about a result, a gap or a rule…"></textarea>
-        <button type="submit" class="btn btn-primary btn-icon" aria-label="Send">${icon('send')}</button>
+        <button type="submit" class="btn btn-primary btn-icon" aria-label="Send" data-tip="Send" data-tip-up>${icon('send')}</button>
       </div>
       <details class="mt-3 text-xs text-ice/55">
         <summary class="cursor-pointer rounded-sm font-medium text-ice/70 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric">How the assistant works</summary>
@@ -154,7 +154,7 @@
       if (WHATIF[q]) {
         typing.innerHTML = `<p>${esc(WHATIF[q].confirm)}</p>
           <div class="mt-3 flex gap-2"><button type="button" class="btn btn-primary btn-sm" data-run-whatif="${esc(q)}">${icon('play', 'size-3.5')}Run what-if</button><button type="button" class="btn btn-ghost btn-sm" data-cancel-whatif>Cancel</button></div>`;
-        if (!SG.can('what-if')) typing.querySelector('[data-run-whatif]').disabled = true, typing.insertAdjacentHTML('beforeend', `<p class="mt-2 text-xs text-ice/55">What-ifs are run by ${SG.whoCan('what-if')}.</p>`);
+        if (!SG.can('what-if')) typing.querySelector('[data-run-whatif]').disabled = true, typing.insertAdjacentHTML('beforeend', SG.note(`What-ifs are run by ${SG.whoCan('what-if')}.`, { cls: 'mt-2' }));
         return;
       }
       const a = ANSWERS[q];

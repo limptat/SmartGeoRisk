@@ -20,7 +20,7 @@
     <button type="button" class="btn btn-secondary" data-suggest>${icon('sparkles', 'size-4 text-electric light:text-sea')}Get AI suggestions</button>
     ${SG.can('upload-data') ? `<a href="readiness.html#uploads" class="btn btn-primary">${icon('upload')}Add a report</a>` : ''}`;
   if (!canVerify) document.querySelector('[data-role-note]').innerHTML = `
-    <div class="callout callout-info mt-6">${icon('info', 'mt-0.5 size-5 text-electric light:text-sea')}<p class="text-ice/80">You can read the evidence. Verifying it is done by ${SG.whoCan('verify-evidence')}.</p></div>`;
+    ${SG.note(`You can read the evidence. Verifying it is done by ${SG.whoCan('verify-evidence')}.`, { size: 'sm', cls: 'mt-4' })}`;
 
   const FILTERS = [['all', 'All'], ['unverified', 'Unverified'], ['review', 'Needs specialist'], ['verified', 'Verified'], ['rejected', 'Rejected'], ['insufficient', 'Not enough evidence']];
   const total = () => Object.values(counts).reduce((a, b) => a + b, 0);
@@ -34,8 +34,8 @@
     document.querySelector('[data-rows]').innerHTML = list.map((i) => `
       <tr data-row="${i.id}" tabindex="0" aria-selected="${i.id === selected}">
         <td class="whitespace-nowrap"><span class="font-mono text-sm">${i.id}</span><span class="block text-xs text-ice/55">${esc(i.kind)} · ${esc(i.topic.toLowerCase())}</span></td>
-        <td class="min-w-[18rem]"><q class="text-ice/85">${esc(i.quote)}</q><span class="mt-1 block text-xs text-ice/50">${i.doc} · page ${i.page}${suggestions ? ` · <span class="text-electric light:text-sea">AI: ${AI[i.id]}</span>` : ''}</span></td>
-        <td class="text-sm whitespace-nowrap text-ice/60">${statusPill('nodata', { label: 'Not located' })}</td>
+        <td class="min-w-[14rem]"><q class="text-ice/85">${esc(i.quote)}</q><span class="mt-1 block text-xs text-ice/50">${i.doc} · page ${i.page}${suggestions ? ` · <span class="text-electric light:text-sea">AI: ${AI[i.id]}</span>` : ''}</span></td>
+        <td class="text-sm whitespace-nowrap text-ice/60">${statusPill('nodata', { label: 'Not located', tip: 'Add a position (KP or coordinates) to use it' })}</td>
         <td class="whitespace-nowrap">${statusPill(i.state)}</td>
       </tr>`).join('') || `<tr><td colspan="4" class="py-10 text-center text-sm text-ice/55">No items in this state in the sample.</td></tr>`;
     document.querySelector('[data-showing]').textContent = `This prototype shows a sample of ${items.length} of the ${total()} items extracted from ${report.id}.`;
@@ -57,7 +57,7 @@
         <div class="mt-6 flex flex-wrap gap-2">
           ${btn('verified', 'Verify', 'primary', 'check')}${btn('amend', 'Amend', 'secondary')}${btn('review', 'Needs specialist', 'secondary')}${btn('rejected', 'Reject', 'danger')}
         </div>
-        ${canVerify ? '<p class="mt-3 text-xs text-ice/50">Check the quote, values, units and position against the report page first.</p>' : `<p class="mt-3 text-xs text-ice/50">Verified by ${SG.whoCan('verify-evidence')}.</p>`}
+        ${SG.note(canVerify ? 'Check the quote, values, units and position against the report page first.' : `Verified by ${SG.whoCan('verify-evidence')}.`, { cls: 'mt-3' })}
       </div>`;
   }
 
