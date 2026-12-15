@@ -17,7 +17,9 @@
 
 
   <!-- ▼ app-login-page -->
-  <main class="grid min-h-dvh grid-rows-[auto_1fr] lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
+  <!-- Side by side (lg), the page is never shorter than 720px (45rem), where the spacing reaches its minimum and both views fit.
+       In a shorter window the whole page scrolls; it still grows with its content if that ever needs more. -->
+  <main class="grid min-h-dvh grid-rows-[auto_1fr] lg:min-h-[max(100dvh,45rem)] lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
 
     <!-- ▼ app-brand-panel: the seabed relief -->
     <section class="relief-panel relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="Smart GeoRisk">
@@ -186,11 +188,11 @@
 
     <!-- Entry panel: fits the window, so the page scrolls only when it really can't fit.
          The spacing grows with the window height through --fit (0 to 208px), as on AIROV:
-           lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, only this panel scrolls.
+           lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, the whole page scrolls (min height on <main>).
            sm–lg, stacked:       0 at 832px tall, full from 1040px.
            phones:               0 at 840px tall, up to 72px.
          Two views share the panel: sign in and the demo seats. login.js swaps them; signing in opens home.html. -->
-    <section class="scroll-thin relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:px-14
+    <section class="relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:border-l lg:px-14
                     [--fit:clamp(0px,100dvh_-_52.5rem,4.5rem)] sm:[--fit:clamp(0px,100dvh_-_52rem,13rem)] lg:[--fit:clamp(0px,100dvh_-_45rem,13rem)]
                     py-[calc(1.25rem_+_var(--fit)*36/208)] light:border-ice/10">
       <div class="mode-switch absolute top-4 right-4 sm:top-6 sm:right-6" role="group" aria-label="Colour mode">

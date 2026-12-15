@@ -143,6 +143,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
 - **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading. Signing in, or entering the demo, opens Home.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
+- **Minimum height.** Side by side (from 1024px wide), the page is never shorter than 720px: that is where `--fit` reaches 0 and both views fit (sign in needs about 560px, the demo seats about 670px). In a shorter window the whole page scrolls, brand panel and entry panel together; the entry panel no longer scrolls on its own. Stacked, the page simply scrolls.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for Smart GeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
