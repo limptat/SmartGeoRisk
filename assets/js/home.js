@@ -75,7 +75,7 @@
     'marine': [['planner.html', 'anchor', 'Open the anchor planner', 'primary'], ['handover.html', 'handover', 'Handover', 'secondary']],
     'mooring-engineer': [['planner.html', 'anchor', 'Open the anchor planner', 'primary'], ['fleet.html', 'ship', 'Fleet library', 'secondary']],
     'rig-move-coordinator': [['handover.html', 'handover', 'Open Handover', 'primary'], ['planner.html', 'anchor', 'Anchor planner', 'secondary']],
-    'system-admin': [['admin.html', 'users', 'Open Administration', 'primary']],
+    'system-admin': [['admin.html', 'users', 'Administration', 'primary']],
   };
 
   // Profile header: the person's name, their role and their last login (left out when there is none), then what the role does here
