@@ -34,7 +34,7 @@
   }
   function renderResults() {
     const r = run();
-    document.querySelector('[data-run-meta]').innerHTML = `${esc(r.summary)} · plan ${r.plan} v${r.planVersion} · ${fmtDateTime(r.when)} by ${esc(r.by)} · <span class="text-warn">${r.mode}</span>`;
+    document.querySelector('[data-run-meta]').innerHTML = `${esc(r.summary)} · plan ${r.plan} v${r.planVersion} · ${fmtDateTime(r.when)} by ${SG.person(r.by)} · <span class="text-warn">${r.mode}</span>`;
     document.querySelector('[data-rows]').innerHTML = r.patterns.map((p) => `
       <tr data-row="${p.id}" tabindex="0" aria-selected="${p.id === selectedPattern}">
         <td class="whitespace-nowrap"><span class="font-mono font-medium">${p.id}</span><span class="block text-xs text-ice/55">${esc(p.unit)}</span></td>
@@ -66,7 +66,7 @@
     const rows = [
       ['Plan', (r) => `${r.plan} v${r.planVersion}`],
       ['Run on', (r) => fmtDateTime(r.when)],
-      ['By', (r) => esc(r.by)],
+      ['By', (r) => SG.person(r.by)],
       ['Mode', (r) => `<span class="text-warn">${r.mode}</span>`],
       ['Criteria set', (r) => `<span class="font-mono text-xs">${esc(r.criteria)}</span>`],
       ['Evidence revision', (r) => `<span class="font-mono text-xs">${r.evidence}</span>`],

@@ -26,7 +26,7 @@
   const canPrac = SG.can('practicality');
   const renderPrac = (saved) => {
     prac.innerHTML = `
-      ${saved ? `<div class="mb-5 rounded-xl bg-ok/[0.08] p-4 text-sm"><p class="font-semibold">${esc(saved.assessment)} · ${esc(user.name)}</p><p class="mt-1 text-ice/75">${esc(saved.text)}</p><p class="mt-1 text-xs text-ice/50">Just now</p></div>` : '<p class="mb-4 text-sm text-ice/55">No statement recorded yet.</p>'}
+      ${saved ? `<div class="mb-5 rounded-xl bg-ok/[0.08] p-4 text-sm"><p class="font-semibold">${esc(saved.assessment)} · ${SG.person(user.name)}</p><p class="mt-1 text-ice/75">${esc(saved.text)}</p><p class="mt-1 text-xs text-ice/50">Just now</p></div>` : '<p class="mb-4 text-sm text-ice/55">No statement recorded yet.</p>'}
       <form class="space-y-4" data-prac-form>
         <div><label for="prac-a" class="field-label">Assessment</label>
           <select id="prac-a" name="assessment" class="field mt-1.5" ${canPrac ? '' : 'disabled'}><option>Workable</option><option>Workable with conditions</option><option>Not workable</option></select></div>
@@ -52,7 +52,7 @@
   const renderAlt = () => {
     alt.innerHTML = `
       <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Lines</th><th scope="col">Reason</th><th scope="col">By</th><th scope="col">Status</th></tr></thead>
-        <tbody>${requests.length ? requests.map((r) => `<tr><td class="font-mono text-sm">${esc(r.lines)}</td><td class="text-sm">${esc(r.reason)}</td><td class="text-sm whitespace-nowrap">${esc(r.by)}</td><td>${statusPill('in-review', { label: 'With the mooring engineer' })}</td></tr>`).join('')
+        <tbody>${requests.length ? requests.map((r) => `<tr><td class="font-mono text-sm">${esc(r.lines)}</td><td class="text-sm">${esc(r.reason)}</td><td class="text-sm whitespace-nowrap">${SG.person(r.by)}</td><td>${statusPill('in-review', { label: 'With the mooring engineer' })}</td></tr>`).join('')
           : '<tr><td colspan="4" class="py-6 text-center text-sm text-ice/55">No requests yet.</td></tr>'}</tbody></table></div>
       <form class="grid gap-3 border-t border-ice/[0.07] p-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end light:border-ice/10" data-alt-form>
         <div><label for="alt-l" class="field-label">Lines</label><input id="alt-l" name="lines" class="field mt-1.5 font-mono" placeholder="e.g. A3, A5" ${canAlt ? '' : 'disabled'} /></div>
@@ -106,7 +106,7 @@
     </form>`;
   fb.querySelector('[data-fb-form]').addEventListener('submit', (e) => {
     e.preventDefault();
-    fb.querySelector('[data-thread]').outerHTML = `<div class="rounded-xl bg-ice/[0.04] p-3.5 text-sm" data-thread><p class="font-medium">${esc(user.name)} asked Umar Hadhif</p><p class="mt-0.5 text-ice/70">${esc(e.target.text.value.trim() || 'Please review SCN-OF-002 version 1.')}</p><p class="mt-1 text-xs text-ice/50">Just now · waiting for a reply</p></div>`;
+    fb.querySelector('[data-thread]').outerHTML = `<div class="rounded-xl bg-ice/[0.04] p-3.5 text-sm" data-thread><p class="font-medium">${SG.person(user.name)} asked ${SG.person('Umar Hadhif')}</p><p class="mt-0.5 text-ice/70">${esc(e.target.text.value.trim() || 'Please review SCN-OF-002 version 1.')}</p><p class="mt-1 text-xs text-ice/50">Just now · waiting for a reply</p></div>`;
     SG.toast('Review requested from the geohazards specialist', { tone: 'success' });
   });
 

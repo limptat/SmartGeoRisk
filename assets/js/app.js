@@ -74,6 +74,11 @@
     filePlus: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6M12 12v6"/>',
   };
   const icon = (name, cls = 'size-4') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ''}</svg>`;
+  // A role's icon, white on a Sea Blue tile: the same blue as the Dashboard profile header and the account button,
+  // everywhere a role is shown. sm (24 px) in the account menu's Switch role rows; xs (20 px) beside a role name
+  // (the account menu's Role, the Administration people table).
+  const ROLE_TILE = { sm: ['size-6', 'size-3.5'], xs: ['size-5', 'size-3'] };
+  const roleTile = (name, size = 'sm') => `<span class="grid ${ROLE_TILE[size][0]} shrink-0 place-items-center rounded-md bg-sea text-white" aria-hidden="true">${icon(name, ROLE_TILE[size][1])}</span>`;
 
   /* ── Roles ───────────────────────────────────────────────────────────────
      The ten roles of the Smart GeoRisk role guides. The login offers four demo seats
@@ -244,23 +249,39 @@
   /* ── Notes ───────────────────────────────────────────────────────────────
      One line of information that isn't an action: who does something when it isn't you ("Runs are started by …"),
      when something becomes available ("Available after a governed screening (S2)"), or a hint before you act.
-     Always labelled "Note" (information colour), so it never reads as a stray caption.
-     size: 'xs' under buttons and in panels, 'sm' in a page heading. cls: margins or alignment. text may hold markup. */
-  const note = (text, { size = 'xs', cls = '' } = {}) =>
-    `<p class="note${size === 'sm' ? ' note-sm' : ''}${cls ? ` ${cls}` : ''}"><span class="note-label">Note</span><span class="min-w-0">${text}</span></p>`;
+     Always starts with "Note:", so it never reads as a stray caption.
+     Written "Note: …" in the standard caption size and colour, everywhere. cls: margins or alignment. text may hold markup. */
+  const note = (text, { cls = '' } = {}) =>
+    `<p class="note${cls ? ` ${cls}` : ''}"><span class="note-label">Note:</span> ${text}</p>`;
+
+  /* ── People's names ──────────────────────────────────────────────────────
+     Every person's name is marked .person (ASH Signature Blue by day), on every page, wherever it is shown.
+     person(name): a name on its own (a table cell, "by …", the account menu).
+     names(text): escapes text and marks every known person's name in it (task text, audit details, notifications,
+     the assistant's answers, toasts). Known: DATA.people, whoever is signed in, and any names passed in also. */
+  const person = (name) => `<span class="person">${esc(name)}</span>`;
+  function names(text, { also = [] } = {}) {
+    const html = esc(text);
+    const known = [...new Set([...(D()?.people || []).map((p) => p.name), currentUser().name, ...also])]
+      .filter((n) => n && n.length > 2).map(esc).sort((a, b) => b.length - a.length);
+    if (!known.length) return html;
+    const re = new RegExp(`\\b(?:${known.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
+    return html.replace(re, (m) => `<span class="person">${m}</span>`);
+  }
 
   /* ── Summary cards, with context (.stat-strip) ─────────────────────────────
      items: { label, icon, value, of, unit, note, tone }
        value / of: the figure out of its total ("2 of 3"); unit: words after the total ("missing"); no 'of': no bar.
        tone: 'alert' or 'warn' when the figure is a problem: it colours the figure and its bar. Otherwise the bar is
-       green, progress toward done. icon: an ICON name for what the figure counts. note may hold markup. */
+       green, progress toward done. icon: an ICON name for what the figure counts, drawn at 1.3rem (20.8 px, 30% over the
+       standard 16 px icon). note may hold markup. */
   const statStrip = (items) => items.map((s) => {
     const total = s.of !== undefined && s.of !== null;
     const pct = total && s.of > 0 ? Math.round((s.value / s.of) * 100) : 0;
     const bar = s.tone === 'alert' || s.tone === 'warn' ? s.tone : 'done';
     return `
     <div class="stat"${s.tone ? ` data-tone="${s.tone}"` : ''}>
-      <dt>${s.label}${s.icon ? `<span class="stat-icon" aria-hidden="true">${icon(s.icon)}</span>` : ''}</dt>
+      <dt>${s.label}${s.icon ? `<span class="stat-icon" aria-hidden="true">${icon(s.icon, 'size-[1.3rem]')}</span>` : ''}</dt>
       <dd class="stat-value"><span class="stat-num">${s.value}</span>${total ? `<span class="stat-of"> of ${s.of}${s.unit ? ` ${s.unit}` : ''}</span>` : ''}</dd>
       ${total ? `<dd class="progress stat-bar" data-tone="${bar}" aria-hidden="true"><span style="width: ${pct}%"></span></dd>` : ''}
       ${s.note ? `<dd class="stat-note">${s.note}</dd>` : ''}
@@ -414,7 +435,7 @@
     const item = document.createElement('div');
     item.className = 'flex max-w-md translate-y-2 items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice opacity-0 shadow-2xl shadow-shade/40 backdrop-blur transition duration-300';
     item.innerHTML = `<svg class="mt-px size-4 shrink-0 ${TOAST_TONE[tone]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TOAST_ICON[tone]}</svg><span></span>`;
-    item.querySelector('span').textContent = message;
+    item.querySelector('span').innerHTML = names(message);
     outlet.append(item);
     requestAnimationFrame(() => item.classList.remove('opacity-0', 'translate-y-2'));
     setTimeout(() => { item.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => item.remove(), 320); }, duration);
@@ -494,7 +515,7 @@
               <p class="group-label px-2.5 pt-2 pb-1">${group}</p>
               ${list.map(([key, r]) => `
                 <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
-                  ${icon(r.icon)}<span class="flex-1">${r.label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
+                  ${roleTile(r.icon)}<span class="flex-1">${r.label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
                 </button>`).join('')}`).join('')}
           </div>` : '';
 
@@ -523,7 +544,7 @@
                 <span class="mt-1.5 size-2 shrink-0 rounded-full ${read.has(n.id) ? 'bg-transparent' : 'bg-electric light:bg-sea'}" data-note-dot></span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-semibold text-ice">${esc(n.title)}</span>
-                  <span class="mt-0.5 block text-[13px] leading-snug font-normal text-ice/65">${esc(n.text)}</span>
+                  <span class="mt-0.5 block text-[13px] leading-snug font-normal text-ice/65">${names(n.text)}</span>
                   <span class="mt-1 block text-xs font-normal text-ice/45">${fmtShort(n.when)}</span>
                 </span>
               </a>`).join('')}
@@ -538,16 +559,16 @@
       <div class="relative" data-menu data-user-menu>
         <button type="button" class="user-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
           <span class="grid size-7 shrink-0 place-items-center rounded-full bg-sea text-white" aria-hidden="true">${icon(role.icon, 'size-4')}</span>
-          <span class="hidden max-w-36 truncate text-sm font-medium md:block">${esc(user.name)}</span>
+          <span class="person hidden max-w-36 truncate text-sm font-medium md:block">${esc(user.name)}</span>
           <span class="sr-only md:hidden">Account menu</span>
           <svg class="chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.chevron}</svg>
         </button>
         <div class="menu absolute top-full right-0 z-50 mt-2 w-72" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
             <dt class="text-xs text-ice/55">Name</dt>
-            <dd class="truncate text-sm font-semibold">${esc(user.name)}</dd>
+            <dd class="person truncate text-sm font-semibold">${esc(user.name)}</dd>
             <dt class="text-xs text-ice/55">Role</dt>
-            <dd><span class="inline-flex items-center gap-1.5 rounded-md border border-ice/10 bg-ice/[0.05] px-2 py-0.5 text-xs font-medium text-ice/85">${icon(role.icon, 'size-3.5')}${role.label}</span></dd>
+            <dd><span class="inline-flex items-center gap-2 text-sm font-medium text-ice/85">${roleTile(role.icon, 'xs')}${role.label}</span></dd>
             ${user.demo ? '<dt class="text-xs text-ice/55">Mode</dt><dd class="text-xs text-ice/70">Demo · sample studies, nothing is kept</dd>' : ''}
           </dl>
           ${switcher}
@@ -582,9 +603,12 @@
           <p class="px-4 pt-3 pb-1.5 text-xs font-medium text-ice/55">Switch study</p>
           <div class="p-1.5 pt-0">
             ${study.all().map((x) => `
-              <button type="button" role="menuitemradio" aria-checked="${x.id === s.id}" class="menu-item items-start aria-checked:bg-sea/15 light:aria-checked:bg-sea/[0.08]" data-pick-study="${esc(x.id)}">
-                <span class="mt-0.5 font-mono text-xs text-ice/55">${esc(x.id)}</span>
-                <span class="min-w-0 flex-1"><span class="block truncate">${esc(x.name)}</span><span class="block text-xs font-normal text-ice/50">${ENV[x.env][0]} · ${D().lifecycle[x.stage || 0].code} ${D().lifecycle[x.stage || 0].name}${x.parent ? ` · working copy of ${esc(x.parent)}` : ''}</span></span>
+              <button type="button" role="menuitemradio" aria-checked="${x.id === s.id}" class="menu-item aria-checked:bg-sea/15 light:aria-checked:bg-sea/[0.08]" data-pick-study="${esc(x.id)}">
+                <span class="min-w-0 flex-1">
+                  <span class="block font-mono text-xs text-ice/55">${esc(x.id)}</span>
+                  <span class="mt-0.5 block truncate">${esc(x.name)}</span>
+                  <span class="mt-0.5 block text-xs font-normal text-ice/50">${ENV[x.env][0]} · ${D().lifecycle[x.stage || 0].code} ${D().lifecycle[x.stage || 0].name}${x.parent ? ` · working copy of ${esc(x.parent)}` : ''}</span>
+                </span>
               </button>`).join('')}
           </div>
           <div class="h-px bg-ice/[0.08]"></div>
@@ -742,9 +766,9 @@
       if (pick) { study.set(pick.dataset.pickStudy); location.reload(); }
       const role = e.target.closest('[data-switch-role]');
       if (role) {
+        // A new profile always starts on its Dashboard, whatever page the switch was made from.
         session.set({ ...(session.get() || {}), role: role.dataset.switchRole, demo: true });
-        const nav = ROLES[role.dataset.switchRole].nav;
-        location.href = nav.includes(SECTION[page]) ? location.pathname.split('/').pop() + location.search : 'home.html';
+        location.href = 'home.html';
       }
       if (e.target.closest('[data-sign-out]')) { session.clear(); location.href = 'login.html'; }
       const cp = e.target.closest('[data-copy]');
@@ -757,7 +781,7 @@
   window.SmartGeoRisk = {
     ...(window.SmartGeoRisk || {}),
     ROLES, ROLE_LABEL, session, currentUser, can, whoCan, study, STEPS,
-    ICON, icon, iconButton, statStrip, note, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
+    ICON, icon, roleTile, iconButton, statStrip, note, person, names, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
     esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, plural,
     initShell, initMenu, initTabs, toast, copy,
   };

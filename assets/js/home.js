@@ -80,7 +80,9 @@
 
   // Profile header: the person's name, their role and their last login (left out when there is none), then what the role does here
   document.querySelector('[data-role-avatar]').innerHTML = icon(role.icon, 'size-6 sm:size-7');
-  document.querySelector('[data-greeting]').textContent = user.name;
+  const greeting = document.querySelector('[data-greeting]');
+  greeting.textContent = user.name;
+  greeting.classList.add('person');
   document.querySelector('[data-role-label]').textContent = role.label;
   const lastLogin = document.querySelector('[data-last-login]');
   if (user.lastLogin) lastLogin.textContent = `Last login ${SG.fmtDateTime(user.lastLogin)}`;
@@ -123,7 +125,7 @@
       ${stateMark(t.state, 'mt-1 size-5')}
       <span class="min-w-0 flex-1">
         <span class="block font-semibold ${urgent(t) ? '' : 'text-ice/80'}">${esc(t.title)}</span>
-        <span class="mt-0.5 block text-sm leading-relaxed text-ice/60">${esc(t.detail)}</span>
+        <span class="mt-0.5 block text-sm leading-relaxed text-ice/60">${SG.names(t.detail)}</span>
         <span class="mt-1.5 block text-xs text-ice/45"><span class="font-mono">NS-0002</span> · ${SG.STATE_LABEL[t.state]}</span>
       </span>
       <span class="grid size-8 shrink-0 place-items-center self-center rounded-lg text-ice/60 transition-colors group-hover:bg-ice/[0.06] group-hover:text-ice"
@@ -138,7 +140,7 @@
       <div class="panel-head"><h2 id="active-title" class="panel-title">Access at a glance</h2><a href="admin.html" class="link text-sm">Administration</a></div>
       <ul class="divide-y divide-ice/[0.07] light:divide-ice/10">
         ${Object.entries(D.people.reduce((g, p) => { const r = ROLES[p.role]; (g[r.group] ||= []).push(p); return g; }, {})).map(([group, list]) => `
-          <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm"><span class="text-ice/70">${group}</span><span class="text-right">${list.map((p) => esc(p.name)).join(', ')}</span></li>`).join('')}
+          <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm"><span class="text-ice/70">${group}</span><span class="text-right">${list.map((p) => SG.person(p.name)).join(', ')}</span></li>`).join('')}
       </ul>`;
   } else if (study.content) {
     const progress = D.progress;
@@ -187,8 +189,8 @@
       ${i < all.length - 1 ? '<span class="absolute top-4 bottom-0 left-[5px] w-px bg-ice/10"></span>' : ''}
       <span class="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 ${e.tone === 'alert' ? 'border-alert bg-alert' : 'border-ice/30 bg-trench'}"${e.tone === 'alert' ? ' role="img" aria-label="Refused" data-tip="Refused" data-tip-right' : ''}></span>
       <div class="min-w-0 text-sm">
-        <p><span class="font-medium">${esc(e.who)}</span> <span class="text-ice/70">${esc(e.what.charAt(0).toLowerCase() + e.what.slice(1))}</span></p>
-        <p class="text-ice/55">${esc(e.detail)}</p>
+        <p><span class="person font-medium">${esc(e.who)}</span> <span class="text-ice/70">${esc(e.what.charAt(0).toLowerCase() + e.what.slice(1))}</span></p>
+        <p class="text-ice/55">${SG.names(e.detail)}</p>
         <p class="mt-0.5 text-xs text-ice/40">${fmtShort(e.when)}</p>
       </div>
     </li>`).join('');

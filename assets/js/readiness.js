@@ -13,7 +13,7 @@
   const canRelease = SG.can('release-data');
   document.querySelector('[data-actions]').innerHTML = canUpload
     ? `<button type="button" class="btn btn-primary" data-open-upload>${icon('upload')}Upload data</button>`
-    : SG.note(`Data is uploaded by ${SG.whoCan('upload-data')}.`, { size: 'sm', cls: 'max-w-xs' });
+    : SG.note(`Data is uploaded by ${SG.whoCan('upload-data')}.`, { cls: 'max-w-xs' });
 
   const uploads = D.uploads.map((u) => ({ ...u }));
   const mand = D.gate.filter((g) => g.need === 'Mandatory');
@@ -74,10 +74,10 @@
         <td class="min-w-[18rem]"><span class="font-mono text-xs text-ice/55">${u.id}</span><span class="block font-medium break-all">${esc(u.file)}</span><span class="block text-xs text-ice/55">${esc(u.kind)}${u.reports !== 'None' ? ` · reports: ${esc(u.reports)}` : ''}</span></td>
         <td class="text-sm text-ice/70">${esc(u.qc)}</td>
         <td>${statusPill(u.status)}${u.status === 'released' ? '<span class="mt-1 block font-mono text-xs text-ice/50">in USR-OFF-24ADE6</span>' : ''}</td>
-        <td class="text-sm whitespace-nowrap text-ice/70">${esc(u.by)}<span class="block text-xs text-ice/50">${fmtShort(u.when)}</span></td>
+        <td class="text-sm whitespace-nowrap text-ice/70">${SG.person(u.by)}<span class="block text-xs text-ice/50">${fmtShort(u.when)}</span></td>
         <td class="text-right whitespace-nowrap">${u.status === 'quarantine'
           ? (canRelease ? `<button type="button" class="btn btn-secondary btn-sm" data-release="${i}">Release</button> <button type="button" class="btn btn-ghost btn-sm" data-reject="${i}">Reject</button>`
-                        : SG.note(`Released by ${SG.whoCan('release-data')}.`, { cls: 'justify-end whitespace-normal' }))
+                        : SG.note(`Released by ${SG.whoCan('release-data')}.`, { cls: 'whitespace-normal' }))
           : ''}</td>
       </tr>`).join('');
     summary();

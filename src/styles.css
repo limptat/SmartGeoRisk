@@ -299,7 +299,7 @@
   .switch[aria-checked="true"]::after { @apply left-[16px] bg-white; }
 
   /* Small uppercase label over a group of rows in a panel or menu (map layers: Survey, Maritime …). */
-  .group-label { @apply text-[11px] font-semibold tracking-[0.12em] text-ice/45 uppercase; }
+  .group-label { @apply text-[11px] font-semibold text-ice/45 uppercase; }
 
   /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (ok), "warn" or "alert" recolour it. */
   .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
@@ -465,7 +465,10 @@
      The bar is green toward done, or amber / red in the card's tone when the figure is a problem: system colours only.
      Built by statStrip() in app.js. A figure with no total has no bar; notes still line up at the bottom. */
   .stat-strip { @apply grid grid-cols-2 gap-3 lg:grid-cols-4; }
-  .stat { @apply flex min-w-0 flex-col rounded-2xl bg-trench p-4 ring-1 ring-ice/[0.07] light:ring-0 light:shadow-sm light:shadow-shade/10; }
+  /* By day (16 Dec 2026, option C): an inset grey card, #E9EEF3, one shade darker than the page (#F2F5F8), with no
+     outline and no shadow, so the cards read as quiet wells and only the figures and bars carry colour (replaces the pale
+     cyan of option B). At night the card stays on the slate panel colour with its hairline. */
+  .stat { @apply flex min-w-0 flex-col rounded-2xl bg-trench p-4 ring-1 ring-ice/[0.07] light:bg-[#E9EEF3] light:ring-0; }
   .stat > dt { @apply flex items-center justify-between gap-2 text-[13px] font-medium text-ice/60 light:text-ice/70; }
   .stat-icon { @apply shrink-0 text-ice/45; }
   .stat > .stat-value { @apply mt-2 font-sans text-[1.75rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]; }
@@ -475,12 +478,16 @@
   .stat[data-tone="alert"] .stat-num { @apply text-alert; }
   .stat[data-tone="warn"] .stat-num { @apply text-warn; }
 
-  /* Note: one line of information, labelled "Note" in the information colour (note() in app.js). Used for who does
-     something when it isn't you, when something becomes available, and short hints. Not a callout: callouts are for
-     what blocks the study. */
-  .note { @apply flex items-baseline gap-2 text-xs leading-relaxed text-ice/60 light:text-ice/70; }
-  .note-sm { @apply text-sm; }
-  .note-label { @apply inline-flex shrink-0 items-center rounded-md bg-info/10 px-1.5 py-px text-[11px] leading-4 font-semibold text-info light:bg-info/[0.08]; }
+  /* Note: one line of information that isn't an action, written "Note: …" (note() in app.js). Standard caption size and
+     colour (text-xs, ice/55) like every other caption; only "Note:" is medium weight. Used for who does something when it
+     isn't you, when something becomes available, and short hints. Not a callout: callouts are for what blocks the study. */
+  .note { @apply text-xs leading-relaxed text-ice/55; }
+  .note-label { @apply font-medium; }
+
+  /* A person's name, wherever it is shown (person() and names() in app.js): ASH Signature Blue (#00338F) by day,
+     11.6:1 on white. It keeps the size and weight of where it sits. At night names keep the text colour, because
+     Signature Blue is too dark to read on the dark surfaces (about 1.6:1). It marks a name, never a status. */
+  .person { @apply light:text-signature; }
 
   /* Inline link */
   .link { @apply cursor-pointer rounded-sm font-medium text-electric underline-offset-2 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea; }

@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill, fmtShort, ROLES } = SG;
+  const { icon, roleTile, esc, statusPill, fmtShort, ROLES } = SG;
   const { user, ready } = SG.initShell({ page: 'admin', title: 'Administration' });
   if (!ready) return;
 
@@ -33,8 +33,8 @@
     document.querySelector('[data-people]').innerHTML = people.map((p, i) => {
       const r = ROLES[p.role];
       return `<tr>
-        <td class="whitespace-nowrap"><span class="font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${esc(p.id)}</span></td>
-        <td class="whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-sm">${icon(r.icon, 'size-3.5 text-ice/60')}${r.label}</span></td>
+        <td class="whitespace-nowrap"><span class="person font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${esc(p.id)}</span></td>
+        <td class="whitespace-nowrap"><span class="inline-flex items-center gap-2 text-sm">${roleTile(r.icon, 'xs')}${r.label}</span></td>
         <td class="text-sm text-ice/70">${r.nav.map((n) => SEES[n]).filter(Boolean).join(', ')}</td>
         <td>${p.demo ? statusPill('active', { label: 'Active · demo' }) : statusPill('pending', { label: 'Invited', tip: 'Signs in with a temporary password first' })}</td>
         <td class="w-px text-right">${SG.iconButton('pencil', `Change the role of ${p.name}`, { tip: 'Change role', kind: 'ghost', attrs: `data-change="${i}"` })}</td>
@@ -84,7 +84,7 @@
   }
   function renderAssignments() {
     document.querySelector('[data-assignments]').innerHTML = assignments.length ? assignments.map((a, i) => `
-      <tr><td class="font-mono text-sm">${a.study}</td><td>${esc(a.name)}</td><td class="text-sm">${a.role}</td><td class="text-sm text-ice/60">Just now</td>
+      <tr><td class="font-mono text-sm">${a.study}</td><td>${SG.person(a.name)}</td><td class="text-sm">${a.role}</td><td class="text-sm text-ice/60">Just now</td>
       <td class="w-px text-right">${SG.iconButton('userMinus', `Remove ${a.name} from ${a.study}`, { tip: 'Remove from study', kind: 'ghost', attrs: `data-unassign="${i}"` })}</td></tr>`).join('')
       : '<tr><td colspan="5" class="py-8 text-center text-sm text-ice/55">No one is assigned to a study yet.</td></tr>';
   }
@@ -104,7 +104,7 @@
     document.querySelector('[data-projects]').innerHTML = projects.map((p) => `<li class="flex items-center justify-between gap-3 px-5 py-3"><span><span class="font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${p.id}</span></span><span class="text-sm text-ice/60">${studies.filter((s) => s.project === p.id).length} studies</span></li>`).join('');
     document.querySelector('[data-studies]').innerHTML = studies.map((s, i) => `
       <tr><td><span class="font-mono text-xs text-ice/55">${s.id}</span><span class="block font-medium">${esc(s.name)}</span></td>
-      <td class="whitespace-nowrap">${SG.stagePill(s)}</td><td class="text-sm whitespace-nowrap">${esc(s.owner)}</td>
+      <td class="whitespace-nowrap">${SG.stagePill(s)}</td><td class="text-sm whitespace-nowrap">${SG.person(s.owner)}</td>
       <td><label class="sr-only" for="pj-${i}">Project for ${s.id}</label><select id="pj-${i}" class="field h-9 w-auto min-w-[10rem]" data-link="${i}"><option value="">None</option>${projects.map((p) => `<option value="${p.id}" ${s.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td></tr>`).join('');
   }
   document.querySelector('[data-studies]').addEventListener('change', (e) => {
@@ -124,8 +124,8 @@
   document.querySelector('[data-integrity]').innerHTML = `${icon('shield', 'mt-0.5 size-5 text-ok')}<p class="text-ice/80"><strong class="font-semibold text-ice">The hash chain is intact.</strong> ${D.audit.events} events, none changed or removed. Nobody can edit or delete an event, administrators included.</p>`;
   function renderAudit() {
     document.querySelector('[data-audit]').innerHTML = events.map((e) => `
-      <tr><td class="text-sm whitespace-nowrap text-ice/70">${fmtShort(e.when)}</td><td class="text-sm whitespace-nowrap">${esc(e.who)}<span class="block text-xs text-ice/50">${esc(e.role)}</span></td>
-      <td class="min-w-[16rem] text-sm"><span class="${e.tone === 'alert' ? 'text-alert' : ''}">${esc(e.what)}</span><span class="block text-xs text-ice/55">${esc(e.detail)}</span></td></tr>`).join('');
+      <tr><td class="text-sm whitespace-nowrap text-ice/70">${fmtShort(e.when)}</td><td class="text-sm whitespace-nowrap">${SG.person(e.who)}<span class="block text-xs text-ice/50">${esc(e.role)}</span></td>
+      <td class="min-w-[16rem] text-sm"><span class="${e.tone === 'alert' ? 'text-alert' : ''}">${esc(e.what)}</span><span class="block text-xs text-ice/55">${SG.names(e.detail, { also: people.map((p) => p.name) })}</span></td></tr>`).join('');
   }
   document.querySelector('[data-export]').addEventListener('click', () => SG.toast('Audit extract exported (prototype, no file).'));
 

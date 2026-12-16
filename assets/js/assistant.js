@@ -148,7 +148,7 @@
     return d;
   };
   function answer(q) {
-    bubble('you', esc(q));
+    bubble('you', SG.names(q));
     const typing = bubble('ai', `<span class="inline-flex items-center gap-2 text-ice/55">${icon('sparkles', 'size-3.5 animate-pulse')}Thinking…</span>`);
     setTimeout(() => {
       if (WHATIF[q]) {
@@ -158,7 +158,7 @@
         return;
       }
       const a = ANSWERS[q];
-      typing.innerHTML = `<p>${esc(typeof a === 'function' ? a() : a || 'In this prototype I answer the suggested questions for each page. Try one of them.')}</p>`;
+      typing.innerHTML = `<p>${SG.names(typeof a === 'function' ? a() : a || 'In this prototype I answer the suggested questions for each page. Try one of them.')}</p>`;
     }, 650);
   }
   drawer.addEventListener('click', (e) => {

@@ -20,7 +20,7 @@
     <button type="button" class="btn btn-secondary" data-suggest>${icon('sparkles', 'size-4 text-electric light:text-sea')}Get AI suggestions</button>
     ${SG.can('upload-data') ? `<a href="readiness.html#uploads" class="btn btn-primary">${icon('upload')}Add a report</a>` : ''}`;
   if (!canVerify) document.querySelector('[data-role-note]').innerHTML = `
-    ${SG.note(`You can read the evidence. Verifying it is done by ${SG.whoCan('verify-evidence')}.`, { size: 'sm', cls: 'mt-4' })}`;
+    ${SG.note(`You can read the evidence. Verifying it is done by ${SG.whoCan('verify-evidence')}.`, { cls: 'mt-4' })}`;
 
   const FILTERS = [['all', 'All'], ['unverified', 'Unverified'], ['review', 'Needs specialist'], ['verified', 'Verified'], ['rejected', 'Rejected'], ['insufficient', 'Not enough evidence']];
   const total = () => Object.values(counts).reduce((a, b) => a + b, 0);
@@ -68,7 +68,7 @@
     <dl class="kv mt-4">
       <dt>Pages</dt><dd>${report.pages} · ${esc(report.text.toLowerCase())}</dd>
       <dt>Coordinates</dt><dd class="text-warn">CRS not stated in the report</dd>
-      <dt>Extracted</dt><dd>${report.items} items by ${esc(report.by)}</dd>
+      <dt>Extracted</dt><dd>${report.items} items by ${SG.person(report.by)}</dd>
       <dt>On the map</dt><dd>${report.unlocated} findings not located yet</dd>
     </dl>`;
 

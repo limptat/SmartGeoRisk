@@ -62,7 +62,7 @@
     <tr>
       <td class="min-w-[16rem]"><span class="font-mono text-xs text-ice/55">${c.id}</span><span class="block font-medium">${esc(c.name)}</span><span class="block text-xs text-ice/55">${esc(c.stat)}</span></td>
       <td class="text-sm">${esc(c.pass)}</td><td class="text-sm">${esc(c.caution)}</td><td class="text-sm">${esc(c.fail)}</td>
-      <td class="text-sm whitespace-nowrap text-ice/70">${esc(c.owner)}</td>
+      <td class="text-sm whitespace-nowrap text-ice/70">${SG.names(c.owner)}</td>
     </tr>`).join('');
   document.querySelector('[data-bands]').innerHTML = D.suitabilityBands.map((b, i) => `<li class="flex items-center gap-2.5"><span class="grid size-5 place-items-center rounded bg-ice/[0.07] font-mono text-[11px]">${i + 1}</span>${b}</li>`).join('');
 

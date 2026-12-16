@@ -37,7 +37,7 @@
   document.querySelector('[data-disciplines]').innerHTML = D.disciplines.map((d) => `
     <tr>
       <td class="font-medium">${esc(d.name)}${mine === d ? ' <span class="pill pill-sm pill-info ml-1">You</span>' : ''}</td>
-      <td class="text-sm">${esc(d.reviewer)}</td>
+      <td class="text-sm">${SG.person(d.reviewer)}</td>
       <td>${statusPill(d.status)}</td>
       <td class="text-sm text-ice/55">Opens when the study reaches specialist review (S3)</td>
     </tr>`).join('');
@@ -69,7 +69,7 @@
   document.querySelector('[data-history]').innerHTML = D.history.map((e) => `
     <tr>
       <td class="text-sm whitespace-nowrap text-ice/70">${fmtShort(e.when)}</td>
-      <td class="text-sm whitespace-nowrap">${esc(e.who)}<span class="block text-xs text-ice/50">${esc(e.role)}</span></td>
-      <td class="min-w-[16rem] text-sm"><span class="${e.tone === 'alert' ? 'text-alert' : ''}">${esc(e.what)}</span><span class="block text-xs text-ice/55">${esc(e.detail)}</span></td>
+      <td class="text-sm whitespace-nowrap">${SG.person(e.who)}<span class="block text-xs text-ice/50">${esc(e.role)}</span></td>
+      <td class="min-w-[16rem] text-sm"><span class="${e.tone === 'alert' ? 'text-alert' : ''}">${esc(e.what)}</span><span class="block text-xs text-ice/55">${SG.names(e.detail)}</span></td>
     </tr>`).join('');
 })();

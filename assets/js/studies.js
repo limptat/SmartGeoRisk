@@ -13,7 +13,7 @@
   const canCreate = SG.can('upload-data') && user.role === 'gis-analyst';
   document.querySelector('[data-new-wrap]').innerHTML = canCreate
     ? `<button type="button" class="btn btn-primary" data-open-new>${icon('plus')}New study</button>`
-    : SG.note(`New studies are set up by ${SG.whoCan('release-data')}.`, { size: 'sm', cls: 'max-w-xs' });
+    : SG.note(`New studies are set up by ${SG.whoCan('release-data')}.`, { cls: 'max-w-xs' });
 
   let env = 'all', query = '', selected = active.id, shown = [];
   const rows = document.querySelector('[data-rows]');
@@ -78,7 +78,7 @@
         <h2 class="mt-1 text-lg leading-snug font-semibold">${esc(s.name)}</h2>
         <div class="mt-3 flex flex-wrap gap-2">${SG.envPill(s)}${SG.stagePill(s)}</div>
         <dl class="kv mt-5">
-          <dt>Owner</dt><dd>${esc(s.owner)}</dd>
+          <dt>Owner</dt><dd>${SG.person(s.owner)}</dd>
           <dt>Project</dt><dd>${s.project ? esc(project(s.project)?.name || s.project) : 'None'}</dd>
           <dt>Study grid</dt><dd><span class="font-mono text-[13px]">${esc(s.crs)}</span>${s.crsName ? `<span class="block text-xs text-ice/55">${esc(s.crsName)}</span>` : ''}</dd>
           ${s.vertical ? `<dt>Vertical datum</dt><dd>${esc(s.vertical)}</dd>` : ''}
