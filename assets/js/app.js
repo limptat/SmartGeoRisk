@@ -509,14 +509,17 @@
     const seats = Object.entries(ROLES).reduce((groups, [key, r]) => { (groups[r.group] ||= []).push([key, r]); return groups; }, {});
     const switcher = user.demo ? `
           <div class="h-px bg-ice/[0.08]" role="separator"></div>
-          <div class="max-h-[min(22rem,50dvh)] overflow-y-auto p-1.5 scroll-thin" role="group" aria-label="Switch role">
+          <div class="p-1.5" role="group" aria-label="Switch role">
             <p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Switch role (demo)</p>
-            ${Object.entries(seats).map(([group, list]) => `
-              <p class="group-label px-2.5 pt-2 pb-1">${group}</p>
-              ${list.map(([key, r]) => `
+            <div class="role-list">${Object.entries(seats).map(([group, list]) => `
+              <div class="role-group">
+                <p class="group-label px-2.5 pt-2 pb-1">${group}</p>
+                ${list.map(([key, r]) => `
                 <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
                   ${roleTile(r.icon)}<span class="flex-1">${r.label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
-                </button>`).join('')}`).join('')}
+                </button>`).join('')}
+              </div>`).join('')}
+            </div>
           </div>` : '';
 
     return `
@@ -563,7 +566,7 @@
           <span class="sr-only md:hidden">Account menu</span>
           <svg class="chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.chevron}</svg>
         </button>
-        <div class="menu absolute top-full right-0 z-50 mt-2 w-72" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
+        <div class="menu account-menu absolute top-full right-0 z-50 mt-2" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
             <dt class="text-xs text-ice/55">Name</dt>
             <dd class="person truncate text-sm font-semibold">${esc(user.name)}</dd>

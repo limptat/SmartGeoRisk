@@ -352,6 +352,17 @@
            light:text-ice/85;
   }
 
+  /* Account menu. The demo's Switch role list always shows every role in full, never in a scrolling box.
+     One column while the window is tall enough; in a shorter window the list goes into two columns
+     (and the menu widens) so it still fits. Each role group stays whole in its column. Only in a window
+     too short even for that does the whole menu scroll, so nothing is ever out of reach. */
+  .account-menu { @apply w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain; scrollbar-width: thin; }
+  .role-group { break-inside: avoid; }
+  @media (min-width: 40rem) and (max-height: 52rem) {
+    .account-menu { @apply w-[35rem]; }
+    .role-list { @apply columns-2 gap-x-1; }
+  }
+
   /* Dialogs */
   .dialog {
     @apply m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-ice/10 bg-trench p-0 text-ice shadow-2xl shadow-shade/50;
