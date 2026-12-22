@@ -30,7 +30,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 | `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access**, **studies and projects**, and the **audit log**. |
 
 **Things to try**
-- Switch between light and dark with the sun and moon buttons. The choice stays on every page and in every open tab, and goes along to ASH, the other products and the Design Docs.
+- Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab and goes along when you sign in.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
 - On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, from a login seat or the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: one column when the window is at least 52rem (832 px) tall, two columns in a wider menu (35rem) below that; each role group stays whole in its column (`.account-menu`, `.role-list`, `.role-group` in `styles.css`). Only in a window too short even for two columns (under about 590 px) does the whole menu scroll.
 - Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
@@ -131,7 +131,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 
 ## Light and dark mode
 
-- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The choice is saved on the device (`localStorage`: `ash-family.colorMode`, shared with ASH, the other products and the Design Docs, and `sgr.colorMode`), and every link takes it along (`login.html#dark`), so it also stays where storage is not shared or is blocked. A script that opens a page does the same with `SmartGeoRisk.colorMode.carry(url)`.
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The platform keeps a mode of its own, apart from the ASH website: every page has `data-own-mode` on `<html>`. The login page (and `index.html`, which leads to it) has `data-own-mode="dark"`: it always opens in dark, whatever mode the website is in, and a switch made there holds in that tab (`sessionStorage`). On the pages after it, the choice is saved on the device (`localStorage`: `sgr.colorMode.platform`), and every link takes it along (`home.html#dark`), so it also stays where storage is blocked. A script that opens a page does the same with `SmartGeoRisk.colorMode.carry(url)`.
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
