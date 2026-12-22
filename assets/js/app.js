@@ -734,7 +734,7 @@
   function initShell({ page, context = null, step = null, title } = {}) {
     const user = currentUser();
     const s = study.current();
-    document.title = `${title || STEPS.find((x) => x.id === step)?.title || 'Workspace'} · Smart GeoRisk Platform`;
+    document.title = `${title || STEPS.find((x) => x.id === step)?.title || 'Workspace'} · Smart GeoRisk`;
 
     const header = document.querySelector('[data-app-header]');
     if (header) header.outerHTML = headerHTML(user, page);
