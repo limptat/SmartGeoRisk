@@ -110,7 +110,7 @@
   detail.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open-study]'); if (!b) return;
     SG.study.set(b.dataset.openStudy);
-    location.href = 'readiness.html';
+    location.href = SmartGeoRisk.colorMode.carry('readiness.html');
   });
 
   // New study
@@ -135,7 +135,7 @@
     SG.study.add({ id, name, env: envValue, stage: 0, project: form.elements.project.value || null, owner: user.name, created: now, updated: now, crs: 'Set from the area', content: false });
     SG.study.set(id);
     SG.toast(`${id} created. Next, add its data.`, { tone: 'success' });
-    setTimeout(() => { location.href = 'readiness.html'; }, 900);
+    setTimeout(() => { location.href = SmartGeoRisk.colorMode.carry('readiness.html'); }, 900);
   });
   if (location.hash === '#new' && canCreate) dialog.showModal();
 

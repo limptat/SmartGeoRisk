@@ -30,7 +30,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 | `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access**, **studies and projects**, and the **audit log**. |
 
 **Things to try**
-- Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab.
+- Switch between light and dark with the sun and moon buttons. The choice stays on every page and in every open tab, and goes along to ASH, the other products and the Design Docs.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
 - On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, from a login seat or the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: one column when the window is at least 52rem (832 px) tall, two columns in a wider menu (35rem) below that; each role group stays whole in its column (`.account-menu`, `.role-list`, `.role-group` in `styles.css`). Only in a window too short even for two columns (under about 590 px) does the whole menu scroll.
 - Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
@@ -76,7 +76,7 @@ platform/
 │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, references, measurements)
 │  ├─ img/               sgr-logo.svg (light), sgr-logo-reversed.svg (dark), sgr-symbol.svg (light), sgr-symbol-reversed.svg (dark), favicon.svg
 │  └─ js/
-│     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice
+│     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
 │     ├─ data.js         the sample content: studies, data, evidence, hazards, criteria, runs, plans, fleet, people
 │     ├─ app.js          session, the ten roles and what each may do, the study context, the header and context bars,
 │     │                  menus, tabs, toasts, and the status vocabulary
@@ -131,7 +131,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 
 ## Light and dark mode
 
-- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default; the choice is saved in `localStorage` (`sgr.colorMode`).
+- `assets/js/theme.js` sets `data-color-mode="dark"` or `"light"` on `<html>` before the page paints. Dark is the default. The choice is saved on the device (`localStorage`: `ash-family.colorMode`, shared with ASH, the other products and the Design Docs, and `sgr.colorMode`), and every link takes it along (`login.html#dark`), so it also stays where storage is not shared or is blocked. A script that opens a page does the same with `SmartGeoRisk.colorMode.carry(url)`.
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.

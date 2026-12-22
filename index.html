@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=login.html" />
   <title>Smart GeoRisk</title>
   <meta name="claude:search" content="Clickable prototype of Smart GeoRisk, ASH's offshore geohazard and marine operations platform. It opens on a login page: sign in with a username and password from your administrator, or explore the demo as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. After that: a role-aware Dashboard with tasks; Studies; the seven steps of a study (Data, Evidence, Hazards, Criteria, Screening, Review, Reports) on the Dudgeon OWF survey data; Marine operations (anchor planner with draggable anchors, fleet library, handover); Administration; and one assistant on every page. Dark and light mode." />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <script src="assets/js/theme.js"></script>
+  <!-- On to the login page, in the colour mode of the page you came from -->
+  <script>location.replace(SmartGeoRisk.colorMode.carry('login.html'));</script>
+  <noscript><meta http-equiv="refresh" content="0; url=login.html" /></noscript>
   <style>
     body { background: #070B12; color: #EEF2F6; font-family: system-ui, sans-serif; }
     a { color: #00CCFF; }

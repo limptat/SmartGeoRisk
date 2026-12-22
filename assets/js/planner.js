@@ -59,7 +59,7 @@
     } else if (!f.lines) {
       setTimeout(() => SG.toast(`${f.name} holds position without anchors, so there is nothing to plan here.`), 400);
     }
-    history.replaceState(null, '', 'planner.html');
+    history.replaceState(history.state, '', 'planner.html');
   }
 
   // Map
@@ -146,7 +146,7 @@
        <a href="fleet.html" class="link mt-2 inline-block text-xs">Browse the fleet library</a>`
     : `<a href="fleet.html" class="link text-sm">Browse the fleet library</a>`;
   document.querySelector('[data-add]')?.addEventListener('click', () => {
-    location.href = `planner.html?unit=${document.querySelector('#add-unit').value}`;
+    location.href = SG.colorMode.carry(`planner.html?unit=${document.querySelector('#add-unit').value}`);
   });
 
   const fmt = (v, d) => v.toFixed(d);

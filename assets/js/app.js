@@ -795,9 +795,9 @@
       if (role) {
         // A new profile always starts on its Dashboard, whatever page the switch was made from.
         session.set({ ...(session.get() || {}), role: role.dataset.switchRole, demo: true });
-        location.href = 'home.html';
+        location.href = SmartGeoRisk.colorMode.carry('home.html');
       }
-      if (e.target.closest('[data-sign-out]')) { session.clear(); location.href = 'login.html'; }
+      if (e.target.closest('[data-sign-out]')) { session.clear(); location.href = SmartGeoRisk.colorMode.carry('login.html'); }
       const cp = e.target.closest('[data-copy]');
       if (cp) copy(cp.dataset.copy);
     });

@@ -366,5 +366,5 @@
   });
 
   /* ── Signed in: open the Dashboard ────────────────────────────────────────────── */
-  function done() { window.location.href = 'home.html'; }
+  function done() { window.location.href = SmartGeoRisk.colorMode.carry('home.html'); }
 })();
