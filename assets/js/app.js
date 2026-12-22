@@ -524,11 +524,11 @@
 
     return `
   <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 border-b border-ice/[0.07] bg-abyss/85 px-4 backdrop-blur-md max-lg:bg-abyss sm:gap-6 lg:px-6 light:border-ice/10">
-    <a href="home.html" class="shrink-0 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric">${logo}</a>
-    <nav aria-label="Main" class="scroll-thin flex min-w-0 gap-1 self-stretch overflow-x-auto">${nav}</nav>
+    <a href="home.html" class="tap shrink-0 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric">${logo}</a>
+    <nav aria-label="Main" class="strip flex min-w-0 gap-1 self-stretch">${nav}</nav>
     <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-      <button type="button" class="btn btn-secondary btn-sm max-sm:btn-icon" data-open-assistant aria-label="Open the assistant" data-tip="Ask about this page">
-        ${icon('sparkles', 'size-4 text-electric light:text-sea')}<span class="max-sm:hidden">Assistant</span>
+      <button type="button" class="btn btn-secondary btn-sm max-[52rem]:btn-icon" data-open-assistant aria-label="Open the assistant" data-tip="Ask about this page">
+        ${icon('sparkles', 'size-4 text-electric light:text-sea')}<span class="max-[52rem]:hidden">Assistant</span>
       </button>
 
       <!-- ▼ app-notifications -->
@@ -536,7 +536,7 @@
         <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}" data-tip="Notifications">
           ${icon('bell', 'size-[18px]')}${unread ? `<span class="badge-dot" data-unread>${unread}</span>` : ''}
         </button>
-        <div class="menu absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))]" role="menu" aria-label="Notifications" data-menu-panel hidden>
+        <div class="menu absolute top-full right-0 z-50 mt-2 w-[22rem] max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto" role="menu" aria-label="Notifications" data-menu-panel hidden>
           <div class="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
             <p class="text-sm font-semibold">Notifications</p>
             <button type="button" class="link text-xs" data-mark-read>Mark all as read</button>
@@ -562,14 +562,14 @@
       <div class="relative" data-menu data-user-menu>
         <button type="button" class="user-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
           <span class="grid size-7 shrink-0 place-items-center rounded-full bg-sea text-white" aria-hidden="true">${icon(role.icon, 'size-4')}</span>
-          <span class="person hidden max-w-36 truncate text-sm font-medium md:block">${esc(user.name)}</span>
-          <span class="sr-only md:hidden">Account menu</span>
+          <span class="person hidden max-w-36 truncate text-sm font-medium min-[52rem]:block">${esc(user.name)}</span>
+          <span class="sr-only min-[52rem]:hidden">Account menu</span>
           <svg class="chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.chevron}</svg>
         </button>
         <div class="menu account-menu absolute top-full right-0 z-50 mt-2" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
             <dt class="text-xs text-ice/55">Name</dt>
-            <dd class="person truncate text-sm font-semibold">${esc(user.name)}</dd>
+            <dd class="truncate text-sm font-semibold"><span class="person">${esc(user.name)}</span>${user.demo ? ' <span class="font-normal text-ice/55">(Demo)</span>' : ''}</dd>
             <dt class="text-xs text-ice/55">Role</dt>
             <dd><span class="inline-flex items-center gap-2 text-sm font-medium text-ice/85">${roleTile(role.icon, 'xs')}${role.label}</span></dd>
             ${user.demo ? '<dt class="text-xs text-ice/55">Mode</dt><dd class="text-xs text-ice/70">Demo · sample studies, nothing is kept</dd>' : ''}
@@ -597,7 +597,7 @@
     return `
       <div class="relative min-w-0" data-menu data-study-switcher>
         <button type="button" data-menu-trigger aria-haspopup="menu" aria-expanded="false"
-                class="-ml-2 flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-left transition-colors outline-offset-2 hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric">
+                class="-ml-2 flex max-w-[calc(100%+0.5rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-left transition-colors outline-offset-2 hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric">
           <span class="shrink-0 font-mono text-[13px] whitespace-nowrap text-ice/55">${esc(s.id)}</span>
           <span class="truncate text-base font-semibold">${esc(s.name)}</span>
           ${icon('chevron', 'size-4 text-ice/50')}
@@ -646,14 +646,14 @@
   <div class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
     <div class="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-        <a href="studies.html" class="hidden items-center gap-1 rounded-sm text-sm text-ice/55 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric sm:flex">Studies ${icon('chevronRight', 'size-3.5')}</a>
+        <a href="studies.html" class="tap hidden items-center gap-1 rounded-sm text-sm text-ice/55 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric sm:flex">Studies ${icon('chevronRight', 'size-3.5')}</a>
         ${studySwitcherHTML(s)}
         <div class="flex flex-wrap items-center gap-2">${envPill(s)}${stagePill(s)}${illustrativeHTML(s)}</div>
       </div>
       <!-- A stepper, not a row of counts: each step opens with its state (done, needs attention, blocked, not started),
            the steps are joined by a line in workflow order, and the current one is ringed and underlined.
            The number is in the page heading ("Step 1 of 7") and read out to screen readers. -->
-      <nav aria-label="Study steps" class="scroll-thin -mx-3 mt-1 flex items-center overflow-x-auto lg:overflow-visible">
+      <nav aria-label="Study steps" class="strip -mx-3 mt-1 flex items-center lg:overflow-visible">
         ${STEPS.map((st, i) => {
           const p = progress[st.id];
           const state = p ? p.state : 'todo';
@@ -670,13 +670,13 @@
     return `
   <div class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
     <div class="mx-auto flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6 lg:px-8">
-      <nav aria-label="Marine operations" class="scroll-thin -mx-3 flex overflow-x-auto">
+      <nav aria-label="Marine operations" class="strip -mx-3 flex">
         ${MARINE_TABS.map((t) => `<a href="${t.href}" class="step-link"${t.id === page ? ' aria-current="page"' : ''}>${icon(t.icon)}${t.label}</a>`).join('')}
       </nav>
       <p class="flex min-w-0 items-center gap-2 py-2 text-sm text-ice/60">
-        <span>Uses study</span>
-        <a href="readiness.html" class="flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">
-          <span class="font-mono text-[13px] text-ice/55">${esc(s.id)}</span><span class="truncate">${esc(s.name)}</span>
+        <span class="shrink-0">Uses study</span>
+        <a href="readiness.html" class="tap flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">
+          <span class="shrink-0 font-mono text-[13px] text-ice/55">${esc(s.id)}</span><span class="truncate">${esc(s.name)}</span>
         </a>
       </p>
     </div>
@@ -730,6 +730,29 @@
     </section>`;
   }
 
+  /* ── Strips: rows of links or tabs that scroll sideways on narrow screens (.strip) ──
+     Brings the current item into view and marks the edges that hide more (data-fade), which the stylesheet fades out. */
+  function initStrips() {
+    document.querySelectorAll('.strip').forEach((strip) => {
+      const fade = () => {
+        const max = strip.scrollWidth - strip.clientWidth;
+        const start = strip.scrollLeft > 2, end = strip.scrollLeft < max - 2;
+        strip.dataset.fade = max < 3 ? 'none' : start && end ? 'both' : start ? 'start' : 'end';
+      };
+      const show = (item) => {
+        if (!item || strip.scrollWidth <= strip.clientWidth) return;
+        const a = item.getBoundingClientRect(), b = strip.getBoundingClientRect();
+        strip.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+      };
+      const refresh = () => { show(strip.querySelector('[aria-current="page"], [aria-selected="true"]')); fade(); };
+      refresh();
+      strip.addEventListener('scroll', fade, { passive: true });
+      strip.addEventListener('click', (e) => show(e.target.closest('[role="tab"]')));
+      if (window.ResizeObserver) new ResizeObserver(refresh).observe(strip);
+      document.fonts?.ready.then(refresh);
+    });
+  }
+
   /* Render the shell. Returns { user, study, ready }; ready is false when the page shows an empty or no-access state instead. */
   function initShell({ page, context = null, step = null, title } = {}) {
     const user = currentUser();
@@ -750,6 +773,7 @@
     if (next) next.outerHTML = context === 'study' && step && ready ? nextStepHTML(step) : '';
 
     document.querySelectorAll('[data-menu]').forEach((m) => initMenu(m));
+    initStrips();
 
     // Notifications: open marks nothing; "Mark all as read" or opening one does
     const notes = document.querySelector('[data-notifications]');
@@ -786,6 +810,6 @@
     ROLES, ROLE_LABEL, session, currentUser, can, whoCan, study, STEPS,
     ICON, icon, roleTile, iconButton, statStrip, note, person, names, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
     esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, plural,
-    initShell, initMenu, initTabs, toast, copy,
+    initShell, initMenu, initTabs, initStrips, toast, copy,
   };
 })();

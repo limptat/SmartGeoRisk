@@ -81,8 +81,7 @@
   // Profile header: the person's name, their role and their last login (left out when there is none), then what the role does here
   document.querySelector('[data-role-avatar]').innerHTML = icon(role.icon, 'size-6 sm:size-7');
   const greeting = document.querySelector('[data-greeting]');
-  greeting.textContent = user.name;
-  greeting.classList.add('person');
+  greeting.innerHTML = `<span class="person">${esc(user.name)}</span>${user.demo ? ' <span class="text-[0.6em] font-medium whitespace-nowrap text-ice/55">(Demo)</span>' : ''}`;
   document.querySelector('[data-role-label]').textContent = role.label;
   const lastLogin = document.querySelector('[data-last-login]');
   if (user.lastLogin) lastLogin.textContent = `Last login ${SG.fmtDateTime(user.lastLogin)}`;

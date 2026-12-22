@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="format-detection" content="telephone=no" />
   <title>Screening · Smart GeoRisk</title>
   <meta name="claude:search" content="Step 5 of a Smart GeoRisk study: anchor location screening. Start a run on an anchor plan and watch it go through the method, see the plan on the map, and read the results per mooring pattern with exclusions, suitability, confidence, risk and rank, why in plain words, and a comparison of runs." />
   <meta name="theme-color" content="#070B12" />
@@ -74,7 +75,7 @@
             <select id="run-pick" class="field h-9 w-auto font-mono text-[13px]" data-run-pick></select>
           </div>
         </div>
-        <div class="flex gap-6 border-b border-ice/[0.07] px-5 light:border-ice/10" role="tablist" aria-label="Results" data-tabs>
+        <div class="strip flex gap-6 border-b border-ice/[0.07] px-5 pb-px light:border-ice/10" role="tablist" aria-label="Results" data-tabs>
           <button type="button" role="tab" class="tab" id="tab-res" data-tab="results" aria-controls="panel-res">Locations</button>
           <button type="button" role="tab" class="tab" id="tab-sens" data-tab="sensitivity" aria-controls="panel-sens">Sensitivity</button>
           <button type="button" role="tab" class="tab" id="tab-cmp" data-tab="compare" aria-controls="panel-cmp">Compare runs</button>
