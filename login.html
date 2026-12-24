@@ -192,7 +192,7 @@
            lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, the whole page scrolls (min height on <main>).
            sm–lg, stacked:       0 at 832px tall, full from 1040px.
            phones:               0 at 840px tall, up to 72px.
-         Two views share the panel: sign in and the demo seats. login.js swaps them; signing in opens home.html. -->
+         Two views share the panel: sign in and the demo roles. login.js swaps them; signing in opens home.html. -->
     <section class="relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:border-l lg:px-14
                     [--fit:clamp(0px,100dvh_-_52.5rem,4.5rem)] sm:[--fit:clamp(0px,100dvh_-_52rem,13rem)] lg:[--fit:clamp(0px,100dvh_-_45rem,13rem)]
                     py-[calc(1.25rem_+_var(--fit)*36/208)] light:border-ice/10">
@@ -293,88 +293,21 @@
         </div>
         <!-- ▲ View: sign in -->
 
-        <!-- ▼ View: demo. Pick one of the four seats Smart GeoRisk is built for. -->
+        <!-- ▼ View: demo. Pick one of the ten roles. -->
         <div data-view="demo" hidden>
           <button type="button" data-back class="btn btn-ghost btn-sm -ml-3">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             Back to sign in
           </button>
           <h1 tabindex="-1" data-view-heading class="mt-3 text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">Explore the demo</h1>
-          <p class="mt-2 text-base text-ice/65">Pick a seat. The demo runs on sample studies, so nothing you change is kept.</p>
+          <p class="mt-2 text-base text-ice/65">Pick a role. Nothing you change is kept.</p>
 
-          <form class="mt-[calc(1.25rem_+_var(--fit)*20/208)] space-y-[calc(1.25rem_+_var(--fit)*12/208)]" data-demo-form novalidate>
+          <form class="mt-[calc(1rem_+_var(--fit)*20/208)] space-y-[calc(1.25rem_+_var(--fit)*12/208)]" data-demo-form novalidate>
             <!-- ▼ app-role-picker -->
             <fieldset>
-              <legend class="sr-only">Seat</legend>
-              <div class="grid gap-[calc(0.5rem_+_var(--fit)*4/208)]">
-                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
-                              hover:border-ice/20
-                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
-                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
-                  <input type="radio" name="role" value="gis-analyst" class="sr-only" />
-                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
-                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-base font-semibold text-ice">GIS analyst</span>
-                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Bring in survey layers and reports, and build the study map.</span>
-                  </span>
-                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
-                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
-                  </span>
-                </label>
-
-                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
-                              hover:border-ice/20
-                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
-                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
-                  <input type="radio" name="role" value="geohazards-specialist" class="sr-only" checked />
-                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
-                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-base font-semibold text-ice">Geohazards specialist</span>
-                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Review the geohazards AI has ranked, and approve each one with its evidence.</span>
-                  </span>
-                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
-                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
-                  </span>
-                </label>
-
-                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
-                              hover:border-ice/20
-                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
-                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
-                  <input type="radio" name="role" value="marine" class="sr-only" />
-                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
-                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-base font-semibold text-ice">Marine captain / engineer</span>
-                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Plan vessel positions and anchor patterns clear of hazards.</span>
-                  </span>
-                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
-                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
-                  </span>
-                </label>
-
-                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
-                              hover:border-ice/20
-                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
-                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
-                  <input type="radio" name="role" value="operations-manager" class="sr-only" />
-                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
-                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-base font-semibold text-ice">Operations manager</span>
-                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">See risk across studies and sign off decisions with a full audit trail.</span>
-                  </span>
-                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
-                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
-                  </span>
-                </label>
-              </div>
+              <legend class="sr-only">Role</legend>
+              <!-- The same roles, groups and icons as the account menu's Switch role: login.js draws the list from ROLES in app.js -->
+              <div class="rounded-xl border border-ice/10 bg-abyss/40 p-1.5" data-role-picker></div>
             </fieldset>
             <!-- ▲ app-role-picker -->
 

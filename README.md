@@ -10,11 +10,11 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 ## Pages
 
-Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**. Everything after that shares one header (Dashboard, Studies, Marine, Administration, by role), one assistant and one status vocabulary.
+Sign in on `login.html`, or pick a demo role, and you land on the **Dashboard**. Everything after that shares one header (Dashboard, Studies, Marine, Administration, by role), one assistant and one status vocabulary.
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a GIS analyst, Geohazards specialist, Marine captain / engineer or Operations manager. Signing in opens the Dashboard. The brand panel is the **seabed relief**. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as any of the ten roles, grouped as in the account menu. Signing in opens the Dashboard. The brand panel is the **seabed relief**. |
 | `home.html` | **Dashboard** (the file keeps its name), different for each role: a **profile header** (the role icon, the person's name, then role · last login, and what the role does), four figures with an icon each, **Your tasks** (worked out from what blocks the study, most urgent first, each with one action), the **active study** (map, where each of the seven steps stands, *Continue*), the studies, and recent activity. |
 | `studies.html` | **Studies**: every study with its environment, stage, data and project. Filter Offshore / Onshore, search, see the selected study's facts and steps. **New study** (GIS analyst): offshore anchor sites or onshore well pads, name, project, decision date, area of interest. |
 | `readiness.html` | **1 · Data**: what blocks a governed run in one sentence, the **evidence gate** (9 items, mandatory or conditional, with grades A–D), the **dataset catalogue** (15), and **uploads**: checked, held in quarantine, then released with a reason by a named person into the working copy. |
@@ -32,7 +32,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab and goes along when you sign in.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
-- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches between the same four seats** (`SEATS` in `app.js`: same roles, order and icons as the login page): the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, from a login seat or the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: four rows, no group headings. Only in a window too short for the whole menu does the menu itself scroll (`.account-menu` in `styles.css`).
+- On the login page, choose **Explore the demo** and pick a role. In the app, the account menu **switches to any of the ten roles**. Both lists have the same roles, groups, order and icons, because both are drawn from `ROLES` in `app.js` (`ROLE_GROUPS`): the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, on the login page or in the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: one column when the window is at least 52rem (832 px) tall, two columns in a wider menu (35rem) below that; each role group stays whole in its column (`.account-menu`, `.role-list`, `.role-group` in `styles.css`). Only in a window too short even for two columns (under about 590 px) does the whole menu scroll.
 - Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
 - Click **Illustrative results** in the study bar to see why no result can be used to decide yet.
 - Open the **Assistant** on any page and try a suggested question. What-ifs ask you to confirm first.
@@ -48,7 +48,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 - The maps are inline SVG drawn from a fixed seed: schematic, but with real coordinates (WGS 84 and UTM zone 31N). The anchors of SCN-OF-002 match the source plan.
 
 **Assumptions to confirm**
-- The four demo seats, on the login page and in the account menu, come from the ASH product portfolio. The app defines ten roles, from the role guides (`ROLES` in `app.js`); the other six are not in the demo and are for real accounts; *Operations manager* stands for Management / Decision maker, and *Marine captain / engineer* for the Marine captain.
+- The ten roles come from the role guides (`ROLES` in `app.js`), and the demo offers all of them, on the login page and in the account menu. The ASH product portfolio names four of them as the main users (GIS analyst, Geohazards specialist, Marine captain / engineer, Operations manager); *Operations manager* stands for Management / Decision maker, and *Marine captain / engineer* for the Marine captain.
 - Geohazards Intelligence and Marine Intelligence are one product with two sections (Studies and Marine), and offshore or onshore is a property of each study, not a separate entry screen.
 
 ## Folder structure
@@ -147,9 +147,9 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
   - On load the profiles appear far to near. With reduced motion the relief is still: no glint.
   - In dark mode the brand panel is dark chocolate (`color-chocolate`, `.relief-panel`); the sign-in side keeps the slate surfaces.
   - The relief, the glow behind it (`.relief-sky`) and the scrim behind the headline all follow the colour mode.
-- **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading. Signing in, or entering the demo, opens the Dashboard.
+- **The entry panel** has two views: sign in and the demo roles. `login.js` draws the role list, swaps the views and moves focus to each view's heading. Signing in, or entering the demo, opens the Dashboard.
 - The entry panel fits the window, as on AIROV. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter.
-- **Minimum height.** Side by side (from 1024px wide), the page is never shorter than 720px: that is where `--fit` reaches 0 and both views fit (sign in needs about 560px, the demo seats about 670px). In a shorter window the whole page scrolls, brand panel and entry panel together; the entry panel no longer scrolls on its own. Stacked, the page simply scrolls.
+- **Minimum height.** Side by side (from 1024px wide), the page is never shorter than 720px: that is where `--fit` reaches 0 and both views fit (the demo roles are the taller one: their rows are 32px there and grow to 38px; stacked they are 44px, for touch). In a shorter window the whole page scrolls, brand panel and entry panel together; the entry panel no longer scrolls on its own. Stacked, the page simply scrolls.
 
 Shared component classes (the same set as AIROV): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, and for Smart GeoRisk `pill-risk-low`, `pill-risk-medium`, `pill-risk-high`, `pill-risk-critical` with `risk-dot`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
@@ -174,7 +174,7 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 - **Icon-only buttons are just the icon** (ghost: no fill or outline at rest; a soft background on hover and focus), for actions everyone knows by their icon, repeated on rows: open, download, upload, change role, remove from study, undo, redo, reset to saved (`iconButton()` in `app.js`). The words are still there: the tooltip shows them on hover and keyboard focus, and they are the accessible name, specific to the row ("Download Ranking table, CSV"). At the end of a row the tip opens to the left (`data-tip-left`), so it stays inside the row and is never cut off. Decisions (release, reject, verify, approve, send) and each page's main action keep their words.
 - **Dashboard tasks are whole-row links**, each ending in the same plain arrow (just the icon, like the other icon buttons), whose tooltip says where it goes (*Open Data*, *See what blocks it*). Tasks for later have a quieter title.
 - **Studies: the detail panel follows the table.** It shows the selected study only while that study is listed. With nothing listed (e.g. *Onshore*), there is no panel and the empty state takes the full width; with the selection filtered out, the panel says *No study selected*. Clearing the filter brings the selection back.
-- **Role icons are always on a Sea Blue tile** (`#026BE3`, `bg-sea`, icon white; in both modes), the same blue everywhere: the Dashboard profile header (48–56 px, rounded square), the account button (28 px, round), and through `roleTile(icon, size)` in `app.js` the account menu's *Role* and *Switch role* rows (20 / 24 px, `rounded-md`) and the Administration people table (20 px). On the login page the demo seats' role tiles turn Sea Blue when picked (grey until then).
+- **Role icons are always on a Sea Blue tile** (`#026BE3`, `bg-sea`, icon white; in both modes), the same blue everywhere: the Dashboard profile header (48–56 px, rounded square), the account button (28 px, round), and through `roleTile(icon, size)` in `app.js` the account menu's *Role* and *Switch role* rows (20 / 24 px, `rounded-md`) and the Administration people table (20 px). The login page's role list uses the same tiles; the picked role has the same tint and check mark as in the account menu.
 - **Dashboard profile header:** no greeting. The role icon (as on the account button), the person's name as the title, then *role · Last login 14 Dec 2026, 16:12* on one line (the person's previous sign-in, `lastLogin` in `data.js`, in the 12 px caption size of notes (`text-xs`) on the role's baseline; left out when unknown), and what the role does as the lede.
 - **Dashboard studies** are three lines each: the ID (with *Active* beside it), the name in full, then environment and stage.
 - **Audit log:** *Hash chain intact* is a green pill beside the title; the line under it gives the event count.
@@ -228,9 +228,9 @@ Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), W
 
 | Prototype | Angular |
 | --- | --- |
-| `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
+| `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo role) and a view signal; `AuthService` |
 | `login.html` → brand panel | `<app-brand-panel>` with `<app-seabed-relief>` (static SVG + CSS) |
-| `login.html` → demo seats | `<app-role-picker [(role)]>` |
+| `login.html` → demo roles | `<app-role-picker [(role)]>` |
 | `app.js` → `session`, `currentUser` | `SessionService` (auth guard + current user) |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |
 | `app.js` → `initShell` | `<app-header>`, `<app-context-bar>` (study steps or marine tabs), `<app-next-step>`; `StudyContextService`; `PermissionService` (`can()`, from the BRD permission matrix) |

@@ -82,8 +82,8 @@
   const roleTile = (name, size = 'sm') => `<span class="grid ${ROLE_TILE[size][0]} shrink-0 place-items-center rounded-md bg-sea text-white" aria-hidden="true">${icon(name, ROLE_TILE[size][1])}</span>`;
 
   /* ── Roles ───────────────────────────────────────────────────────────────
-     The ten roles of the Smart GeoRisk role guides. The demo offers four of them (SEATS, below), on the login page
-     and in the account menu; the other six are for real accounts, and for the people in Administration and the reviews.
+     The ten roles of the Smart GeoRisk role guides. The demo offers all ten, in the same groups, on the login page
+     (Explore the demo) and in the account menu (Switch role). Both lists are drawn from ROLES, so they can't differ.
      nav: the header sections the role sees. focus: the study steps that matter most to the role (marked on its Dashboard). */
   const ROLES = {
     'gis-analyst': { label: 'GIS analyst', icon: 'layers', nav: ['home', 'studies', 'marine'], group: 'Data and studies',
@@ -98,9 +98,9 @@
       purpose: 'Approves criteria sets and approval packages for engineering verification.' },
     'operations-manager': { label: 'Operations manager', icon: 'gauge', nav: ['home', 'studies'], group: 'Approval and decisions',
       purpose: 'Sees risk across studies and picks the preferred option once it is technically approved.' },
-    'marine': { label: 'Marine captain / engineer', icon: 'anchor', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
+    'marine': { label: 'Marine captain / engineer', icon: 'ship', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
       purpose: 'Checks anchor plans for practicality, records statements and asks for alternative positions.' },
-    'mooring-engineer': { label: 'Mooring engineer', icon: 'ship', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
+    'mooring-engineer': { label: 'Mooring engineer', icon: 'anchor', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
       purpose: 'Builds anchor patterns for a vessel or rig, saves plan versions and compares them.' },
     'rig-move-coordinator': { label: 'Rig move coordinator', icon: 'handover', nav: ['home', 'marine'], group: 'Marine operations',
       purpose: 'Keeps the rig move record, the handover pack and the external references up to date.' },
@@ -108,8 +108,8 @@
       purpose: 'Manages people, roles and study access, and watches audit integrity. Never edits engineering content.' },
   };
   const ROLE_LABEL = Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, v.label]));
-  // The demo's four seats: the same roles, order and icons as the login page's Explore the demo. Change both together.
-  const SEATS = ['gis-analyst', 'geohazards-specialist', 'marine', 'operations-manager'];
+  // The role lists' groups, in order: [['Data and studies', [['gis-analyst', {…}]]], ['Specialists', […]], …]
+  const ROLE_GROUPS = Object.entries(Object.entries(ROLES).reduce((groups, [key, r]) => { (groups[r.group] ||= []).push([key, r]); return groups; }, {}));
 
   // What each role may do (from the permission matrix). The UI disables what a role can't do and says who can.
   const PERMISSIONS = {
@@ -152,7 +152,7 @@
     clear() { try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(NEW_KEY); } catch {} },
   };
 
-  // Pages opened directly (without the login page) use the GIS analyst demo seat, so they can be reviewed.
+  // Pages opened directly (without the login page) use the GIS analyst demo role, so they can be reviewed.
   function currentUser() {
     const s = session.get();
     const role = s?.role && ROLES[s.role] ? s.role : 'gis-analyst';
@@ -540,10 +540,15 @@
           <div class="h-px bg-ice/[0.08]" role="separator"></div>
           <div class="p-1.5" role="group" aria-label="Switch role">
             <p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Switch role (demo)</p>
-            ${SEATS.map((key) => `
-            <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
-              ${roleTile(ROLES[key].icon)}<span class="flex-1">${ROLES[key].label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
-            </button>`).join('')}
+            <div class="role-list">${ROLE_GROUPS.map(([group, list]) => `
+              <div class="role-group">
+                <p class="group-label px-2.5 pt-2 pb-1">${group}</p>
+                ${list.map(([key, r]) => `
+                <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
+                  ${roleTile(r.icon)}<span class="flex-1">${r.label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
+                </button>`).join('')}
+              </div>`).join('')}
+            </div>
           </div>` : '';
 
     return `
@@ -859,7 +864,7 @@
 
   window.SmartGeoRisk = {
     ...(window.SmartGeoRisk || {}),
-    ROLES, ROLE_LABEL, session, currentUser, can, whoCan, study, STEPS,
+    ROLES, ROLE_LABEL, ROLE_GROUPS, session, currentUser, can, whoCan, study, STEPS,
     ICON, icon, roleTile, iconButton, statStrip, note, person, names, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
     esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, nowStamp, plural,
     initShell, initMenu, initTabs, initStrips, redraw, toast, copy,

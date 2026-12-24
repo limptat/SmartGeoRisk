@@ -4,7 +4,7 @@
      view = signal<'signin' | 'demo'>('signin');
      signin = fb.group({ username: ['', Validators.required], password: ['', Validators.required] });
      demo = fb.group({ role: ['geohazards-specialist' as Role] });
-       // type Role = 'gis-analyst' | 'geohazards-specialist' | 'marine' | 'operations-manager'
+       // type Role = keyof typeof ROLES (app.js): the same ten roles as the account menu's Switch role
    Sign in → AuthService.signIn(username, password) → router.navigate(['/home'])
    Demo    → AuthService.signInDemo(role)           → router.navigate(['/home'])
    The seabed relief is SVG + CSS; the glints on it are moved by the code below
@@ -348,6 +348,23 @@
   /* ── Demo ────────────────────────────────────────────────────────────── */
   const demoForm = document.querySelector('[data-demo-form]');
   const demoBtn = demoForm.querySelector('[data-demo-submit]');
+
+  // The role list: the same groups, order and icons as the account menu's Switch role, drawn from the same ROLES.
+  // Side by side the rows are 32 to 38px tall, growing with the window (--fit); stacked they are 44px, for touch.
+  const { ROLE_GROUPS, roleTile, icon } = SmartGeoRisk;
+  const START = 'geohazards-specialist';
+  demoForm.querySelector('[data-role-picker]').innerHTML = ROLE_GROUPS.map(([group, list]) => `
+    <div role="group" aria-label="${group}">
+      <p class="group-label px-2.5 pt-[calc(0.25rem_+_var(--fit)*2/208)] pb-0.5" aria-hidden="true">${group}</p>
+      ${list.map(([key, r]) => `
+      <label class="menu-item group py-[calc(0.25rem_+_var(--fit)*3/208)] max-lg:py-2.5
+                    has-checked:bg-sea/15 has-checked:text-ice light:has-checked:bg-sea/[0.08]
+                    has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-electric has-focus-visible:outline-solid">
+        <input type="radio" name="role" value="${key}" class="sr-only"${key === START ? ' checked' : ''} />
+        ${roleTile(r.icon)}<span class="flex-1">${r.label}</span>${icon('check', 'hidden size-4 text-electric group-has-checked:block light:text-sea')}
+      </label>`).join('')}
+    </div>`).join('');
+
   const role = () => demoForm.elements.role.value;
   const demoLabel = () => `Enter as ${LABELS[role()]}`;
 
