@@ -39,7 +39,7 @@
       <td class="font-medium">${esc(d.name)}${mine === d ? ' <span class="pill pill-sm pill-info ml-1">You</span>' : ''}</td>
       <td class="text-sm">${SG.person(d.reviewer)}</td>
       <td>${statusPill(d.status)}</td>
-      <td class="text-sm text-ice/55">Opens when the study reaches specialist review (S3)</td>
+      <td class="min-w-[14rem] text-sm text-ice/55">Opens when the study reaches specialist review (S3)</td>
     </tr>`).join('');
 
   // Approval package

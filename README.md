@@ -24,7 +24,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 | `screening.html` | **5 · Screening**: a new run on an anchor plan (the progress follows the method), the plan on the map, and the **results**: each pattern with its exclusions, suitability, confidence, risk and rank, **why** in plain words, sensitivity, and **compare runs**. |
 | `review.html` | **6 · Review**: the **lifecycle** S0–S7 (shown once), **what's stopping approval** with a *Fix* link each, the four **discipline reviews**, the **approval package**, the manager's **decision**, **external references** (S6, S7) and the history. |
 | `reports.html` | **7 · Reports**: exports grouped by when they become available (now, after a risk run, from S5), the **reproducibility** snapshot of a run, and the **audit log** with filters. |
-| `planner.html` | **Marine · Anchor planner**: the units of plan SCN-OF-002 (MP-01, MP-02), the map in metres on the study grid. **Drag an anchor**, or select it and use the arrow keys (10 m). Lines that cross another unit's turn red. Undo / redo, *Reset to saved*, **Save version**, *Run screening*. The selected anchor in WGS 84 and EPSG:32631, its bearing, line length and nearest hazard. The anchor table. |
+| `planner.html` | **Marine · Anchor planner**: the units of plan SCN-OF-002 (MP-01, MP-02), the map in metres on the study grid. **Drag an anchor**, or select it and use the arrow keys (10 m). Lines that cross another unit's turn red. **Add a unit** from the fleet library without losing what you changed. Undo / redo, *Reset to saved*, **Save version**, *Run screening*. The selected anchor in WGS 84 and EPSG:32631, its bearing, line length and nearest hazard. The anchor table. |
 | `fleet.html` | **Marine · Fleet library**: vessels, rigs and barges with how they moor. *Plan with this unit* adds it to the planner. *Add a unit* (checked by a mooring engineer before use). |
 | `handover.html` | **Marine · Handover**: the four stages of an anchor plan, the **practicality statement**, **alternative position requests**, the **rig move record**, specialist feedback, the **handover pack** (from S5), screening history and external references. |
 | `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access**, **studies and projects**, and the **audit log**. |
@@ -32,7 +32,7 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab and goes along when you sign in.
 - Watch the brand panel. The seabed profiles appear far to near, then short lights start one by one on random lines: each glides in leaving a fading wake on its line, stops, and builds a small offshore structure that fades away, then shoots on.
-- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches to any of the ten roles**: the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, from a login seat or the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: one column when the window is at least 52rem (832 px) tall, two columns in a wider menu (35rem) below that; each role group stays whole in its column (`.account-menu`, `.role-list`, `.role-group` in `styles.css`). Only in a window too short even for two columns (under about 590 px) does the whole menu scroll.
+- On the login page, choose **Explore the demo** and pick a seat. In the app, the account menu **switches between the same four seats** (`SEATS` in `app.js`: same roles, order and icons as the login page): the header, the Dashboard, the tasks and what each button lets you do follow the role. Picking a profile, from a login seat or the account menu, always starts on that role's **Dashboard**, whatever page you were on. The account menu's role list is **always shown in full, never in a scrolling box**: four rows, no group headings. Only in a window too short for the whole menu does the menu itself scroll (`.account-menu` in `styles.css`).
 - Follow the steps of NS-0002 from **1 Data** to **7 Reports** with the step bar or the *Next* card at the bottom of each step.
 - Click **Illustrative results** in the study bar to see why no result can be used to decide yet.
 - Open the **Assistant** on any page and try a suggested question. What-ifs ask you to confirm first.
@@ -41,14 +41,14 @@ Sign in on `login.html`, or pick a demo seat, and you land on the **Dashboard**.
 
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. A signed-in account gets the GIS analyst role.
-- The session (`sessionStorage`, `sgr.session`) holds the username, or the demo role. The active study (`sgr.study`), read notifications (`sgr.read`) and new studies (`sgr.newStudies`) are kept on this device (`localStorage`).
+- The session (`sessionStorage`, `sgr.session`) holds the username, or the demo role. New studies (`sgr.newStudies`) last as long as the session and are cleared on sign out, because the demo says that nothing you change is kept. The active study (`sgr.study`) and read notifications (`sgr.read`) are kept on this device (`localStorage`).
 - All content comes from `assets/js/data.js`: the Dudgeon OWF survey data (2013) and its illustrative screening. Actions update the page only; nothing is saved.
 - The evidence register shows a sample of 8 of the 98 extracted items.
 - The ten people (`people` in `data.js`, one per role) are made-up sample names with usernames such as `w.hafzan`; they appear in the account menu, Administration, the reviews and the history.
 - The maps are inline SVG drawn from a fixed seed: schematic, but with real coordinates (WGS 84 and UTM zone 31N). The anchors of SCN-OF-002 match the source plan.
 
 **Assumptions to confirm**
-- The four demo seats on the login page come from the ASH product portfolio. The ten roles inside the app come from the role guides; *Operations manager* stands for Management / Decision maker, and *Marine captain / engineer* for the Marine captain.
+- The four demo seats, on the login page and in the account menu, come from the ASH product portfolio. The app defines ten roles, from the role guides (`ROLES` in `app.js`); the other six are not in the demo and are for real accounts; *Operations manager* stands for Management / Decision maker, and *Marine captain / engineer* for the Marine captain.
 - Geohazards Intelligence and Marine Intelligence are one product with two sections (Studies and Marine), and offshore or onshore is a property of each study, not a separate entry screen.
 
 ## Folder structure
@@ -135,7 +135,7 @@ Light-mode accents and risk colours are deepened so text in them keeps at least 
 - The tokens above are swapped under that attribute, so existing `bg-*`, `text-*` and `border-*` classes follow the mode on their own.
 - `data-color-mode="dark"` on any element keeps it dark in light mode.
 - For a one-off light-mode tweak, use the `light:` variant, e.g. `light:bg-sea/[0.07]`.
-- Secondary text gets a little more opacity so even small text keeps at least 4.5:1 contrast (WCAG AA). The rules are near the end of `src/styles.css`, as on AIROV.
+- Secondary text gets a little more opacity so even small text keeps at least 4.5:1 contrast (WCAG AA). The rules are near the end of `src/styles.css`, as on AIROV. They only reach `text-ice/NN` in the HTML and scripts, so a component class writes the raised step itself (`text-ice/55 light:text-ice/69`). By day the words in `pill-live`, `pill-warn` and `pill-alert` are the status colour with 10% ink, for the same reason.
 - Logos swap with `logo-for-dark` (`sgr-logo-reversed.svg`) and `logo-for-light` (`sgr-logo.svg`).
 
 ## Login page
@@ -180,13 +180,16 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 - **Audit log:** *Hash chain intact* is a green pill beside the title; the line under it gives the event count.
 - **Reports:** ready exports have one icon button (*Open* for PNG and HTML, *Download* for files). Locked exports are quieter (dashed format badge, muted text) with a lock where the button would be; the group's heading already says why.
 - **Tooltips, as on AIROV** (the same CSS: text in `data-tip`, on hover and keyboard focus). Where they are:
-  - every icon-only button, with the shortcut where there is one (*Undo (Ctrl+Z)*, *Redo (Ctrl+Shift+Z)*), and every Copy button says what it copies (*Copy run ID*);
+  - every icon-only button, with the shortcut where there is one, as this computer writes it (*Undo (⌘Z)* on a Mac, *Undo (Ctrl+Z)* elsewhere), and every Copy button says what it copies (*Copy run ID*);
   - the header's *Assistant* (*Ask about this page*) and notifications;
-  - each study step in the study bar (its state and why: *Blocked: 3 mandatory datasets missing*), stage pills (*Stage S0 of S7: analyst inputs*) and the state marks (*Blocked*, *Needs attention*);
+  - each study step in the study bar (its state and why: *Blocked: 3 datasets missing*), stage pills (*Stage S0 of S7: analyst inputs*) and the state marks (*Blocked*, *Needs attention*);
   - status pills whose word alone doesn't say what follows (*In quarantine*, *Unknown*, *No survey data*, *To confirm*…): the explanation is the 4th field of `STATUS` in `app.js`, and `statusPill(key, { tip })` can replace or drop it.
   One addition to AIROV: just before a tip shows, `app.js` checks it fits, and if it would be cut off by the window, a scrolling table or a rounded panel, it moves it to the first side that fits (below, above, left, right; `data-tip-right` and `data-tip-start` were added for this). Angular's MatTooltip / CDK overlay flip the same way.
 - **Notes start with "Note:"** (`note()` in `app.js`, `.note`): one line in the standard caption size and colour (12 px, `text-ice/55`), with only "Note:" in medium weight. Used for who does something when it isn't you, when something becomes available, and short hints; not a callout. Callouts are kept for what blocks the study.
 - **People's names are Signature Blue** (`.person`; asked for by the user on 16 Dec 2026): every person's name on every page is ASH Signature Blue `#00338F` by day, 11.6:1 on white, at the size and weight of where it sits: the account chip and menu, the Dashboard profile header, Recent activity, task text, audit logs, owners, "by" columns, reviewers, the assistant's answers, notifications and toasts. `person(name)` in `app.js` marks a name on its own; `names(text)` escapes a sentence and marks every known name in it (`DATA.people`, the signed-in person, and any names passed as `also`). At night names keep the text colour, because Signature Blue is too dark to read on the dark surfaces. A name is not a link and not a status. Names inside `<select>` options can't be coloured and stay plain.
+- **A task or a notification opens the study it is about** (`data-study` on the link), also when another study is active. The marine pages always work on the study their anchor plans belong to (`study` on each plan in `data.js`), and the marine bar names that one.
+- **The keyboard keeps its place.** Lists and tables that are drawn again after a click go through `redraw(box, html)` in `app.js`, which puts the focus back on the same row or button. Rows you can select (`[data-row]`) answer to Enter and Space. A link to a tab (`readiness.html#uploads`) opens it, also from the same page.
+- **Toasts show above an open dialog:** a dialog covers the page whatever the `z-index`, so while one is open `toast()` shows inside it.
 - **Previous and Next** at the end of a step are plain links, not panels, so the step's own content leads.
 - The page lede is a step smaller (15 px) and quieter than panel titles.
 
@@ -206,9 +209,13 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 
 ## Browsers and devices
 
-Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. Last full check in Chromium and WebKit: 24 Dec 2026. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
 
 - **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
+- **Maps:** the wheel and the trackpad zoom by how far you scroll, a pinch zooms on a trackpad and on a touch screen, and the buttons ease to the new view. On the study maps one finger up or down scrolls the page, across moves the map, and two fingers move and zoom it, so a map never traps the page. In the anchor planner one finger moves the map or an anchor. A map keeps your view when the window changes size.
+- **Selects** (`select.field`) have our own chevron, so they look the same in Safari, Chrome and Firefox.
+- **Tables that scroll sideways** take the keyboard focus when nothing in them can (`initScrollers`), so the arrow keys scroll them in Safari too.
+- **From page to page** the old page fades into the new one where the browser can (`@view-transition`: Chrome, Edge and Safari 18.2). Elsewhere, and with reduced motion, it simply changes.
 - **Rows that don't fit** (`strip`): the header links, the study steps and the tabs scroll sideways on narrow screens. `initStrips` in `app.js` brings the current item into view and fades the edge that hides more.
 - Each page's `format-detection` meta tag stops phones turning IDs and coordinates into phone links.
 

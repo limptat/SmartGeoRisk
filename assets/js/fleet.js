@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc } = SG;
+  const { icon, esc, redraw } = SG;
   const { ready } = SG.initShell({ page: 'fleet', context: 'marine', title: 'Fleet library' });
   if (!ready) return;
 
@@ -17,7 +17,7 @@
 
   const KINDS = [['all', 'All'], ['vessel', 'Vessels'], ['rig', 'Rigs'], ['barge', 'Barges']];
   const renderFilter = () => {
-    document.querySelector('[data-kind-filter]').innerHTML = KINDS.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${k === kind}" data-kind="${k}">${l} <span class="chip-count">${fleet.filter((f) => k === 'all' || f.kind === k).length}</span></button>`).join('');
+    redraw(document.querySelector('[data-kind-filter]'), KINDS.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${k === kind}" data-kind="${k}">${l} <span class="chip-count">${fleet.filter((f) => k === 'all' || f.kind === k).length}</span></button>`).join(''));
   };
   const ICON = { rig: 'drill', vessel: 'ship', barge: 'ship' };
 

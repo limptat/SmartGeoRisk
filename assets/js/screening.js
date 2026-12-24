@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill, fmtDateTime, stateMark } = SG;
+  const { icon, esc, statusPill, fmtDateTime, stateMark, redraw } = SG;
   const { ready } = SG.initShell({ page: 'screening', context: 'study', step: 'screening' });
   if (!ready) return;
 
@@ -35,7 +35,7 @@
   function renderResults() {
     const r = run();
     document.querySelector('[data-run-meta]').innerHTML = `${esc(r.summary)} · plan ${r.plan} v${r.planVersion} · ${fmtDateTime(r.when)} by ${SG.person(r.by)} · <span class="text-warn">${r.mode}</span>`;
-    document.querySelector('[data-rows]').innerHTML = r.patterns.map((p) => `
+    redraw(document.querySelector('[data-rows]'), r.patterns.map((p) => `
       <tr data-row="${p.id}" tabindex="0" aria-selected="${p.id === selectedPattern}">
         <td class="whitespace-nowrap"><span class="font-mono font-medium">${p.id}</span><span class="block text-xs text-ice/55">${esc(p.unit)}</span></td>
         <td>${statusPill(p.exclusion === 'unknown' ? 'exclusion-unknown' : p.exclusion)}<span class="mt-1 block text-xs text-ice/55">${p.missing.length} can't be checked</span></td>
@@ -43,7 +43,7 @@
         <td>${statusPill(p.confidence === 'Low' ? 'missing' : 'valid', { label: p.confidence, tip: 'Set by the weakest evidence it depends on' })}</td>
         <td class="text-sm text-ice/60">${p.risk || 'Not classified'}</td>
         <td class="font-mono text-sm text-ice/60">${p.rank || '–'}</td>
-      </tr>`).join('');
+      </tr>`).join(''));
     renderWhy();
     renderCompare();
   }
@@ -74,7 +74,7 @@
       ['Eligible', (r) => r.patterns.filter((p) => p.exclusion === 'eligible').length],
       ['Unknown', (r) => r.patterns.filter((p) => p.exclusion === 'unknown').length],
     ];
-    document.querySelector('[data-compare]').innerHTML = `<thead><tr><th scope="col"></th>${cols.map((r) => `<th scope="col" class="font-mono">${r.id}</th>`).join('')}</tr></thead>
+    document.querySelector('[data-compare]').innerHTML = `<thead><tr><th scope="col"><span class="sr-only">Detail</span></th>${cols.map((r) => `<th scope="col" class="font-mono">${r.id}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(([label, f]) => `<tr><th scope="row">${label}</th>${cols.map((r) => `<td class="text-sm">${f(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   }
 
@@ -82,9 +82,12 @@
   document.querySelector('[data-rows]').addEventListener('click', (e) => { const r = e.target.closest('[data-row]'); if (r) { selectedPattern = r.dataset.row; renderResults(); } });
 
   // Run: confirm, then step through the method
+  let tidy = 0;
   document.querySelector('[data-run-form]').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!canRun) return;
+    clearTimeout(tidy);
+    const plan = D.plans.find((p) => p.id === planSel.value);   // the plan as it was when the run started
     const prog = document.querySelector('[data-progress]');
     const btn = e.target.querySelector('button[type="submit"]');
     btn.disabled = true;
@@ -96,15 +99,14 @@
       li.classList.remove('text-ice/45');
       li.innerHTML = `${stateMark(m.id === 'gate' ? 'blocked' : m.id === 'exclusions' ? 'attention' : 'done')}${esc(m.name)}${m.id === 'gate' ? '<span class="text-xs text-ice/55">· blocked, run stays illustrative</span>' : ''}`;
       if (i === D.method.length - 1) {
-        const id = `RUN-OF-${Math.random().toString(16).slice(2, 12).toUpperCase()}`;
-        const plan = D.plans.find((p) => p.id === planSel.value);
-        runs.unshift({ ...runs[0], id, plan: plan.id, planVersion: plan.version, when: new Date().toISOString().slice(0, 19), by: SG.currentUser().name });
+        const id = `RUN-OF-${Math.random().toString(16).slice(2, 12).padEnd(10, '0').toUpperCase()}`;
+        runs.unshift({ ...runs[0], id, plan: plan.id, planVersion: plan.version, when: SG.nowStamp(), by: SG.currentUser().name });
         current = id;
         renderRunPick(); renderResults();
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
         SG.toast(`${id} finished. Illustrative: 0 eligible, 1 unknown.`, { tone: 'success' });
-        setTimeout(() => prog.classList.add('hidden'), 2500);
+        tidy = setTimeout(() => prog.classList.add('hidden'), 2500);
       }
     }, 350 * (i + 1)));
   });

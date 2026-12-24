@@ -5,7 +5,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill, fmtShort } = SG;
+  const { icon, esc, statusPill, fmtShort, redraw } = SG;
   const { ready } = SG.initShell({ page: 'data', context: 'study', step: 'data' });
   if (!ready) return;
 
@@ -69,7 +69,7 @@
   // Uploads
   const upBody = document.querySelector('[data-uploads]');
   const renderUploads = () => {
-    upBody.innerHTML = uploads.map((u, i) => `
+    redraw(upBody, uploads.map((u, i) => `
       <tr>
         <td class="min-w-[18rem]"><span class="font-mono text-xs text-ice/55">${u.id}</span><span class="block font-medium break-all">${esc(u.file)}</span><span class="block text-xs text-ice/55">${esc(u.kind)}${u.reports !== 'None' ? ` · reports: ${esc(u.reports)}` : ''}</span></td>
         <td class="text-sm text-ice/70">${esc(u.qc)}</td>
@@ -79,7 +79,7 @@
           ? (canRelease ? `<button type="button" class="btn btn-secondary btn-sm" data-release="${i}">Release</button> <button type="button" class="btn btn-ghost btn-sm" data-reject="${i}">Reject</button>`
                         : SG.note(`Released by ${SG.whoCan('release-data')}.`, { cls: 'whitespace-normal' }))
           : ''}</td>
-      </tr>`).join('');
+      </tr>`).join(''));
     summary();
   };
 
@@ -94,12 +94,25 @@
     if (b.dataset.fill) { upForm.elements.kind.value = 'single'; [...upForm.elements.fills.options].forEach((o) => { if (b.dataset.fill.startsWith(o.text.split(' (')[0])) o.selected = true; }); }
     upDialog.showModal();
   });
-  upForm.querySelector('[data-file]').addEventListener('change', (e) => { fileName.textContent = e.target.files[0]?.name || fileHint; });
+  const fileInput = upForm.querySelector('[data-file]');
+  fileInput.addEventListener('change', () => { fileName.textContent = fileInput.files[0]?.name || fileHint; });
+  // Drop a file on the box. Dropped beside it, the file is ignored (the browser would leave the page and open it)
+  const dropBox = fileInput.closest('label');
+  const over = (on) => dropBox.toggleAttribute('data-over', on);
+  for (const type of ['dragover', 'drop']) upDialog.addEventListener(type, (e) => e.preventDefault());
+  dropBox.addEventListener('dragover', () => over(true));
+  dropBox.addEventListener('dragleave', (e) => { if (!dropBox.contains(e.relatedTarget)) over(false); });
+  dropBox.addEventListener('drop', (e) => {
+    over(false);
+    if (!e.dataTransfer.files.length) return;
+    fileInput.files = e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event('change'));
+  });
   upForm.addEventListener('submit', () => {
-    const f = upForm.querySelector('[data-file]').files[0];
+    const f = fileInput.files[0];
     const kind = upForm.elements.kind.value === 'package' ? 'Survey package' : 'Single dataset';
-    const id = `PKG-${Math.random().toString(16).slice(2, 10).toUpperCase()}`;
-    uploads.unshift({ id, file: f?.name || (kind === 'Survey package' ? 'survey_package.zip' : 'dataset.gpkg'), kind, reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: SG.currentUser().name, when: new Date().toISOString().slice(0, 19) });
+    const id = `PKG-${Math.random().toString(16).slice(2, 10).padEnd(8, '0').toUpperCase()}`;
+    uploads.unshift({ id, file: f?.name || (kind === 'Survey package' ? 'survey_package.zip' : 'dataset.gpkg'), kind, reports: 'None', qc: 'Waiting for release', status: 'quarantine', by: SG.currentUser().name, when: SG.nowStamp() });
     renderUploads();
     tabs.select('uploads');
     SG.toast(`${id} checked and held in quarantine`, { tone: 'success' });

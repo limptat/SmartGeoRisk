@@ -20,7 +20,7 @@
   <!-- ▼ app-login-page -->
   <!-- Side by side (lg), the page is never shorter than 720px (45rem), where the spacing reaches its minimum and both views fit.
        In a shorter window the whole page scrolls; it still grows with its content if that ever needs more. -->
-  <main class="grid min-h-dvh grid-rows-[auto_1fr] lg:min-h-[max(100dvh,45rem)] lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
+  <main class="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:min-h-[max(100dvh,45rem)] lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
 
     <!-- ▼ app-brand-panel: the seabed relief -->
     <section class="relief-panel relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="Smart GeoRisk">
@@ -378,7 +378,7 @@
             </fieldset>
             <!-- ▲ app-role-picker -->
 
-            <button type="submit" data-demo-submit class="btn btn-primary btn-lg w-full disabled:cursor-wait disabled:opacity-100 disabled:bg-sea/70">
+            <button type="submit" data-demo-submit class="btn btn-primary btn-lg w-full max-[22.5rem]:px-2 max-[22.5rem]:text-sm disabled:cursor-wait disabled:opacity-100 disabled:bg-sea/70">
               <svg class="hidden size-5 animate-spin" data-spinner viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"/>
                 <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>

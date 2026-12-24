@@ -7,7 +7,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill } = SG;
+  const { icon, esc, statusPill, redraw } = SG;
   const { ready } = SG.initShell({ page: 'planner', context: 'marine', title: 'Anchor planner' });
   if (!ready) return;
 
@@ -36,30 +36,36 @@
   let version = 1;
   const undo = [], redo = [];
   let sel = { ui: 0, ai: 2 };
+  // The keyboard shortcuts as this computer writes them: ⌘Z on a Mac, Ctrl+Z elsewhere
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const KEYS = mac ? { undo: '⌘Z', redo: '⇧⌘Z' } : { undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z' };
 
   const snapshot = () => JSON.stringify(state);
   const dirty = () => snapshot() !== saved;
   const push = () => { undo.push(snapshot()); if (undo.length > 50) undo.shift(); redo.length = 0; };
 
-  // Added from the fleet library (fleet.html → planner.html?unit=…)
+  // Add a unit from the fleet library, south of the others along the corridor. Returns what to tell the user
+  function addUnit(id) {
+    const f = fleetUnit(id);
+    if (!f || !canEdit) return null;
+    if (!f.lines) return [`${f.name} holds position without anchors, so there is nothing to plan here.`];
+    const name = `MP-${String(Math.max(...state.units.map((u) => +u.id.slice(3))) + 1).padStart(2, '0')}`;
+    const far = -1700 * (state.units.length - 1), de = AX.e * far, dn = AX.n * far;
+    const anchors = Array.from({ length: f.lines }, (_, i) => {
+      const t = ((360 / f.lines) * i + 360 / f.lines / 2) * Math.PI / 180, r = i % 2 ? 1200 : 1050;
+      return { id: `A${i + 1}`, fairlead: `F${i + 1}`, e: C.e + de + Math.sin(t) * (r + 57), n: C.n + dn + Math.cos(t) * (r + 57) };
+    });
+    push();
+    state.units.push({ id: name, unit: f.id, centre: { e: C.e + de, n: C.n + dn }, anchors });
+    sel = { ui: state.units.length - 1, ai: 0 };
+    return [`${f.name} added as ${name}. Place its anchors, then save a new version.`, { tone: 'success' }];
+  }
+  // From the fleet library page (fleet.html → planner.html?unit=…)
   const wanted = new URLSearchParams(location.search).get('unit');
-  if (wanted && fleetUnit(wanted)) {
-    const f = fleetUnit(wanted);
-    if (f.lines && canEdit) {
-      const id = `MP-0${state.units.length + 1}`;
-      const de = -AX.e * 1700, dn = -AX.n * 1700;
-      const anchors = Array.from({ length: f.lines }, (_, i) => {
-        const t = ((360 / f.lines) * i + 360 / f.lines / 2) * Math.PI / 180, r = i % 2 ? 1200 : 1050;
-        return { id: `A${i + 1}`, fairlead: `F${i + 1}`, e: C.e + de + Math.sin(t) * (r + 57), n: C.n + dn + Math.cos(t) * (r + 57) };
-      });
-      push();
-      state.units.push({ id, unit: f.id, centre: { e: C.e + de, n: C.n + dn }, anchors });
-      sel = { ui: state.units.length - 1, ai: 0 };
-      setTimeout(() => SG.toast(`${f.name} added as ${id}. Place its anchors, then save a new version.`, { tone: 'success' }), 400);
-    } else if (!f.lines) {
-      setTimeout(() => SG.toast(`${f.name} holds position without anchors, so there is nothing to plan here.`), 400);
-    }
-    history.replaceState(history.state, '', 'planner.html');
+  if (wanted) {
+    const message = addUnit(wanted);
+    if (message) setTimeout(() => SG.toast(...message), 400);
+    history.replaceState(history.state, '', location.pathname);
   }
 
   // Map
@@ -72,7 +78,7 @@
       const a = state.units[ui].anchors[ai];
       a.e = Math.round(e * 10) / 10; a.n = Math.round(n * 10) / 10;
       sel = { ui, ai };
-      refresh();
+      if (keyed) refresh(); else soon();
     },
     onCommit: () => { moving = false; refresh(); },
     onSelect: (ui, ai) => { sel = { ui, ai }; renderDetail(); renderTable(); renderUnits(); },
@@ -88,20 +94,33 @@
   const toolbar = document.querySelector('[data-toolbar]');
   toolbar.innerHTML = canEdit ? `
     <div class="flex items-center gap-0.5" role="group" aria-label="History">
-      ${SG.iconButton('undo', 'Undo', { tip: 'Undo (Ctrl+Z)', kind: 'ghost', side: 'below', attrs: 'data-undo' })}
-      ${SG.iconButton('redo', 'Redo', { tip: 'Redo (Ctrl+Shift+Z)', kind: 'ghost', side: 'below', attrs: 'data-redo' })}
+      ${SG.iconButton('undo', 'Undo', { tip: `Undo (${KEYS.undo})`, kind: 'ghost', side: 'below', attrs: 'data-undo' })}
+      ${SG.iconButton('redo', 'Redo', { tip: `Redo (${KEYS.redo})`, kind: 'ghost', side: 'below', attrs: 'data-redo' })}
       ${SG.iconButton('reset', 'Reset to the saved version', { tip: 'Reset to saved', kind: 'ghost', side: 'below', attrs: 'data-reset' })}
     </div>
     <span class="mx-1 h-6 w-px bg-ice/10"></span>
     <button type="button" class="btn btn-secondary btn-sm" data-open-assistant data-ask="Which anchors are close to mapped hazards?">${icon('sparkles', 'size-3.5 text-electric light:text-sea')}Check with the assistant</button>
     <button type="button" class="btn btn-secondary btn-sm" data-save>${icon('check', 'size-3.5')}Save version</button>
-    <a href="screening.html" class="btn btn-primary btn-sm" data-run>${icon('play', 'size-3.5')}Run screening</a>`
+    <a href="screening.html" class="btn btn-primary btn-sm" data-study="NS-0002">${icon('play', 'size-3.5')}Run screening</a>`
     : `<button type="button" class="btn btn-secondary btn-sm" data-open-assistant data-ask="Assess my current anchor pattern">${icon('sparkles', 'size-3.5 text-electric light:text-sea')}Assess with the assistant</button>
        ${SG.can('request-alternative') ? `<a href="handover.html#alternatives" class="btn btn-primary btn-sm">Request an alternative position</a>` : ''}`;
 
-  function refresh() {
+  let frame = 0;
+  function refresh({ notice = true } = {}) {
+    cancelAnimationFrame(frame); frame = 0;
     lines = map.update(state);
-    renderUnits(); renderDetail(); renderTable(); renderNotice();
+    renderUnits(); renderDetail(); renderTable();
+    if (notice) renderNotice();
+  }
+  // While dragging: once a frame. The notice above the map waits until the anchor is let go, so the map never shifts under the hand
+  const soon = () => { if (!frame) frame = requestAnimationFrame(() => refresh({ notice: false })); };
+  // After undo, redo and reset the selected anchor may be gone
+  function restore(json) {
+    state = JSON.parse(json);
+    sel.ui = Math.min(sel.ui, state.units.length - 1);
+    sel.ai = Math.min(sel.ai, state.units[sel.ui].anchors.length - 1);
+    refresh();
+    map.select(sel.ui, sel.ai);
   }
 
   function renderNotice() {
@@ -128,14 +147,16 @@
     return 'nodata';
   }
   function renderUnits() {
-    document.querySelector('[data-units]').innerHTML = state.units.map((u, ui) => {
+    redraw(document.querySelector('[data-units]'), state.units.map((u, ui) => {
       const f = fleetUnit(u.unit);
       return `<li><button type="button" class="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric ${ui === sel.ui ? 'bg-sea/10 light:bg-sea/[0.06]' : ''}" aria-pressed="${ui === sel.ui}" data-unit="${ui}">
-        <span class="mt-0.5 font-mono text-sm font-semibold">${u.id}</span>
-        <span class="min-w-0 flex-1"><span class="block truncate text-sm">${esc(f.name)}</span><span class="block text-xs text-ice/55">${u.anchors.length} lines</span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-mono text-sm font-semibold">${u.id}</span>
+          <span class="mt-0.5 block text-sm">${esc(f.name)}</span><span class="block text-xs text-ice/55">${u.anchors.length} lines</span>
+        </span>
         ${statusPill(unitStatus(ui))}
       </button></li>`;
-    }).join('');
+    }).join(''));
   }
   document.querySelector('[data-units]').addEventListener('click', (e) => { const b = e.target.closest('[data-unit]'); if (b) { sel = { ui: +b.dataset.unit, ai: 0 }; map.select(sel.ui, sel.ai); } });
 
@@ -146,7 +167,9 @@
        <a href="fleet.html" class="link mt-2 inline-block text-xs">Browse the fleet library</a>`
     : `<a href="fleet.html" class="link text-sm">Browse the fleet library</a>`;
   document.querySelector('[data-add]')?.addEventListener('click', () => {
-    location.href = SG.colorMode.carry(`planner.html?unit=${document.querySelector('#add-unit').value}`);
+    const message = addUnit(document.querySelector('#add-unit').value);
+    refresh(); map.select(sel.ui, sel.ai); map.fit();   // the new unit may be outside the view
+    SG.toast(...message);
   });
 
   const fmt = (v, d) => v.toFixed(d);
@@ -159,7 +182,7 @@
     document.querySelector('[data-detail]').innerHTML = `
       <div class="panel-head py-3"><h2 class="panel-title"><span class="font-mono">${u.id} · ${L.anchor.id}</span></h2>${statusPill(L.status)}</div>
       <div class="p-4">
-        <p class="text-sm text-ice/70">${esc(L.reason)}.</p>
+        <p class="text-sm text-ice/70">${esc(L.reason).replace(/EX-OF-\d/g, '<span class="whitespace-nowrap">$&</span>')}.</p>
         <dl class="kv mt-4 text-[13px]">
           <dt>Latitude</dt><dd class="font-mono">${fmt(lat, 5)}° N</dd>
           <dt>Longitude</dt><dd class="font-mono">${fmt(lon, 5)}° E</dd>
@@ -177,7 +200,7 @@
           <dt>Suitability</dt><dd>Not ranked</dd>
           <dt>Confidence</dt><dd>Low</dd>
           <dt>Risk</dt><dd>Not classified</dd>
-          <dt>Can't check</dt><dd class="font-mono text-xs">${missing.join(', ')}</dd>
+          <dt>Can't check</dt><dd class="font-mono text-xs">${missing.map((id) => `<span class="whitespace-nowrap">${id}</span>`).join(', ')}</dd>
         </dl>
       </div>`;
   }
@@ -185,7 +208,7 @@
   function renderTable() {
     const u = state.units[sel.ui];
     document.querySelector('[data-table-unit]').innerHTML = `<span class="font-mono">${u.id}</span>`;
-    document.querySelector('[data-anchors]').innerHTML = lines.filter((l) => l.ui === sel.ui).map((L) => {
+    redraw(document.querySelector('[data-anchors]'), lines.filter((l) => l.ui === sel.ui).map((L) => {
       const [lat, lon] = utm.toLatLon(L.anchor.e, L.anchor.n);
       return `<tr data-row data-ai="${L.ai}" tabindex="0" aria-selected="${L.ai === sel.ai}">
         <td class="font-mono font-semibold">${L.anchor.id}</td><td class="font-mono text-ice/70">${L.anchor.fairlead}</td>
@@ -194,15 +217,15 @@
         <td class="num">${fmt(L.bearing, 1)}°</td><td class="num">${Math.round(L.length)} m</td>
         <td class="whitespace-nowrap">${statusPill(L.status)}</td>
       </tr>`;
-    }).join('');
+    }).join(''));
   }
   document.querySelector('[data-anchors]').addEventListener('click', (e) => { const r = e.target.closest('[data-ai]'); if (r) { sel = { ui: sel.ui, ai: +r.dataset.ai }; map.select(sel.ui, sel.ai); } });
 
   // Undo, redo, reset, save
   toolbar.addEventListener('click', (e) => {
-    if (e.target.closest('[data-undo]') && undo.length) { redo.push(snapshot()); state = JSON.parse(undo.pop()); refresh(); }
-    if (e.target.closest('[data-redo]') && redo.length) { undo.push(snapshot()); state = JSON.parse(redo.pop()); refresh(); }
-    if (e.target.closest('[data-reset]')) { push(); state = JSON.parse(saved); refresh(); SG.toast('Back to the saved version'); }
+    if (e.target.closest('[data-undo]') && undo.length) { redo.push(snapshot()); restore(undo.pop()); }
+    if (e.target.closest('[data-redo]') && redo.length) { undo.push(snapshot()); restore(redo.pop()); }
+    if (e.target.closest('[data-reset]')) { push(); restore(saved); SG.toast('Back to the saved version'); }
     if (e.target.closest('[data-save]')) { document.querySelector('[data-save-plan]').textContent = 'SCN-OF-002'; document.querySelector('[data-save-form]').reset(); document.querySelector('[data-save-dialog]').showModal(); }
   });
   document.querySelector('[data-save-form]').addEventListener('submit', () => {
@@ -210,8 +233,9 @@
     SG.toast(`Saved as SCN-OF-002 version ${version}. Run the screening to update the results.`, { tone: 'success' });
   });
   document.addEventListener('keydown', (e) => {
-    if (!canEdit || e.target.matches('input, textarea, select')) return;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); toolbar.querySelector(e.shiftKey ? '[data-redo]' : '[data-undo]')?.click(); }
+    if (!canEdit || e.target.matches('input, textarea, select') || document.querySelector('dialog[open]')) return;
+    const key = e.key.toLowerCase(), again = key === 'z' ? e.shiftKey : key === 'y' && !mac;   // Ctrl+Y redoes on Windows too
+    if ((e.metaKey || e.ctrlKey) && (key === 'z' || again)) { e.preventDefault(); toolbar.querySelector(again ? '[data-redo]' : '[data-undo]')?.click(); }
   });
   window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 

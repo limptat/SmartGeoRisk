@@ -3,7 +3,8 @@
 
    study(el, opts)   The study area: survey coverage (export cable corridor and wind farm block), bathymetry,
                      the composite hazard map, seabed contacts, wrecks, "no data" hatching and the rig position.
-                     Pan with drag, zoom with the wheel or the buttons. Hover shows WGS 84 and the study grid (EPSG:32631).
+                     Pan with drag, zoom with the wheel, a pinch or the buttons. Hover shows WGS 84 and the study grid (EPSG:32631).
+                     On a touch screen one finger up or down scrolls the page; across it moves the map, and so do two fingers.
    planner(el, opts) The anchor planner around the rig, in metres on the study grid: survey coverage, hazards,
                      units with their mooring lines and draggable anchors. The page script owns the state.
    utm               WGS 84 ↔ UTM zone 31N (EPSG:32631), as the study grid.
@@ -90,10 +91,29 @@
   const fmtLat = (v) => `${Math.abs(v).toFixed(5)}° ${v >= 0 ? 'N' : 'S'}`;
   const fmtLon = (v) => `${Math.abs(v).toFixed(5)}° ${v >= 0 ? 'E' : 'W'}`;
 
-  /* Pan and zoom on the SVG viewBox. Returns { set, zoomBy, fit, vb } */
-  function panZoom(svg, start, { minW, maxW, onChange } = {}) {
-    const vb = { ...start };
-    const apply = () => { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); onChange?.(vb); };
+  /* Pan and zoom on the SVG viewBox, drawn once a frame. Returns { vb, toSvg, zoomBy, fit, resize }
+     home(): the view that shows everything. fit() glides back to it; resize() keeps the view you made when the box changes size. */
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function panZoom(svg, home, { minW, maxW, onChange } = {}) {
+    const vb = { ...home() };
+    let frame = 0, gliding = 0, goal = null, touched = false;   // touched: the view was moved by hand
+    const paint = () => { frame = 0; svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); onChange?.(vb); };
+    const apply = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const stop = () => { cancelAnimationFrame(gliding); goal = null; };
+    // The buttons and Fit ease to the new view in 0.2 s
+    const glide = (to) => {
+      cancelAnimationFrame(gliding);
+      goal = to;
+      if (still.matches) { Object.assign(vb, to); goal = null; apply(); return; }
+      const from = { ...vb }, t0 = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, Math.max(0, now - t0) / 200), k = 1 - (1 - t) ** 3;
+        for (const p of ['x', 'y', 'w', 'h']) vb[p] = from[p] + (to[p] - from[p]) * k;
+        paint();
+        if (t < 1) gliding = requestAnimationFrame(step); else goal = null;
+      };
+      gliding = requestAnimationFrame(step);
+    };
     const toSvg = (cx, cy) => {
       const r = svg.getBoundingClientRect();
       // preserveAspectRatio meet: work out the scale and offsets the browser uses
@@ -101,33 +121,81 @@
       const ox = (r.width - vb.w * s) / 2, oy = (r.height - vb.h * s) / 2;
       return [vb.x + (cx - r.left - ox) / s, vb.y + (cy - r.top - oy) / s, s];
     };
-    const zoomAt = (factor, px, py) => {
-      const w = Math.min(maxW, Math.max(minW, vb.w * factor));
-      const k = w / vb.w;
-      vb.x = px - (px - vb.x) * k; vb.y = py - (py - vb.y) * k; vb.w = w; vb.h *= k;
-      apply();
+    // The view after zooming by factor around the point (px, py), which stays where it is
+    const zoomed = (v, factor, px, py) => {
+      const w = Math.min(maxW, Math.max(minW, v.w * factor)), k = w / v.w;
+      return { x: px - (px - v.x) * k, y: py - (py - v.y) * k, w, h: v.h * k };
     };
-    svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
+    const zoomAt = (factor, px, py) => { stop(); touched = true; Object.assign(vb, zoomed(vb, factor, px, py)); apply(); };
+    // By how far you scroll, not per event: a trackpad sends many small steps a second, a mouse wheel a few large ones.
+    // A pinch on a trackpad arrives as a wheel with ctrlKey, in smaller steps.
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const [x, y] = toSvg(e.clientX, e.clientY);
+      zoomAt(Math.exp(Math.max(-60, Math.min(60, px)) * (e.ctrlKey ? 0.01 : 0.0023)), x, y);
+    }, { passive: false });
+    // Safari sends a trackpad pinch as gesture events
+    let scale = 1;
+    svg.addEventListener('gesturestart', (e) => { e.preventDefault(); scale = e.scale; });
+    svg.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (pinch) return;                                       // two fingers on a screen: handled below
+      const [x, y] = toSvg(e.clientX, e.clientY);
+      zoomAt(scale / e.scale, x, y); scale = e.scale;
+    });
+    // Two fingers: zoom and move, with the map staying under the fingers
+    let pinch = null;
+    const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+    const middle = (t) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    svg.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      stop(); drag = null;
+      pinch = { d: gap(e.touches), at: toSvg(...middle(e.touches)) };
+    }, { passive: false });
+    svg.addEventListener('touchmove', (e) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const d = gap(e.touches);
+      zoomAt(pinch.d / d, pinch.at[0], pinch.at[1]); pinch.d = d;
+      const [x, y] = toSvg(...middle(e.touches));
+      vb.x += pinch.at[0] - x; vb.y += pinch.at[1] - y;
+    }, { passive: false });
+    const lift = (e) => { if (e.touches.length < 2) pinch = null; };
+    svg.addEventListener('touchend', lift); svg.addEventListener('touchcancel', lift);
     let drag = null;
     svg.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) { drag = null; return; }
       if (e.button !== 0 || e.target.closest('[data-drag]')) return;
+      stop();
       const [, , s] = toSvg(e.clientX, e.clientY);
       drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, s, moved: false };
       svg.setPointerCapture(e.pointerId);
     });
     svg.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || pinch) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = touched = true;
+      if (!drag.moved) return;                                 // a click with a shaky hand is still a click
       vb.x = drag.vx - dx / drag.s; vb.y = drag.vy - dy / drag.s; apply();
     });
     const end = () => { if (drag?.moved) svg.dataset.justPanned = '1'; drag = null; setTimeout(() => delete svg.dataset.justPanned, 0); };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    apply();
+    paint();
     return {
       vb, toSvg,
-      zoomBy: (f) => zoomAt(f, vb.x + vb.w / 2, vb.y + vb.h / 2),
-      set: (next) => { Object.assign(vb, next); apply(); },
+      zoomBy: (f) => { const v = goal || vb; touched = true; glide(zoomed(v, f, v.x + v.w / 2, v.y + v.h / 2)); },
+      fit: () => { touched = false; glide(home()); },
+      resize: () => {
+        stop();
+        if (!touched) Object.assign(vb, home());
+        else {
+          const r = svg.getBoundingClientRect(), h = vb.w * (r.height || 3) / (r.width || 4);
+          vb.y += (vb.h - h) / 2; vb.h = h;
+        }
+        paint();
+      },
     };
   }
 
@@ -157,6 +225,10 @@
       readout(text) { const r = bottom.querySelector('[data-readout]'); if (r) r.textContent = text; },
     };
   }
+
+  const watermarkOn = (root) => {   // the word is also in the study bar, so screen readers skip this one
+    const w = document.createElement('div'); w.className = 'watermark'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<span>Illustrative</span>'; root.append(w);
+  };
 
   // Keep the "no data" hatching at the same size on screen at every zoom
   function scaleHatch(svg, unitsPerPx) {
@@ -253,6 +325,7 @@
     el('path', { d: pathOf(landPts), fill: 'var(--map-land)', stroke: 'var(--map-land-line)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }, svg);
     const labels = el('g', { 'font-size': 11, fill: 'var(--map-label)', 'font-family': 'Archivo, sans-serif' }, svg);
     TOWNS.forEach(([name, lo, la]) => { const [x, y] = P(lo, la); el('circle', { cx: x, cy: y, r: 1.8, fill: 'var(--map-label)' }, labels); const t = el('text', { x: x + 4, y: y + 12 }, labels); t.textContent = name; });
+    const townNames = [...labels.querySelectorAll('text')];
 
     // No data inside the study area: hatched (even-odd: the area minus the coverage)
     const [a0, a1] = [P(AREA[0][0], AREA[1][1]), P(AREA[1][0], AREA[0][1])];
@@ -305,9 +378,7 @@
       el('rect', { x: -3, y: -3, width: 6, height: 6, rx: 1, fill: 'var(--color-abyss)', stroke: 'var(--color-electric)', 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke' }, gr);
     }
 
-    if (watermark) {
-      const w = document.createElement('div'); w.className = 'watermark'; w.innerHTML = '<span>Illustrative</span>'; root.append(w);
-    }
+    if (watermark) watermarkOn(root);
 
     // Layers on / off
     const setLayer = (id, v) => { on[id] = v; svg.querySelectorAll(`[data-layer="${id}"]`).forEach((n) => { n.style.display = v ? '' : 'none'; }); };
@@ -324,9 +395,16 @@
       return { x: (x0 + x1) / 2 - W / 2, y: (y0 + y1) / 2 - H / 2, w: W, h: H };
     };
     let ui = null;
-    const pz = panZoom(svg, fit(), { minW: 30, maxW: 1400, onChange: (vb) => { const r = root.getBoundingClientRect(); const upp = vb.w / Math.max(1, r.width); ui?.scale(upp * M_PER_UNIT); scaleHatch(svg, upp); } });
+    const pz = panZoom(svg, fit, { minW: 30, maxW: 1400, onChange: (vb) => {
+      const upp = vb.w / Math.max(1, root.getBoundingClientRect().width);
+      ui?.scale(upp * M_PER_UNIT); scaleHatch(svg, upp);
+      // Town names: never larger than 12 px on screen, and left out where they would be too small to read
+      labels.setAttribute('font-size', Math.min(11, 12 * upp).toFixed(2));
+      townNames.forEach((t) => { t.style.display = 11 / upp < 9 ? 'none' : ''; });
+    } });
     if (interactive) {
-      ui = chrome(root, { onZoom: (f) => pz.zoomBy(f), onReset: () => pz.set(fit()) });
+      svg.style.touchAction = 'pan-y';   // one finger up or down scrolls the page, so the map never holds it back
+      ui = chrome(root, { onZoom: (f) => pz.zoomBy(f), onReset: () => pz.fit() });
       ui.scale((pz.vb.w / Math.max(1, root.getBoundingClientRect().width)) * M_PER_UNIT);
       svg.addEventListener('pointermove', (e) => {
         const [x, y] = pz.toSvg(e.clientX, e.clientY);
@@ -338,7 +416,7 @@
     } else {
       svg.style.pointerEvents = 'none';
     }
-    new ResizeObserver(() => pz.set(fit())).observe(root);
+    new ResizeObserver(() => pz.resize()).observe(root);
 
     svg.addEventListener('click', (e) => {
       if (svg.dataset.justPanned) return;
@@ -351,7 +429,7 @@
       highlight(type) {
         gHaz.querySelectorAll('[data-hazard]').forEach((h) => { h.style.opacity = !type || h.dataset.hazard === type ? '1' : '0.15'; });
       },
-      fit: () => pz.set(fit()),
+      fit: () => pz.fit(),
     };
   }
 
@@ -457,9 +535,9 @@
       else el('ellipse', { cx: X(h.c[0]), cy: Y(h.c[1]), rx: h.rx, ry: h.ry, fill: 'var(--color-risk-high)', opacity: 0.85, transform: `rotate(${geo.brg * 180 / Math.PI} ${X(h.c[0])} ${Y(h.c[1])})` }, gh);
     });
     const layer = el('g', {}, svg);
-    const wm = document.createElement('div'); wm.className = 'watermark'; wm.innerHTML = '<span>Illustrative</span>'; root.append(wm);
+    watermarkOn(root);
 
-    let current = state, lines = [], selected = null, upp = 4, frame = 0;
+    let current = state, lines = [], selected = null, upp = 4;
     const COLOR = { conflict: 'var(--color-alert)', clear: 'var(--color-ok)', nodata: 'var(--color-ice)', 'no-survey': 'var(--color-ice)' };
 
     function draw() {
@@ -511,6 +589,8 @@
       dragging.moved = true;
       onMove?.(dragging.ui, dragging.ai, c.e + x, c.n - y, false);
     });
+    // On a touch screen, dragging an anchor never scrolls the page
+    svg.addEventListener('touchstart', (e) => { if (dragging) e.preventDefault(); }, { passive: false });
     const end = () => { if (dragging?.moved) onCommit?.(); dragging = null; };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     svg.addEventListener('keydown', (e) => {
@@ -527,31 +607,33 @@
     function select(uiIdx, aiIdx) { selected = { ui: uiIdx, ai: aiIdx }; draw(); onSelect?.(uiIdx, aiIdx); }
 
     const fit = () => {
-      // Fit every anchor of every unit, with a margin
-      const r = root.getBoundingClientRect(), ar = (r.width || 4) / (r.height || 3);
+      // Fit every anchor of every unit, with a margin. In a narrow box they also stay clear of the zoom buttons (56 px)
+      const r = root.getBoundingClientRect(), ar = (r.width || 4) / (r.height || 3), free = r.width && r.width < 640 ? (r.width - 56) / r.width : 1;
       const pts = current.units.flatMap((u) => u.anchors.map((a) => [X(a.e), Y(a.n)]));
-      const x0 = Math.min(...pts.map((p) => p[0])) - 250, x1 = Math.max(...pts.map((p) => p[0])) + 250;
-      const y0 = Math.min(...pts.map((p) => p[1])) - 250, y1 = Math.max(...pts.map((p) => p[1])) + 250;
-      const W = Math.max(x1 - x0, (y1 - y0) * ar), H = W / ar;
-      return { x: (x0 + x1) / 2 - W / 2, y: (y0 + y1) / 2 - H / 2, w: W, h: H };
+      let x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
+      let y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+      const px = Math.max((x1 - x0) / free, (y1 - y0) * ar) * 1.15 / (r.width || 400);   // about how many metres a pixel shows
+      const m = Math.max(250, 24 * px);                                                  // room for an anchor's ring at the edge,
+      x0 -= m; x1 += m; y0 -= m; y1 += m + 24 * px;                                      // and for the scale bar at the foot
+      const W = Math.max((x1 - x0) / free, (y1 - y0) * ar), H = W / ar;
+      return { x: (x0 + x1) / 2 - W * free / 2, y: (y0 + y1) / 2 - H / 2, w: W, h: H };
     };
     let ui = null;
-    const pz = panZoom(svg, fit(), { minW: 600, maxW: 14000, onChange: (vb) => {
-      const r = root.getBoundingClientRect(); upp = vb.w / Math.max(1, r.width); ui?.scale(upp); scaleHatch(svg, upp);
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
+    const pz = panZoom(svg, fit, { minW: 600, maxW: 14000, onChange: (vb) => {
+      upp = vb.w / Math.max(1, root.getBoundingClientRect().width); ui?.scale(upp); scaleHatch(svg, upp);
+      draw();
     } });
-    ui = chrome(root, { onZoom: (f) => pz.zoomBy(f), onReset: () => pz.set(fit()) });
+    ui = chrome(root, { onZoom: (f) => pz.zoomBy(f), onReset: () => pz.fit() });
     ui.scale(pz.vb.w / Math.max(1, root.getBoundingClientRect().width));
     svg.classList.add('grab');
-    new ResizeObserver(() => pz.set(fit())).observe(root);
-    draw();
+    new ResizeObserver(() => pz.resize()).observe(root);
 
     return {
       update(next) { current = next; draw(); return lines; },
       lines: () => lines,
       select,
       geo,
-      fit: () => pz.set(fit()),
+      fit: () => pz.fit(),
     };
   }
 

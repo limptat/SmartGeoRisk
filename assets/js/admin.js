@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, roleTile, esc, statusPill, fmtShort, ROLES } = SG;
+  const { icon, roleTile, esc, statusPill, fmtShort, plural, redraw, ROLES } = SG;
   const { user, ready } = SG.initShell({ page: 'admin', title: 'Administration' });
   if (!ready) return;
 
@@ -23,14 +23,14 @@
     const staffed = own.filter((s) => assignments.some((a) => a.study === s.id)).length;
     document.querySelector('[data-summary]').innerHTML = SG.statStrip([
       { label: 'People with a role', icon: 'users', value: people.length, of: people.length, note: 'one role each' },
-      { label: 'Studies with people assigned', icon: 'clipboard', value: staffed, of: own.length, note: assignments.length ? `${assignments.length} assignments` : 'none assigned yet', tone: staffed < own.length ? 'warn' : '' },
+      { label: 'Studies with people assigned', icon: 'clipboard', value: staffed, of: own.length, note: assignments.length ? plural(assignments.length, 'assignment') : 'none assigned yet', tone: staffed < own.length ? 'warn' : '' },
       { label: 'Studies in a project', icon: 'folder', value: studies.length - unlinked, of: studies.length, note: unlinked ? `${unlinked} without one` : 'all linked', tone: unlinked ? 'warn' : '' },
       { label: 'Audit events', icon: 'shield', value: D.audit.events + (events.length - D.history.length), note: 'hash chain intact' },
     ]);
   }
 
   function renderPeople() {
-    document.querySelector('[data-people]').innerHTML = people.map((p, i) => {
+    redraw(document.querySelector('[data-people]'), people.map((p, i) => {
       const r = ROLES[p.role];
       return `<tr>
         <td class="whitespace-nowrap"><span class="person font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${esc(p.id)}</span></td>
@@ -39,15 +39,18 @@
         <td>${p.demo ? statusPill('active', { label: 'Active · demo' }) : statusPill('pending', { label: 'Invited', tip: 'Signs in with a temporary password first' })}</td>
         <td class="w-px text-right">${SG.iconButton('pencil', `Change the role of ${p.name}`, { tip: 'Change role', kind: 'ghost', attrs: `data-change="${i}"` })}</td>
       </tr>`;
-    }).join('');
+    }).join(''));
   }
 
   const roleOptions = (sel) => Object.entries(ROLES).map(([k, r]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${r.label}</option>`).join('');
   const dlg = document.querySelector('[data-role-dialog]'), form = document.querySelector('[data-role-form]');
   let editing = null;
+  const invalid = (name, on) => form.elements[name].setAttribute('aria-invalid', String(on));
+  ['name', 'user', 'confirm'].forEach((name) => form.elements[name].addEventListener('input', () => invalid(name, false)));
   function openRole(i) {
     editing = i;
     form.reset();
+    ['name', 'user', 'confirm'].forEach((name) => invalid(name, false));
     const isNew = i === null;
     dlg.querySelectorAll('[data-new-only]').forEach((n) => { n.hidden = !isNew; });
     dlg.querySelector('[data-role-title]').textContent = isNew ? 'Add a person' : `Change the role of ${people[i].name}`;
@@ -59,12 +62,18 @@
   document.querySelector('[data-people]').addEventListener('click', (e) => { const b = e.target.closest('[data-change]'); if (b) openRole(+b.dataset.change); });
   document.querySelector('[data-add-person]').addEventListener('click', () => openRole(null));
   form.addEventListener('submit', (e) => {
-    if (form.elements.confirm.value.trim() !== user.id) { e.preventDefault(); form.elements.confirm.setAttribute('aria-invalid', 'true'); form.elements.confirm.focus(); SG.toast(`Type your username (${user.id}) to confirm.`, { tone: 'alert' }); return; }
-    const role = form.elements.role.value;
-    const now = new Date().toISOString().slice(0, 19);
+    const refuse = (name, why) => { e.preventDefault(); invalid(name, true); form.elements[name].focus(); SG.toast(why, { tone: 'alert' }); };
+    const name = form.elements.name.value.trim(), id = form.elements.user.value.trim();
     if (editing === null) {
-      const name = form.elements.name.value.trim() || 'New person';
-      people.push({ id: form.elements.user.value.trim() || 'new.person', name, role, demo: false });
+      if (!name) return refuse('name', 'Enter the person\'s name.');
+      if (!id) return refuse('user', 'Enter a username.');
+      if (people.some((p) => p.id === id)) return refuse('user', `${id} is already in use.`);
+    }
+    if (form.elements.confirm.value.trim() !== user.id) return refuse('confirm', `Type your username (${user.id}) to confirm.`);
+    const role = form.elements.role.value;
+    const now = SG.nowStamp();
+    if (editing === null) {
+      people.push({ id, name, role, demo: false });
       events.unshift({ when: now, who: user.name, role: ROLES[user.role].label, what: 'Added a person', detail: `${name} as ${ROLES[role].label.toLowerCase()}` });
       SG.toast(`${name} added. They'll replace the temporary password at first sign-in.`, { tone: 'success' });
     } else {
@@ -83,29 +92,34 @@
     document.querySelector('[data-as-person]').innerHTML = people.filter((p) => STUDY_ROLE[p.role]).map((p) => `<option value="${p.id}">${esc(p.name)} · ${STUDY_ROLE[p.role]}</option>`).join('');
   }
   function renderAssignments() {
-    document.querySelector('[data-assignments]').innerHTML = assignments.length ? assignments.map((a, i) => `
+    redraw(document.querySelector('[data-assignments]'), assignments.length ? assignments.map((a, i) => `
       <tr><td class="font-mono text-sm">${a.study}</td><td>${SG.person(a.name)}</td><td class="text-sm">${a.role}</td><td class="text-sm text-ice/60">Just now</td>
       <td class="w-px text-right">${SG.iconButton('userMinus', `Remove ${a.name} from ${a.study}`, { tip: 'Remove from study', kind: 'ghost', attrs: `data-unassign="${i}"` })}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="py-8 text-center text-sm text-ice/55">No one is assigned to a study yet.</td></tr>';
+      : '<tr><td colspan="5" class="py-8 text-center text-sm text-ice/55">No one is assigned to a study yet.</td></tr>');
   }
   document.querySelector('[data-assign-form]').addEventListener('submit', (e) => {
     e.preventDefault();
     const p = people.find((x) => x.id === e.target.person.value);
     if (assignments.some((a) => a.study === e.target.study.value && a.id === p.id)) { SG.toast(`${p.name} is already on ${e.target.study.value}.`); return; }
     assignments.push({ study: e.target.study.value, id: p.id, name: p.name, role: STUDY_ROLE[p.role] });
-    events.unshift({ when: new Date().toISOString().slice(0, 19), who: user.name, role: ROLES[user.role].label, what: 'Assigned a study role', detail: `${p.name} on ${e.target.study.value} as ${STUDY_ROLE[p.role].toLowerCase()}` });
+    events.unshift({ when: SG.nowStamp(), who: user.name, role: ROLES[user.role].label, what: 'Assigned a study role', detail: `${p.name} on ${e.target.study.value} as ${STUDY_ROLE[p.role].toLowerCase()}` });
     renderAssignments(); renderAudit(); summary();
     SG.toast(`${p.name} assigned to ${e.target.study.value}`, { tone: 'success' });
   });
-  document.querySelector('[data-assignments]').addEventListener('click', (e) => { const b = e.target.closest('[data-unassign]'); if (b) { assignments.splice(+b.dataset.unassign, 1); renderAssignments(); summary(); } });
+  document.querySelector('[data-assignments]').addEventListener('click', (e) => { const b = e.target.closest('[data-unassign]'); if (!b) return;
+    const [a] = assignments.splice(+b.dataset.unassign, 1);
+    events.unshift({ when: SG.nowStamp(), who: user.name, role: ROLES[user.role].label, what: 'Removed a study role', detail: `${a.name} from ${a.study}` });
+    renderAssignments(); renderAudit(); summary();
+    SG.toast(`${a.name} removed from ${a.study}`);
+  });
 
   // Studies and projects
   function renderProjects() {
-    document.querySelector('[data-projects]').innerHTML = projects.map((p) => `<li class="flex items-center justify-between gap-3 px-5 py-3"><span><span class="font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${p.id}</span></span><span class="text-sm text-ice/60">${studies.filter((s) => s.project === p.id).length} studies</span></li>`).join('');
-    document.querySelector('[data-studies]').innerHTML = studies.map((s, i) => `
+    document.querySelector('[data-projects]').innerHTML = projects.map((p) => `<li class="flex items-center justify-between gap-3 px-5 py-3"><span><span class="font-medium">${esc(p.name)}</span><span class="block font-mono text-xs text-ice/55">${p.id}</span></span><span class="text-sm text-ice/60">${plural(studies.filter((s) => s.project === p.id).length, 'study', 'studies')}</span></li>`).join('');
+    redraw(document.querySelector('[data-studies]'), studies.map((s, i) => `
       <tr><td><span class="font-mono text-xs text-ice/55">${s.id}</span><span class="block font-medium">${esc(s.name)}</span></td>
       <td class="whitespace-nowrap">${SG.stagePill(s)}</td><td class="text-sm whitespace-nowrap">${SG.person(s.owner)}</td>
-      <td><label class="sr-only" for="pj-${i}">Project for ${s.id}</label><select id="pj-${i}" class="field h-9 w-auto min-w-[10rem]" data-link="${i}"><option value="">None</option>${projects.map((p) => `<option value="${p.id}" ${s.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td></tr>`).join('');
+      <td><label class="sr-only" for="pj-${i}">Project for ${s.id}</label><select id="pj-${i}" class="field h-9 w-auto min-w-[10rem]" data-link="${i}"><option value="">None</option>${projects.map((p) => `<option value="${p.id}" ${s.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></td></tr>`).join(''));
   }
   document.querySelector('[data-studies]').addEventListener('change', (e) => {
     const s = studies[+e.target.dataset.link]; s.project = e.target.value || null;

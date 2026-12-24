@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill } = SG;
+  const { icon, esc, statusPill, redraw } = SG;
   const { ready } = SG.initShell({ page: 'evidence', context: 'study', step: 'evidence' });
   if (!ready) return;
 
@@ -25,26 +25,27 @@
   const FILTERS = [['all', 'All'], ['unverified', 'Unverified'], ['review', 'Needs specialist'], ['verified', 'Verified'], ['rejected', 'Rejected'], ['insufficient', 'Not enough evidence']];
   const total = () => Object.values(counts).reduce((a, b) => a + b, 0);
   function renderFilters() {
-    document.querySelector('[data-filters]').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${k === filter}" data-filter="${k}">${l} <span class="chip-count">${k === 'all' ? total() : counts[k]}</span></button>`).join('');
+    redraw(document.querySelector('[data-filters]'), FILTERS.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${k === filter}" data-filter="${k}">${l} <span class="chip-count">${k === 'all' ? total() : counts[k]}</span></button>`).join(''));
   }
   const AI = { 'EV-001': 'Buried channel · likely', 'EV-002': 'Boulders · likely', 'EV-003': 'Boulders · possible', 'EV-004': 'Buried channel · possible', 'EV-005': 'Buried channel · likely', 'EV-006': 'Boulders · likely', 'EV-007': 'Buried channel · likely', 'EV-008': 'Buried channel · possible' };
 
   function renderRows() {
     const list = items.filter((i) => filter === 'all' || i.state === filter);
-    document.querySelector('[data-rows]').innerHTML = list.map((i) => `
+    redraw(document.querySelector('[data-rows]'), list.map((i) => `
       <tr data-row="${i.id}" tabindex="0" aria-selected="${i.id === selected}">
         <td class="whitespace-nowrap"><span class="font-mono text-sm">${i.id}</span><span class="block text-xs text-ice/55">${esc(i.kind)} · ${esc(i.topic.toLowerCase())}</span></td>
         <td class="min-w-[14rem]"><q class="text-ice/85">${esc(i.quote)}</q><span class="mt-1 block text-xs text-ice/50">${i.doc} · page ${i.page}${suggestions ? ` · <span class="text-electric light:text-sea">AI: ${AI[i.id]}</span>` : ''}</span></td>
         <td class="text-sm whitespace-nowrap text-ice/60">${statusPill('nodata', { label: 'Not located', tip: 'Add a position (KP or coordinates) to use it' })}</td>
         <td class="whitespace-nowrap">${statusPill(i.state)}</td>
-      </tr>`).join('') || `<tr><td colspan="4" class="py-10 text-center text-sm text-ice/55">No items in this state in the sample.</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="4" class="py-10 text-center text-sm text-ice/55">No items in this state in the sample.</td></tr>`);
     document.querySelector('[data-showing]').textContent = `This prototype shows a sample of ${items.length} of the ${total()} items extracted from ${report.id}.`;
   }
 
   function renderDetail() {
     const i = items.find((x) => x.id === selected);
-    const btn = (action, label, kind, ic) => `<button type="button" class="btn btn-${kind} btn-sm" data-act="${action}" ${canVerify ? '' : 'disabled'}>${ic ? icon(ic, 'size-3.5') : ''}${label}</button>`;
-    document.querySelector('[data-detail]').innerHTML = `
+    // The state it is already in is not on offer
+    const btn = (action, label, kind, ic) => `<button type="button" class="btn btn-${kind} btn-sm" data-act="${action}" ${canVerify && action !== i.state ? '' : 'disabled'}>${ic ? icon(ic, 'size-3.5') : ''}${label}</button>`;
+    redraw(document.querySelector('[data-detail]'), `
       <div class="panel-head"><h2 class="panel-title"><span class="font-mono">${i.id}</span></h2>${statusPill(i.state)}</div>
       <div class="p-5">
         <blockquote class="border-l-2 border-electric/60 pl-4 text-[15px] leading-relaxed light:border-sea/60">${esc(i.quote)}</blockquote>
@@ -58,7 +59,7 @@
           ${btn('verified', 'Verify', 'primary', 'check')}${btn('amend', 'Amend', 'secondary')}${btn('review', 'Needs specialist', 'secondary')}${btn('rejected', 'Reject', 'danger')}
         </div>
         ${SG.note(canVerify ? 'Check the quote, values, units and position against the report page first.' : `Verified by ${SG.whoCan('verify-evidence')}.`, { cls: 'mt-3' })}
-      </div>`;
+      </div>`);
   }
 
   document.querySelector('[data-report]').innerHTML = `
@@ -76,13 +77,12 @@
   const dlg = document.querySelector('[data-decide-dialog]');
   const form = document.querySelector('[data-decide-form]');
   let pending = null;
-  function decide(state, note) {
+  function decide(state, note, word = SG.STATUS[state][0].toLowerCase()) {
     const i = items.find((x) => x.id === selected);
-    if (i.state === state) return;
     counts[i.state]--; counts[state]++;
     i.state = state;
     renderFilters(); renderRows(); renderDetail();
-    SG.toast(`${i.id}: ${SG.STATUS[state][0].toLowerCase()}${note ? ', note recorded' : ''}`, { tone: state === 'verified' ? 'success' : 'info' });
+    SG.toast(`${i.id}: ${word}${note ? ', note recorded' : ''}`, { tone: state === 'verified' ? 'success' : 'info' });
   }
   document.querySelector('[data-detail]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -99,7 +99,7 @@
   });
   form.addEventListener('submit', (e) => {
     if (!form.elements.note.value.trim()) { e.preventDefault(); form.elements.note.focus(); return; }
-    decide(pending === 'rejected' ? 'rejected' : 'verified', true);
+    if (pending === 'rejected') decide('rejected', true); else decide('verified', true, 'amended and verified');
   });
 
   document.querySelector('[data-filters]').addEventListener('click', (e) => {
@@ -108,7 +108,6 @@
   });
   const rows = document.querySelector('[data-rows]');
   rows.addEventListener('click', (e) => { const r = e.target.closest('[data-row]'); if (r) { selected = r.dataset.row; renderRows(); renderDetail(); } });
-  rows.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.closest('[data-row]')?.click(); });
   document.querySelector('[data-suggest]').addEventListener('click', (e) => {
     suggestions = true; e.currentTarget.disabled = true;
     renderRows(); renderDetail();

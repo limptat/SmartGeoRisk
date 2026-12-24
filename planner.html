@@ -47,7 +47,7 @@
 
         <!-- ▼ app-anchor-map -->
         <section class="panel flex min-w-0 flex-col overflow-hidden" aria-label="Anchor plan map">
-          <div class="relative h-[28rem] lg:h-[36rem]" data-map></div>
+          <div class="relative h-[min(28rem,70dvh)] lg:h-[36rem]" data-map></div>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ice/[0.07] px-4 py-3 text-xs text-ice/70 light:border-ice/10">
             <span class="flex items-center gap-1.5"><span class="h-0.5 w-5 bg-alert"></span>Conflict</span>
             <span class="flex items-center gap-1.5"><span class="h-0 w-5 border-t-2 border-dashed border-ice/70"></span>Not enough data</span>
@@ -84,7 +84,7 @@
         <h2 id="save-title" class="text-lg font-semibold">Save a new version</h2>
         <p class="mt-2 text-sm leading-relaxed text-ice/70">Each save is a new version of <span class="font-mono" data-save-plan></span>. Earlier versions and their screenings are kept.</p>
         <label for="save-note" class="field-label mt-5">What changed <span class="font-normal text-ice/45">(optional)</span></label>
-        <input id="save-note" name="note" class="field mt-1.5" placeholder="e.g. Moved A3 and A5 clear of MP-02" />
+        <input id="save-note" name="note" type="text" class="field mt-1.5" placeholder="e.g. Moved A3 and A5 clear of MP-02" />
       </div>
       <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
         <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>

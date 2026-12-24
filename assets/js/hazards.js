@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill } = SG;
+  const { icon, esc, statusPill, redraw } = SG;
   const { ready } = SG.initShell({ page: 'hazards', context: 'study', step: 'hazards' });
   if (!ready) return;
 
@@ -48,19 +48,19 @@
   // Hazard types
   const SW = ['', 'haz-1', 'haz-2', 'haz-3'];
   function renderTypes() {
-    document.querySelector('[data-types]').innerHTML = types.map((t) => `
+    redraw(document.querySelector('[data-types]'), types.map((t) => `
       <li><button type="button" class="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric ${t.id === selected ? 'bg-sea/10 light:bg-sea/[0.06]' : ''}" aria-pressed="${t.id === selected}" data-type="${t.id}">
         <span class="swatch ${SW[t.level]} mt-1"></span>
         <span class="min-w-0 flex-1"><span class="block text-sm font-medium">${esc(t.name)}</span><span class="block text-xs text-ice/55">${esc(t.group)} · ${t.count} features</span></span>
-        ${statusPill(t.state === 'unknown' ? 'unknown' : t.state)}
-      </button></li>`).join('');
+        ${statusPill(t.state)}
+      </button></li>`).join(''));
   }
   function renderDetail() {
     const box = document.querySelector('[data-type-detail]');
     const t = types.find((x) => x.id === selected);
     box.hidden = !t;
     if (!t) return;
-    box.innerHTML = `
+    redraw(box, `
       <p class="font-semibold">${esc(t.name)}</p>
       <p class="mt-0.5 text-sm text-ice/60">${esc(t.detail || t.group)}. ${t.count} features, for example <span class="font-mono text-xs">${esc(t.ids)}</span></p>
       <div class="mt-4 flex flex-wrap gap-2">
@@ -68,7 +68,7 @@
         <button type="button" class="btn btn-secondary btn-sm" data-check="conditions" ${canCheck ? '' : 'disabled'}>Amend</button>
         <button type="button" class="btn btn-danger btn-sm" data-check="rejected" ${canCheck ? '' : 'disabled'}>Reject</button>
       </div>
-      ${SG.note(canCheck ? 'Accepting checks every feature of this type at once. You can amend single features on the map later.' : `Checked by ${SG.whoCan('verify-hazards')}.`, { cls: 'mt-2.5' })}`;
+      ${SG.note(canCheck ? 'Accepting checks every feature of this type at once. You can amend single features on the map later.' : `Checked by ${SG.whoCan('verify-hazards')}.`, { cls: 'mt-2.5' })}`);
   }
   function select(type) {
     selected = type && selected !== type ? type : null;

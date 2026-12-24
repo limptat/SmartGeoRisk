@@ -24,7 +24,7 @@
         'geotechnical-engineer': 'There is no CPT or borehole data in NS-0002 yet, and criterion C-OF-2 (soil suitability) depends on it. Ask the GIS analyst for it, then verify the soil statements in Evidence.',
         'hse-reviewer': 'Safety zones, habitat and restricted areas only have partial coverage. Check that dataset in Data, then the environmental statements in Evidence.',
         'engineering-approver': 'Criteria set CS-OF-ANCHOR-SEMISUB-DEMO v0.1 is a draft, and two exclusion rules (EX-OF-1, EX-OF-2) wait for your confirmation. No approval package is ready yet.',
-        'operations-manager': 'Nothing needs your decision yet. NS-0002 is in Draft (S0): 3 mandatory datasets are missing, so it can\'t reach approval. Review shows what blocks it.',
+        'operations-manager': 'Nothing needs your decision yet. NS-0002 is in Draft (S0): 3 datasets are missing, so it can\'t reach approval. Review shows what blocks it.',
         'marine': 'Plan SCN-OF-002 has a conflict: MP-01 and MP-02 have crossing lines. Open the anchor planner, then record a practicality statement in Handover.',
         'mooring-engineer': 'Fix the crossing lines between MP-01 and MP-02 in SCN-OF-002, save a new version and run the screening again.',
         'rig-move-coordinator': 'Start the rig move record in Handover: mobilisation date, approval route and unit. The handover pack becomes available at S5.',
@@ -180,7 +180,7 @@
     const match = Object.keys({ ...ANSWERS, ...WHATIF }).find((k) => k.toLowerCase() === q.toLowerCase());
     answer(match || q);
   });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); drawer.querySelector('[data-ask-form]').requestSubmit(); } });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); drawer.querySelector('[data-ask-form]').requestSubmit(); } });
 
   function open(question) {
     opener = document.activeElement;

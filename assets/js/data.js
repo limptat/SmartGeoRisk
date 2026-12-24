@@ -76,7 +76,7 @@
   /* ── Where NS-0002 stands in each step of the study workflow ─────────────
      state: done | attention | blocked | todo.  Shown in the study bar and on the Dashboard. */
   const progress = {
-    data:      { state: 'blocked',   note: '3 mandatory datasets missing' },
+    data:      { state: 'blocked',   note: '3 datasets missing' },
     hazards:   { state: 'attention', note: '0 of 255 features checked' },
     evidence:  { state: 'attention', note: '98 items to verify' },
     criteria:  { state: 'attention', note: 'Criteria are a draft' },
@@ -247,8 +247,8 @@
   /* ── Marine: plans (each save is a new version) and the anchor spread of the current plan.
      Anchor positions are in the study grid (EPSG:32631, metres). The rig sits at the centre. */
   const plans = [
-    { id: 'SCN-OF-002', name: 'Rig move plan', version: 1, saved: '2026-12-14T16:36:00', by: 'Widad Hafzan', units: 2, runs: 1, current: true },
-    { id: 'SCN-OF-001', name: 'Rig move plan', version: 1, saved: '2026-12-09T22:10:00', by: 'Widad Hafzan', units: 1, runs: 1 },
+    { id: 'SCN-OF-002', name: 'Rig move plan', study: 'NS-0002', version: 1, saved: '2026-12-14T16:36:00', by: 'Widad Hafzan', units: 2, runs: 1, current: true },
+    { id: 'SCN-OF-001', name: 'Rig move plan', study: 'NS-0002', version: 1, saved: '2026-12-09T22:10:00', by: 'Widad Hafzan', units: 1, runs: 1 },
   ];
   const rigCentre = { e: 385875.0, n: 5888750.0 };
   const anchors = [
@@ -337,9 +337,9 @@
   const audit = { events: 126, chain: 'intact' };
 
   const notifications = [
-    { id: 'n1', when: '2026-12-14T16:36:00', title: 'Screening finished', text: 'RUN-OF-69E43A326B on SCN-OF-002 is ready. It is illustrative.', href: 'screening.html', unread: true },
-    { id: 'n2', when: '2026-12-13T11:09:00', title: '2 uploads are waiting for release', text: 'PKG-8B444DBE and PKG-A7A84490 are in quarantine.', href: 'readiness.html#uploads', unread: true },
-    { id: 'n3', when: '2026-12-12T09:40:00', title: 'Report extracted', text: 'DOC-76B5E539 gave 98 evidence items to verify.', href: 'evidence.html', unread: true },
+    { id: 'n1', study: 'NS-0002', when: '2026-12-14T16:36:00', title: 'Screening finished', text: 'RUN-OF-69E43A326B on SCN-OF-002 is ready. It is illustrative.', href: 'screening.html', unread: true },
+    { id: 'n2', study: 'NS-0002', when: '2026-12-13T11:09:00', title: '2 uploads are waiting for release', text: 'PKG-8B444DBE and PKG-A7A84490 are in quarantine.', href: 'readiness.html#uploads', unread: true },
+    { id: 'n3', study: 'NS-0002', when: '2026-12-12T09:40:00', title: 'Report extracted', text: 'DOC-76B5E539 gave 98 evidence items to verify.', href: 'evidence.html', unread: true },
   ];
 
   window.SmartGeoRisk = {

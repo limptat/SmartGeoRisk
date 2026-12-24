@@ -36,19 +36,19 @@
 
       <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <!-- ▼ app-practicality -->
-        <section id="practicality" class="panel scroll-mt-24" aria-labelledby="prac-title">
+        <section id="practicality" class="panel" aria-labelledby="prac-title">
           <div class="panel-head"><div><h2 id="prac-title" class="panel-title">Practicality statement</h2><p class="panel-sub">Consulted input from the marine captain or mooring engineer, for SCN-OF-002 version 1.</p></div></div>
           <div class="p-5" data-practicality></div>
         </section>
 
         <!-- ▼ app-alternative-requests -->
-        <section id="alternatives" class="panel scroll-mt-24" aria-labelledby="alt-title">
+        <section id="alternatives" class="panel" aria-labelledby="alt-title">
           <div class="panel-head"><div><h2 id="alt-title" class="panel-title">Alternative position requests</h2><p class="panel-sub">Each request becomes a task for the mooring engineer.</p></div></div>
           <div data-alternatives></div>
         </section>
 
         <!-- ▼ app-rig-move-record -->
-        <section id="rigmove" class="panel scroll-mt-24" aria-labelledby="move-title">
+        <section id="rigmove" class="panel" aria-labelledby="move-title">
           <div class="panel-head"><div><h2 id="move-title" class="panel-title">Rig move record</h2><p class="panel-sub">Kept by the rig move coordinator.</p></div><span data-lead></span></div>
           <div class="p-5" data-rigmove></div>
         </section>
@@ -60,12 +60,12 @@
         </section>
 
         <!-- ▼ app-transmittal -->
-        <section id="transmittal" class="panel scroll-mt-24" aria-labelledby="tx-title">
+        <section id="transmittal" class="panel" aria-labelledby="tx-title">
           <div class="panel-head"><div><h2 id="tx-title" class="panel-title">Handover pack</h2><p class="panel-sub">Approved positions, bearings and distances, seabed evidence, cautions and conditions, CRS and the approval reference.</p></div></div>
           <div class="p-5">
             <div class="grid gap-4 sm:grid-cols-2">
-              <div><label for="tx-to" class="field-label">Recipient</label><input id="tx-to" class="field mt-1.5" disabled /></div>
-              <div><label for="tx-ref" class="field-label">Reference</label><input id="tx-ref" class="field mt-1.5" disabled /></div>
+              <div><label for="tx-to" class="field-label">Recipient</label><input id="tx-to" type="text" class="field mt-1.5" disabled /></div>
+              <div><label for="tx-ref" class="field-label">Reference</label><input id="tx-ref" type="text" class="field mt-1.5" disabled /></div>
             </div>
             <button type="button" class="btn btn-secondary mt-4" disabled>Record transmittal</button>
             <p class="note mt-2"><span class="note-label">Note:</span> Available when the study is approved for engineering verification (S5).</p>
@@ -74,13 +74,13 @@
 
         <!-- ▼ app-screening-history -->
         <section class="panel overflow-hidden" aria-labelledby="sh-title">
-          <div class="panel-head"><h2 id="sh-title" class="panel-title">Screening history</h2><a href="screening.html" class="link text-sm">Open Screening</a></div>
+          <div class="panel-head"><h2 id="sh-title" class="panel-title">Screening history</h2><a href="screening.html" data-study="NS-0002" class="link text-sm">Open Screening</a></div>
           <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Run</th><th scope="col">Plan</th><th scope="col">Result</th><th scope="col">When</th></tr></thead><tbody data-runs></tbody></table></div>
         </section>
       </div>
 
       <!-- ▼ app-external-references -->
-      <section id="references" class="panel mt-6 scroll-mt-24 overflow-hidden" aria-labelledby="xr-title">
+      <section id="references" class="panel mt-6 overflow-hidden" aria-labelledby="xr-title">
         <div class="panel-head"><div><h2 id="xr-title" class="panel-title">External references</h2><p class="panel-sub">Engineering verification (S6) and the operational approval (S7) are granted outside the platform and recorded here.</p></div></div>
         <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Stage</th><th scope="col">Reference</th><th scope="col">Issued by</th><th scope="col">Confirmed</th></tr></thead>
           <tbody><tr><td colspan="4" class="py-8 text-center text-sm text-ice/55">No external references yet. They can be recorded from S5.</td></tr></tbody></table></div>

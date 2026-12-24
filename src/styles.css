@@ -95,8 +95,15 @@
   }
 }
 
+/* From one page to the next the old page fades into the new one, where the browser can (Chrome, Edge, Safari 18.2).
+   Elsewhere, and with reduced motion, the page simply changes. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: dark; scroll-padding-top: 5.5rem; }  /* what a link or the Tab key brings into view stays clear of the sticky header */
 
   /* Light mode — a cool paper page, white panels, slate-navy text.
      Accents are deepened so text and icons in them keep WCAG AA contrast on light surfaces. */
@@ -192,6 +199,14 @@
            aria-[invalid=true]:border-alert aria-[invalid=true]:ring-alert/15
            light:border-ice/20 light:placeholder:text-ice/55 light:hover:border-ice/35;
   }
+  .field:disabled { @apply cursor-not-allowed opacity-60 hover:border-ice/[0.14] light:hover:border-ice/20; }
+  /* A select looks the same in every browser: our own chevron in place of the browser's arrow (#7A8797 reads on both modes) */
+  select.field {
+    @apply cursor-pointer appearance-none pr-9 text-ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A8797' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.625rem center; background-size: 1rem;
+  }
+  select.field:disabled { @apply cursor-not-allowed; }
   .field-label { @apply block text-[13px] font-medium text-ice/70 light:text-ice/80; }
 
   /* Tooltip for icon-only buttons: put the text in data-tip. Light on dark, dark on light;
@@ -227,6 +242,14 @@
   .pill-idle { @apply border-ice/12 bg-ice/[0.04] text-ice/70 light:text-ice/80; }
   .pill-warn { @apply border-warn/30 bg-warn/10 text-warn; }
   .pill-alert { @apply border-alert/30 bg-alert/10 text-alert; }
+  /* By day the words in a pill are a shade deeper than the status colour (10% ink), so they keep 4.5:1 on the pill's own
+     tint, also in a selected row or a grey box. The tint, the border and the icon colours elsewhere are unchanged. */
+  .pill-live, .pill-warn, .pill-alert {
+    &:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--pill-tone) 90%, var(--color-ice)); }
+  }
+  .pill-live { --pill-tone: var(--color-ok); }
+  .pill-warn { --pill-tone: var(--color-warn); }
+  .pill-alert { --pill-tone: var(--color-alert); }
 
   /* Geohazard risk pills: the risk colour on a 10% tint of itself with a 30% border, like the status pills.
      <span class="pill pill-risk-high"><span class="risk-dot"></span>High</span> */
@@ -299,7 +322,7 @@
   .switch[aria-checked="true"]::after { @apply left-[16px] bg-white; }
 
   /* Small uppercase label over a group of rows in a panel or menu (map layers: Survey, Maritime …). */
-  .group-label { @apply text-[11px] font-semibold text-ice/45 uppercase; }
+  .group-label { @apply text-[11px] font-semibold text-ice/56 uppercase light:text-ice/66; }
 
   /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (ok), "warn" or "alert" recolour it. */
   .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
@@ -352,16 +375,9 @@
            light:text-ice/85;
   }
 
-  /* Account menu. The demo's Switch role list always shows every role in full, never in a scrolling box.
-     One column while the window is tall enough; in a shorter window the list goes into two columns
-     (and the menu widens) so it still fits. Each role group stays whole in its column. Only in a window
-     too short even for that does the whole menu scroll, so nothing is ever out of reach. */
+  /* Account menu. The demo's Switch role list shows its four seats in full, never in a scrolling box.
+     Only in a window too short for the whole menu does the menu itself scroll, so nothing is ever out of reach. */
   .account-menu { @apply w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain; scrollbar-width: thin; }
-  .role-group { break-inside: avoid; }
-  @media (min-width: 40rem) and (max-height: 52rem) {
-    .account-menu { @apply w-[35rem]; }
-    .role-list { @apply columns-2 gap-x-1; }
-  }
 
   /* Dialogs */
   .dialog {
@@ -374,10 +390,12 @@
      that hides more fades out. initStrips in app.js sets data-fade and brings the current item into view. */
   .strip { @apply overflow-x-auto overscroll-x-contain; scrollbar-width: none; }
   .strip::-webkit-scrollbar { display: none; }
+  .strip[role="tablist"] { scroll-margin-block: 0 50dvh; }  /* a link to a tab (#uploads) also shows what is under the tabs */
   .strip[data-fade="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
   .strip[data-fade="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
   .strip[data-fade="both"] { mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); }
 
+  .scroll-thin:focus-visible, .strip:focus-visible { @apply rounded-lg outline-2 outline-offset-[-2px] outline-electric; }
   .scroll-thin { position: relative; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ice) 15%, transparent) transparent; }
 
   /* Logo that swaps with the mode: <img class="logo-for-dark"> + <img class="logo-for-light"> */
@@ -408,10 +426,6 @@
      The current step's mark gets a ring in the selection colour. */
   .step-link[aria-current="page"] .step-mark { @apply outline-2 outline-offset-2 outline-electric light:outline-sea; }
   .step-line { @apply h-px w-4 shrink-0 bg-ice/15 light:bg-ice/20 sm:w-6; }
-  .step-num {
-    @apply grid size-5 shrink-0 place-items-center rounded-full border border-ice/20 font-mono text-[11px] text-ice/70 light:border-ice/25;
-  }
-  .step-link[aria-current="page"] .step-num { @apply border-electric bg-electric text-abyss light:border-sea light:bg-sea light:text-white; }
 
   /* State marks for steps, checks and tasks: the same four everywhere. Colour is never the only cue: each has its own shape. */
   .state-mark { @apply inline-grid size-4 shrink-0 place-items-center rounded-full; }
@@ -433,7 +447,7 @@
 
   /* Panel header with a title and optional actions */
   .panel-head { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10; }
-  .panel-sub { @apply mt-0.5 text-sm text-ice/55; }
+  .panel-sub { @apply mt-0.5 text-sm text-ice/55 light:text-ice/69; }
 
   /* Tables */
   .tbl { @apply w-full border-collapse text-left text-sm; }
@@ -441,7 +455,7 @@
   .tbl td { @apply border-t border-ice/[0.06] px-4 py-3 align-top light:border-ice/[0.09]; }
   .tbl tbody tr:first-child td { @apply border-t-0; }
   .tbl tbody tr[data-row] { @apply cursor-pointer transition-colors hover:bg-ice/[0.03] aria-selected:bg-sea/10 light:aria-selected:bg-sea/[0.06]; }
-  .tbl .num { @apply text-right font-mono tabular-nums; }
+  .tbl .num { @apply text-right font-mono whitespace-nowrap tabular-nums; }
   .tbl tbody th { @apply static border-t border-ice/[0.06] bg-transparent px-4 py-3 text-left text-sm font-medium whitespace-nowrap text-ice/70 shadow-none light:border-ice/[0.09]; }
   .tbl tbody tr:first-child th { @apply border-t-0; }
 
@@ -491,16 +505,16 @@
   .stat > dt { @apply flex items-center justify-between gap-2 text-[13px] font-medium text-ice/60 light:text-ice/70; }
   .stat-icon { @apply shrink-0 text-ice/45; }
   .stat > .stat-value { @apply mt-2 font-sans text-[1.75rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]; }
-  .stat-of { @apply text-base font-medium tracking-normal text-ice/45; }
+  .stat-of { @apply text-base font-medium tracking-normal text-ice/56 light:text-ice/66; }
   .stat > .stat-bar { @apply mt-3; }
-  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55; }
+  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55 light:text-ice/69; }
   .stat[data-tone="alert"] .stat-num { @apply text-alert; }
   .stat[data-tone="warn"] .stat-num { @apply text-warn; }
 
   /* Note: one line of information that isn't an action, written "Note: …" (note() in app.js). Standard caption size and
      colour (text-xs, ice/55) like every other caption; only "Note:" is medium weight. Used for who does something when it
      isn't you, when something becomes available, and short hints. Not a callout: callouts are for what blocks the study. */
-  .note { @apply text-xs leading-relaxed text-ice/55; }
+  .note { @apply text-xs leading-relaxed text-ice/55 light:text-ice/69; }
   .note-label { @apply font-medium; }
 
   /* A person's name, wherever it is shown (person() and names() in app.js): ASH Signature Blue (#00338F) by day,
@@ -545,6 +559,10 @@
 .callout > svg:first-child { box-sizing: content-box; padding: 7px; margin: 0; border-radius: 9999px; background-color: color-mix(in oklab, currentColor 16%, transparent); }
 .callout-alert > svg:first-child { color: var(--callout-warm); }
 
+/* Small status words in a summary card's note, by day: the same deeper shade as in the pills, so they keep 4.5:1 on the grey card */
+.stat-note .text-warn:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-warn) 90%, var(--color-ice)); }
+.stat-note .text-alert:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-alert) 90%, var(--color-ice)); }
+
 /* Stepper mark: the state mark at 20px with a 12px icon (unlayered, so it wins over the mark's own size utilities) */
 .state-mark.step-mark { width: 1.25rem; height: 1.25rem; }
 .state-mark.step-mark > svg { width: 0.75rem; height: 0.75rem; }
@@ -552,16 +570,18 @@
 /* Map (inline SVG, drawn by map.js) */
 .sgr-map { --map-sea: #0B1420; --map-land: #1A2230; --map-land-line: rgb(238 242 246 / 0.22); --map-label: rgb(238 242 246 / 0.55); }
 [data-color-mode="light"] .sgr-map { --map-sea: #E4ECF3; --map-land: #F7F7F4; --map-land-line: rgb(14 23 38 / 0.25); --map-label: rgb(14 23 38 / 0.6); }
-.sgr-map > svg { display: block; width: 100%; height: 100%; touch-action: none; }
+.sgr-map > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .sgr-map .grab { cursor: grab; }
 .sgr-map .grab:active { cursor: grabbing; }
 .sgr-map .nodata { fill: url(#sgr-hatch); }
-.sgr-map .anchor-handle { cursor: grab; }
+.sgr-map .anchor-handle { cursor: grab; touch-action: none; }
 .sgr-map .anchor-handle:focus-visible { outline: none; }
 .sgr-map .anchor-handle:focus-visible circle.ring { stroke: var(--color-electric); stroke-width: 3; }
 
 /* Secondary text set with text-ice/NN gets a little more opacity, so even small text keeps
    at least 4.5:1 contrast on every surface it sits on (panels, raised controls, selected rows).
+   These rules only reach text-ice/NN in the HTML and the scripts. A component class that sets it with @apply above writes the
+   raised step itself (text-ice/55 light:text-ice/69), as .panel-sub, .note, .stat-note and .group-label do.
    Same specificity as the utility and later in the layer, so hover:/aria-* variants still win.
    Dark mode: only the faintest steps (35–45) are raised. */
 @layer utilities {

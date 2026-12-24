@@ -52,7 +52,7 @@
         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-dialog aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="space-y-4 px-6 py-5">
-        <div><label for="spec-name" class="field-label">Name</label><input id="spec-name" name="name" class="field mt-1.5" required /></div>
+        <div><label for="spec-name" class="field-label">Name</label><input id="spec-name" name="name" type="text" class="field mt-1.5" required /></div>
         <div class="grid gap-4 sm:grid-cols-2">
           <div><label for="spec-kind" class="field-label">Type</label><select id="spec-kind" name="kind" class="field mt-1.5"><option value="vessel">Vessel</option><option value="rig">Rig</option><option value="barge">Barge</option></select></div>
           <div><label for="spec-lines" class="field-label">Mooring lines</label><input id="spec-lines" name="lines" type="number" min="0" max="16" value="8" class="field mt-1.5" /></div>

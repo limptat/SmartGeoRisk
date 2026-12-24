@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, statusPill, fmtShort, stateMark } = SG;
+  const { esc, statusPill, fmtShort, stateMark } = SG;
   const { user, ready } = SG.initShell({ page: 'handover', context: 'marine', title: 'Handover' });
   if (!ready) return;
 
@@ -54,7 +54,7 @@
       <div class="scroll-thin overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Lines</th><th scope="col">Reason</th><th scope="col">By</th><th scope="col">Status</th></tr></thead>
         <tbody>${requests.length ? requests.map((r) => `<tr><td class="font-mono text-sm">${esc(r.lines)}</td><td class="text-sm">${esc(r.reason)}</td><td class="text-sm whitespace-nowrap">${SG.person(r.by)}</td><td>${statusPill('in-review', { label: 'With the mooring engineer' })}</td></tr>`).join('')
           : '<tr><td colspan="4" class="py-6 text-center text-sm text-ice/55">No requests yet.</td></tr>'}</tbody></table></div>
-      <form class="grid gap-3 border-t border-ice/[0.07] p-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:items-end light:border-ice/10" data-alt-form>
+      <form class="grid gap-3 border-t border-ice/[0.07] p-5 sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-end light:border-ice/10" data-alt-form>
         <div><label for="alt-l" class="field-label">Lines</label><input id="alt-l" name="lines" class="field mt-1.5 font-mono" placeholder="e.g. A3, A5" ${canAlt ? '' : 'disabled'} /></div>
         <div><label for="alt-r" class="field-label">Reason</label><input id="alt-r" name="reason" class="field mt-1.5" placeholder="e.g. Clear of MP-02 lines, shorter run for the AHTS" ${canAlt ? '' : 'disabled'} /></div>
         <button type="submit" class="btn btn-secondary" ${canAlt ? '' : 'disabled'}>Send request</button>
@@ -88,7 +88,7 @@
       e.preventDefault();
       const f = e.target;
       if (!f.date.value) { f.date.focus(); return; }
-      renderMove({ date: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(f.date.value)), route: f.route.value || 'Not set', unit: f.unit.value });
+      renderMove({ date: SG.fmtDate(`${f.date.value}T00:00`), route: f.route.value || 'Not set', unit: f.unit.value });
       SG.toast('Rig move record saved', { tone: 'success' });
     });
   };

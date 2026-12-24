@@ -6,7 +6,7 @@
 (() => {
   const SG = window.SmartGeoRisk;
   const D = SG.DATA;
-  const { icon, esc, stateMark, statusPill, fmtShort, ROLES } = SG;
+  const { icon, esc, stateMark, fmtShort, ROLES } = SG;
   const { user, study } = SG.initShell({ page: 'home', title: 'Dashboard' });
   const role = ROLES[user.role];
 
@@ -14,7 +14,7 @@
   const TASKS = {
     'gis-analyst': [
       { state: 'blocked', title: 'Upload the 3 missing datasets', detail: 'Pipelines and cables, structures and wellheads, and geotechnical data. Every screening stays illustrative until they are in.', href: 'readiness.html#gate', action: 'Open Data' },
-      { state: 'attention', title: 'Release or reject 2 uploads', detail: 'PKG-8B444DBE and PKG-A7A84490 have been in quarantine since 13 Dec.', href: 'readiness.html#uploads', action: 'Review uploads' },
+      { state: 'attention', title: 'Release or reject 2 uploads', detail: 'PKG-8B444DBE and PKG-A7A84490 have been in quarantine since 13 Dec 2026.', href: 'readiness.html#uploads', action: 'Review uploads' },
       { state: 'todo', title: 'Submit NS-0002 for specialist review', detail: 'Opens after a governed screening (S2).', href: 'review.html', action: 'See Review' },
     ],
     'geohazards-specialist': [
@@ -39,7 +39,7 @@
       { state: 'todo', title: 'No approval packages yet', detail: 'NS-0002 is in Draft (S0).', href: 'review.html', action: 'See Review' },
     ],
     'operations-manager': [
-      { state: 'blocked', title: 'NS-0002 can\'t move past Draft', detail: '3 mandatory datasets are missing and no reviews are recorded.', href: 'review.html', action: 'See what blocks it' },
+      { state: 'blocked', title: 'NS-0002 can\'t move past Draft', detail: '3 datasets are missing and no reviews are recorded.', href: 'review.html', action: 'See what blocks it' },
       { state: 'todo', title: 'No decisions due', detail: 'Options to choose from appear here once a study is approved for engineering verification (S5).', href: 'review.html#decision', action: 'See Review' },
       { state: 'done', title: 'Audit trail is intact', detail: '126 events, hash chain intact.', href: 'reports.html#audit', action: 'Open Reports' },
     ],
@@ -61,7 +61,7 @@
     'system-admin': [
       { state: 'attention', title: 'Assign reviewers to NS-0002', detail: 'No study role assignments yet, so its discipline reviews can\'t start.', href: 'admin.html#assignments', action: 'Assign roles' },
       { state: 'attention', title: 'Link 3 studies to a project', detail: 'NS-0002, NS-0003 and USR-OFF-24ADE6 have no project.', href: 'admin.html#studies', action: 'Open studies' },
-      { state: 'attention', title: 'Check 1 refused action', detail: 'Charlotte Hughes was refused an approval on 14 Dec. Only the engineering approver can approve.', href: 'admin.html#audit', action: 'Open audit log' },
+      { state: 'attention', title: 'Check 1 refused action', detail: 'Charlotte Hughes was refused an approval on 14 Dec 2026. Only the engineering approver can approve.', href: 'admin.html#audit', action: 'Open audit log' },
       { state: 'done', title: 'Audit log integrity', detail: '126 events, hash chain intact.', href: 'admin.html#audit', action: 'Open audit log' },
     ],
   };
@@ -85,7 +85,7 @@
   document.querySelector('[data-role-label]').textContent = role.label;
   const lastLogin = document.querySelector('[data-last-login]');
   if (user.lastLogin) lastLogin.textContent = `Last login ${SG.fmtDateTime(user.lastLogin)}`;
-  else { lastLogin.remove(); document.querySelector('[data-last-login-sep]').remove(); }
+  else lastLogin.closest('[data-last-login-row]').remove();
   document.querySelector('[data-purpose]').textContent = role.purpose;
   document.querySelector('[data-main-actions]').innerHTML = (MAIN[user.role] || []).map(([href, ic, label, kind]) => `<a href="${href}" class="btn btn-${kind}">${icon(ic)}${label}</a>`).join('');
 
@@ -97,13 +97,14 @@
   const tasksCard = { label: 'Your tasks', icon: 'clipboard', value: open, of: tasks.length, note: open ? 'need you now' : 'nothing needs you now', tone: open ? 'warn' : '' };
   const governed = D.runs.filter((r) => r.mode === 'Governed').length;
   const screeningsCard = { label: 'Governed screenings', icon: 'target', value: governed, of: D.runs.length, note: `${D.runs.length - governed} ${D.runs.length - governed === 1 ? 'is' : 'are'} illustrative` };
-  const withData = D.studies.filter((s) => s.content).length;
+  const studies = SG.study.all();
+  const withData = studies.filter((s) => s.content).length;
   const missing = D.gate.filter((g) => g.status === 'missing').length;
-  const linked = D.studies.filter((s) => s.project).length;
+  const linked = studies.filter((s) => s.project).length;
   const glance = user.role === 'system-admin'
     ? [{ label: 'People with a role', icon: 'users', value: D.people.length, of: D.people.length, note: 'one role each' },
-       { label: 'Studies with reviewers', icon: 'clipboard', value: 0, of: D.studies.filter((s) => !s.parent).length, note: 'none assigned yet', tone: 'warn' },
-       { label: 'Studies in a project', icon: 'layers', value: linked, of: D.studies.length, note: `${D.studies.length - linked} without one`, tone: linked < D.studies.length ? 'warn' : '' },
+       { label: 'Studies with reviewers', icon: 'clipboard', value: 0, of: studies.filter((s) => !s.parent).length, note: 'none assigned yet', tone: 'warn' },
+       { label: 'Studies in a project', icon: 'layers', value: linked, of: studies.length, note: `${studies.length - linked} without one`, tone: linked < studies.length ? 'warn' : '' },
        { label: 'Audit events', icon: 'shield', value: D.audit.events, note: 'hash chain intact' }]
     : marineRole
       ? [tasksCard,
@@ -111,7 +112,7 @@
          { label: 'Practicality statements', icon: 'handover', value: 0, of: D.plans.length, unit: 'plans', note: 'none recorded yet', tone: 'warn' },
          screeningsCard]
       : [tasksCard,
-         { label: 'Studies with data', icon: 'folder', value: withData, of: D.studies.length, note: `${D.studies.length - withData} have no data yet` },
+         { label: 'Studies with data', icon: 'folder', value: withData, of: studies.length, note: `${studies.length - withData} have no data yet` },
          { label: 'Evidence gate, NS-0002', icon: 'database', value: missing, of: D.gate.length, unit: 'missing', note: 'blocking a governed run', tone: missing ? 'alert' : '' },
          screeningsCard];
   document.querySelector('[data-glance]').innerHTML = SG.statStrip(glance);
@@ -120,7 +121,7 @@
   document.querySelector('[data-task-count]').textContent = tasks.length;
   const urgent = (t) => t.state === 'blocked' || t.state === 'attention';
   document.querySelector('[data-tasks]').innerHTML = tasks.map((t) => `
-    <li><a href="${t.href}" class="group flex items-start gap-3 px-5 py-4 transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric">
+    <li><a href="${t.href}" data-study="NS-0002" class="group flex items-start gap-3 px-5 py-4 transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric">
       ${stateMark(t.state, 'mt-1 size-5')}
       <span class="min-w-0 flex-1">
         <span class="block font-semibold ${urgent(t) ? '' : 'text-ice/80'}">${esc(t.title)}</span>
@@ -174,7 +175,7 @@
   }
 
   // Studies
-  document.querySelector('[data-studies]').innerHTML = SG.study.all().map((s) => `
+  document.querySelector('[data-studies]').innerHTML = studies.map((s) => `
     <li><button type="button" class="block w-full cursor-pointer px-5 py-3 text-left transition-colors outline-offset-[-2px] hover:bg-ice/[0.03] focus-visible:outline-2 focus-visible:outline-electric" data-pick-study="${esc(s.id)}">
       <span class="flex min-h-5 items-center gap-2"><span class="font-mono text-xs text-ice/55">${esc(s.id)}</span>${s.id === study.id ? '<span class="pill pill-info h-5 px-2 text-[11px]">Active</span>' : ''}</span>
       <span class="mt-0.5 block text-sm font-medium">${esc(s.name)}</span>

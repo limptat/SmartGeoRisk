@@ -88,7 +88,7 @@
         </dl>
         ${progress ? `
           <p class="mt-5 text-sm font-medium text-ice/70">Steps</p>
-          <ul class="mt-2 grid grid-cols-1 gap-1.5 text-sm">${SG.STEPS.map((st, i) => `<li class="flex items-center gap-2">${stateMark(progress[st.id].state)}<span class="w-24 shrink-0">${i + 1}. ${st.title}</span><span class="truncate text-ice/55">${esc(progress[st.id].note)}</span></li>`).join('')}</ul>` : ''}
+          <ul class="mt-2 grid grid-cols-1 gap-1.5 text-sm">${SG.STEPS.map((st, i) => `<li class="flex items-start gap-2">${stateMark(progress[st.id].state, 'mt-0.5')}<span class="w-24 shrink-0">${i + 1}. ${st.title}</span><span class="min-w-0 text-ice/55">${esc(progress[st.id].note)}</span></li>`).join('')}</ul>` : ''}
         <div class="mt-6 flex flex-wrap gap-2">
           ${s.parent ? `<button type="button" class="btn btn-primary" data-open-study="${esc(s.parent)}">Open ${esc(s.parent)}</button>`
             : `<button type="button" class="btn btn-primary" data-open-study="${esc(s.id)}">${s.id === active.id ? 'Continue' : 'Open study'}${icon('arrowRight')}</button>`}
@@ -106,7 +106,6 @@
   });
   document.querySelector('[data-search]').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); render(); });
   rows.addEventListener('click', (e) => { const r = e.target.closest('[data-row]'); if (r) { selected = r.dataset.row; rows.querySelectorAll('[data-row]').forEach((x) => x.setAttribute('aria-selected', String(x === r))); renderDetail(); } });
-  rows.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.closest('[data-row]')?.click(); });
   detail.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open-study]'); if (!b) return;
     SG.study.set(b.dataset.openStudy);
@@ -121,17 +120,19 @@
     const b = e.target.closest('[data-open-new]'); if (!b) return;
     form.reset();
     if (b.dataset.envPreset) form.elements.env.value = b.dataset.envPreset;
-    form.querySelector('[data-name-error]').classList.add('hidden');
+    nameError(false);
     dialog.showModal();
   });
+  const nameError = (on) => { form.querySelector('[data-name-error]').classList.toggle('hidden', !on); form.elements.name.setAttribute('aria-invalid', String(on)); };
+  form.elements.name.addEventListener('input', () => nameError(false));
   form.querySelector('[data-fake-browse]').addEventListener('click', () => SG.toast('In the prototype, draw the area after the study is created.'));
   form.addEventListener('submit', (e) => {
     const name = form.elements.name.value.trim();
-    if (!name) { e.preventDefault(); form.querySelector('[data-name-error]').classList.remove('hidden'); form.elements.name.setAttribute('aria-invalid', 'true'); form.elements.name.focus(); return; }
+    if (!name) { e.preventDefault(); nameError(true); form.elements.name.focus(); return; }
     const envValue = form.elements.env.value;
-    const n = all().filter((s) => s.id.startsWith('NS-')).length + 1;
+    const n = Math.max(...all().map((s) => +(s.id.match(/^NS-(\d+)$/)?.[1] || 0))) + 1;
     const id = `NS-${String(n).padStart(4, '0')}`;
-    const now = new Date().toISOString().slice(0, 19);
+    const now = SG.nowStamp();
     SG.study.add({ id, name, env: envValue, stage: 0, project: form.elements.project.value || null, owner: user.name, created: now, updated: now, crs: 'Set from the area', content: false });
     SG.study.set(id);
     SG.toast(`${id} created. Next, add its data.`, { tone: 'success' });

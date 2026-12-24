@@ -9,6 +9,7 @@
      study                  → StudyContextService (the study every study page works on)
      initShell              → <app-header>, <app-context-bar> (study steps or marine tabs), <app-next-step>
      initMenu               → CDK Menu (cdkMenuTriggerFor + cdkMenu / cdkMenuItem)
+     redraw                 → nothing to port: Angular's @for (track) keeps the focused element
      toast                  → ToastService + <app-toast-outlet>
      statusPill, stateMark  → <app-status-pill>, <app-state-mark>: the one status vocabulary of the platform
    ────────────────────────────────────────────────────────────────────────── */
@@ -81,8 +82,8 @@
   const roleTile = (name, size = 'sm') => `<span class="grid ${ROLE_TILE[size][0]} shrink-0 place-items-center rounded-md bg-sea text-white" aria-hidden="true">${icon(name, ROLE_TILE[size][1])}</span>`;
 
   /* ── Roles ───────────────────────────────────────────────────────────────
-     The ten roles of the Smart GeoRisk role guides. The login offers four demo seats
-     (GIS analyst, Geohazards specialist, Marine captain / engineer, Operations manager); the account menu can switch to any role.
+     The ten roles of the Smart GeoRisk role guides. The demo offers four of them (SEATS, below), on the login page
+     and in the account menu; the other six are for real accounts, and for the people in Administration and the reviews.
      nav: the header sections the role sees. focus: the study steps that matter most to the role (marked on its Dashboard). */
   const ROLES = {
     'gis-analyst': { label: 'GIS analyst', icon: 'layers', nav: ['home', 'studies', 'marine'], group: 'Data and studies',
@@ -97,9 +98,9 @@
       purpose: 'Approves criteria sets and approval packages for engineering verification.' },
     'operations-manager': { label: 'Operations manager', icon: 'gauge', nav: ['home', 'studies'], group: 'Approval and decisions',
       purpose: 'Sees risk across studies and picks the preferred option once it is technically approved.' },
-    'marine': { label: 'Marine captain / engineer', icon: 'ship', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
+    'marine': { label: 'Marine captain / engineer', icon: 'anchor', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
       purpose: 'Checks anchor plans for practicality, records statements and asks for alternative positions.' },
-    'mooring-engineer': { label: 'Mooring engineer', icon: 'anchor', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
+    'mooring-engineer': { label: 'Mooring engineer', icon: 'ship', nav: ['home', 'marine', 'studies'], group: 'Marine operations',
       purpose: 'Builds anchor patterns for a vessel or rig, saves plan versions and compares them.' },
     'rig-move-coordinator': { label: 'Rig move coordinator', icon: 'handover', nav: ['home', 'marine'], group: 'Marine operations',
       purpose: 'Keeps the rig move record, the handover pack and the external references up to date.' },
@@ -107,6 +108,8 @@
       purpose: 'Manages people, roles and study access, and watches audit integrity. Never edits engineering content.' },
   };
   const ROLE_LABEL = Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, v.label]));
+  // The demo's four seats: the same roles, order and icons as the login page's Explore the demo. Change both together.
+  const SEATS = ['gis-analyst', 'geohazards-specialist', 'marine', 'operations-manager'];
 
   // What each role may do (from the permission matrix). The UI disables what a role can't do and says who can.
   const PERMISSIONS = {
@@ -146,7 +149,7 @@
   const session = {
     get() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } },
     set(value) { try { sessionStorage.setItem(KEY, JSON.stringify(value)); } catch {} },
-    clear() { try { sessionStorage.removeItem(KEY); } catch {} },
+    clear() { try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(NEW_KEY); } catch {} },
   };
 
   // Pages opened directly (without the login page) use the GIS analyst demo seat, so they can be reviewed.
@@ -163,19 +166,12 @@
   const whoCan = (action) => WHO[action] || 'another role';
 
   /* ── Study context: the study every study page works on (remembered on this device) ── */
+  // New studies last as long as the session: the demo says that nothing you change is kept. Signing out clears them.
   const NEW_KEY = 'sgr.newStudies';
+  const added = () => { try { return JSON.parse(sessionStorage.getItem(NEW_KEY)) || []; } catch { return []; } };
   const study = {
-    all() {
-      let extra = [];
-      try { extra = JSON.parse(localStorage.getItem(NEW_KEY)) || []; } catch {}
-      return [...D().studies, ...extra];
-    },
-    add(entry) {
-      let extra = [];
-      try { extra = JSON.parse(localStorage.getItem(NEW_KEY)) || []; } catch {}
-      extra.push(entry);
-      try { localStorage.setItem(NEW_KEY, JSON.stringify(extra)); } catch {}
-    },
+    all() { return [...D().studies, ...added()]; },
+    add(entry) { try { sessionStorage.setItem(NEW_KEY, JSON.stringify([...added(), entry])); } catch {} },
     get(id) { return study.all().find((s) => s.id === id); },
     current() {
       let id = null;
@@ -222,6 +218,8 @@
     const d = new Date(iso);
     return `${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)}, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(d)}`;
   };
+  // Now, in the user's own time, written like the times in data.js (no zone): '2026-12-24T11:14:00'
+  const nowStamp = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
   // Timestamps always carry the year: "14 Dec 2026, 16:36" (the same as fmtDateTime; kept for the pages that call it)
   const fmtShort = (iso) => fmtDateTime(iso);
   // A day in full: "Tuesday, 15 December 2026"
@@ -269,6 +267,30 @@
     return html.replace(re, (m) => `<span class="person">${m}</span>`);
   }
 
+  /* ── Redrawing a list without losing the keyboard's place ─────────────────
+     redraw(box, html) replaces what is in the box. If the focus was in it, it goes back to the same control (matched by
+     its id or data- attributes), or to the first one that can take it when that control is gone or can't be used now. */
+  function redraw(box, html) {
+    const el = document.activeElement;
+    let key = null;
+    if (el && el !== box && box.contains(el)) {
+      key = el.id ? `#${CSS.escape(el.id)}`
+        : [...el.attributes].filter((a) => /^data-(?!tip)/.test(a.name)).map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('') || el.tagName.toLowerCase();
+    }
+    box.innerHTML = html;
+    if (!key) return;
+    let next = null;
+    try { next = box.querySelector(key); } catch {}
+    if (!next || next.disabled) next = box.querySelector('button:not([disabled]), a[href], [tabindex="0"]');
+    next?.focus({ preventScroll: true });
+  }
+  // Table rows you can select ([data-row], tabindex 0) answer to Enter and Space, like a click
+  document.addEventListener('keydown', (e) => {
+    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches?.('[data-row]')) return;
+    e.preventDefault();
+    e.target.click();
+  });
+
   /* ── Summary cards, with context (.stat-strip) ─────────────────────────────
      items: { label, icon, value, of, unit, note, tone }
        value / of: the figure out of its total ("2 of 3"); unit: words after the total ("missing"); no 'of': no bar.
@@ -290,12 +312,14 @@
 
   /* ── Menus (menu button pattern, as on AIROV) ────────────────────────────
      [data-menu] holds [data-menu-trigger] and [data-menu-panel]. Click or Enter / Space / ↓ opens it.
-     ↑ ↓ Home End move between items, Esc, Tab or a click outside closes it. */
+     ↑ ↓ Home End move between items, Esc, Tab, a click outside or a chosen link closes it. A panel with role="dialog"
+     holds text and links, so there Tab moves through its links and closes it only when it leaves the panel. */
   function initMenu(root, { onOpen, onClose } = {}) {
     const trigger = root.querySelector('[data-menu-trigger]');
     const panel = root.querySelector('[data-menu-panel]');
     if (!trigger || !panel) return null;
-    const items = () => [...panel.querySelectorAll('[role^="menuitem"]:not([disabled]), [data-menu-input]')];
+    const isDialog = panel.getAttribute('role') === 'dialog';
+    const items = () => [...panel.querySelectorAll(isDialog ? 'a[href], button:not([disabled])' : '[role^="menuitem"]:not([disabled])')];
     const open = (focusItem) => {
       panel.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
@@ -319,20 +343,21 @@
     panel.addEventListener('keydown', (e) => {
       const list = items();
       const i = list.indexOf(document.activeElement);
-      const typing = e.target.matches('input, textarea');
       if (e.key === 'Escape') { e.preventDefault(); close({ restoreFocus: true }); }
-      else if (e.key === 'Tab') close();
+      else if (e.key === 'Tab') { if (!isDialog) close(); }
       else if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
       else if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); list[i <= 0 ? list.length - 1 : i - 1]?.focus(); }
-      else if (e.key === 'Home' && !typing && list.length) { e.preventDefault(); list[0]?.focus(); }
-      else if (e.key === 'End' && !typing && list.length) { e.preventDefault(); list.at(-1)?.focus(); }
+      else if (e.key === 'Home' && list.length) { e.preventDefault(); list[0]?.focus(); }
+      else if (e.key === 'End' && list.length) { e.preventDefault(); list.at(-1)?.focus(); }
     });
+    panel.addEventListener('click', (e) => { if (e.target.closest('a[href]')) close(); });   // also for a link to this page
     document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
     root.addEventListener('focusout', (e) => { if (e.relatedTarget && !root.contains(e.relatedTarget)) close(); });
     return { open, close };
   }
 
-  /* ── Tabs: [role=tablist] with [role=tab][aria-controls]; the panels are [role=tabpanel] ── */
+  /* ── Tabs: [role=tablist] with [role=tab][aria-controls]; the panels are [role=tabpanel] ──
+     page.html#uploads opens that tab, on arrival and from a link on the page itself, and brings the tabs into view. */
   function initTabs(list, { onChange } = {}) {
     const tabs = [...list.querySelectorAll('[role="tab"]')];
     const select = (tab, focus = false) => {
@@ -352,10 +377,16 @@
         const i = tabs.indexOf(t);
         if (e.key === 'ArrowRight') { e.preventDefault(); select(tabs[(i + 1) % tabs.length], true); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+        if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
+        if (e.key === 'End') { e.preventDefault(); select(tabs.at(-1), true); }
       });
     });
-    const wanted = tabs.find((t) => `#${t.dataset.tab}` === location.hash) || tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
-    select(wanted);
+    const fromHash = () => tabs.find((t) => `#${t.dataset.tab}` === location.hash);
+    const reveal = () => requestAnimationFrame(() => list.scrollIntoView({ block: 'nearest' }));
+    const wanted = fromHash();
+    select(wanted || tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+    if (wanted) reveal();
+    window.addEventListener('hashchange', () => { const t = fromHash(); if (t) { select(t); reveal(); } });
     return { select: (name) => { const t = tabs.find((x) => x.dataset.tab === name); if (t) select(t); } };
   }
 
@@ -422,16 +453,15 @@
   /* ── Toasts ──────────────────────────────────────────────────────────── */
   const TOAST_TONE = { info: 'text-info', success: 'text-ok', alert: 'text-alert' };
   const TOAST_ICON = { info: ICON.info, success: ICON.check, alert: ICON.alert };
+  // The outlet is on the page from the start, so a screen reader reads the first toast too. An open dialog covers the
+  // whole page, whatever the z-index, so while one is open the toasts are shown inside it.
+  const outlet = Object.assign(document.createElement('div'), { className: 'pointer-events-none fixed inset-x-4 bottom-6 z-[100] flex flex-col items-center gap-2' });
+  outlet.dataset.toastOutlet = '';
+  outlet.setAttribute('role', 'status');
+  document.addEventListener('close', (e) => { if (e.target.contains?.(outlet)) document.body.append(outlet); }, true);
   function toast(message, { tone = 'info', duration = 3600 } = {}) {
-    let outlet = document.querySelector('[data-toast-outlet]');
-    if (!outlet) {
-      outlet = document.createElement('div');
-      outlet.dataset.toastOutlet = '';
-      outlet.setAttribute('role', 'status');
-      outlet.setAttribute('aria-live', 'polite');
-      outlet.className = 'pointer-events-none fixed inset-x-4 bottom-6 z-[100] flex flex-col items-center gap-2';
-      document.body.append(outlet);
-    }
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (outlet.parentElement !== host) host.append(outlet);
     const item = document.createElement('div');
     item.className = 'flex max-w-md translate-y-2 items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice opacity-0 shadow-2xl shadow-shade/40 backdrop-blur transition duration-300';
     item.innerHTML = `<svg class="mt-px size-4 shrink-0 ${TOAST_TONE[tone]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TOAST_ICON[tone]}</svg><span></span>`;
@@ -506,20 +536,14 @@
       .map((n) => `<a href="${n.href}" class="nav-link"${n.id === section ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
     const read = readSet();
     const unread = D().notifications.filter((n) => !read.has(n.id)).length;
-    const seats = Object.entries(ROLES).reduce((groups, [key, r]) => { (groups[r.group] ||= []).push([key, r]); return groups; }, {});
     const switcher = user.demo ? `
           <div class="h-px bg-ice/[0.08]" role="separator"></div>
           <div class="p-1.5" role="group" aria-label="Switch role">
             <p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Switch role (demo)</p>
-            <div class="role-list">${Object.entries(seats).map(([group, list]) => `
-              <div class="role-group">
-                <p class="group-label px-2.5 pt-2 pb-1">${group}</p>
-                ${list.map(([key, r]) => `
-                <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
-                  ${roleTile(r.icon)}<span class="flex-1">${r.label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
-                </button>`).join('')}
-              </div>`).join('')}
-            </div>
+            ${SEATS.map((key) => `
+            <button type="button" role="menuitemradio" aria-checked="${key === user.role}" class="menu-item aria-checked:bg-sea/15 aria-checked:text-ice light:aria-checked:bg-sea/[0.08]" data-switch-role="${key}">
+              ${roleTile(ROLES[key].icon)}<span class="flex-1">${ROLES[key].label}</span>${key === user.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}
+            </button>`).join('')}
           </div>` : '';
 
     return `
@@ -536,14 +560,14 @@
         <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}" data-tip="Notifications">
           ${icon('bell', 'size-[18px]')}${unread ? `<span class="badge-dot" data-unread>${unread}</span>` : ''}
         </button>
-        <div class="menu absolute top-full right-0 z-50 mt-2 w-[22rem] max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto" role="menu" aria-label="Notifications" data-menu-panel hidden>
+        <div class="menu absolute top-full right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[22rem] overflow-y-auto overscroll-contain max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto" role="menu" aria-label="Notifications" data-menu-panel hidden>
           <div class="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
             <p class="text-sm font-semibold">Notifications</p>
-            <button type="button" class="link text-xs" data-mark-read>Mark all as read</button>
+            <button type="button" role="menuitem" class="link text-xs" data-mark-read>Mark all as read</button>
           </div>
           <div class="p-1.5 pt-0">
             ${D().notifications.map((n) => `
-              <a href="${n.href}" role="menuitem" class="menu-item items-start" data-note="${n.id}">
+              <a href="${n.href}" role="menuitem" class="menu-item items-start" data-note="${n.id}" data-study="${n.study}">
                 <span class="mt-1.5 size-2 shrink-0 rounded-full ${read.has(n.id) ? 'bg-transparent' : 'bg-electric light:bg-sea'}" data-note-dot></span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-semibold text-ice">${esc(n.title)}</span>
@@ -563,10 +587,11 @@
         <button type="button" class="user-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
           <span class="grid size-7 shrink-0 place-items-center rounded-full bg-sea text-white" aria-hidden="true">${icon(role.icon, 'size-4')}</span>
           <span class="person hidden max-w-36 truncate text-sm font-medium min-[52rem]:block">${esc(user.name)}</span>
-          <span class="sr-only min-[52rem]:hidden">Account menu</span>
+          <span class="sr-only">Account menu</span>
           <svg class="chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.chevron}</svg>
         </button>
-        <div class="menu account-menu absolute top-full right-0 z-50 mt-2" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
+        <!-- The person's details are text, so only the choices under them are the menu -->
+        <div class="menu account-menu absolute top-full right-0 z-50 mt-2" tabindex="-1" data-menu-panel hidden>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
             <dt class="text-xs text-ice/55">Name</dt>
             <dd class="truncate text-sm font-semibold"><span class="person">${esc(user.name)}</span>${user.demo ? ' <span class="font-normal text-ice/55">(Demo)</span>' : ''}</dd>
@@ -574,10 +599,12 @@
             <dd><span class="inline-flex items-center gap-2 text-sm font-medium text-ice/85">${roleTile(role.icon, 'xs')}${role.label}</span></dd>
             ${user.demo ? '<dt class="text-xs text-ice/55">Mode</dt><dd class="text-xs text-ice/70">Demo · sample studies, nothing is kept</dd>' : ''}
           </dl>
-          ${switcher}
-          <div class="h-px bg-ice/[0.08]" role="separator"></div>
-          <div class="p-1.5">
-            <button type="button" role="menuitem" class="menu-item" data-sign-out>${icon('signout')}Sign out</button>
+          <div role="menu" aria-label="Account">
+            ${switcher}
+            <div class="h-px bg-ice/[0.08]" role="separator"></div>
+            <div class="p-1.5" role="none">
+              <button type="button" role="menuitem" class="menu-item" data-sign-out>${icon('signout')}Sign out</button>
+            </div>
           </div>
         </div>
       </div>
@@ -608,9 +635,9 @@
             ${study.all().map((x) => `
               <button type="button" role="menuitemradio" aria-checked="${x.id === s.id}" class="menu-item aria-checked:bg-sea/15 light:aria-checked:bg-sea/[0.08]" data-pick-study="${esc(x.id)}">
                 <span class="min-w-0 flex-1">
-                  <span class="block font-mono text-xs text-ice/55">${esc(x.id)}</span>
+                  <span class="block font-mono text-xs text-ice/60">${esc(x.id)}</span>
                   <span class="mt-0.5 block truncate">${esc(x.name)}</span>
-                  <span class="mt-0.5 block text-xs font-normal text-ice/50">${ENV[x.env][0]} · ${D().lifecycle[x.stage || 0].code} ${D().lifecycle[x.stage || 0].name}${x.parent ? ` · working copy of ${esc(x.parent)}` : ''}</span>
+                  <span class="mt-0.5 block text-xs font-normal text-ice/60">${ENV[x.env][0]} · ${D().lifecycle[x.stage || 0].code} ${D().lifecycle[x.stage || 0].name}${x.parent ? ` · working copy of ${esc(x.parent)}` : ''}</span>
                 </span>
               </button>`).join('')}
           </div>
@@ -632,7 +659,7 @@
           <p class="font-semibold text-ice">Why results are illustrative</p>
           <p class="mt-1.5 text-ice/70">Every result for this study is watermarked and can't be used to decide, until both of these are fixed:</p>
           <ul class="mt-2.5 space-y-2 text-ice/80">
-            <li class="flex gap-2">${stateMark('blocked', 'mt-0.5')}<span>3 mandatory datasets are missing. <a class="link" href="readiness.html">See Data</a></span></li>
+            <li class="flex gap-2">${stateMark('blocked', 'mt-0.5')}<span>3 datasets are missing. <a class="link" href="readiness.html">See Data</a></span></li>
             <li class="flex gap-2">${stateMark('attention', 'mt-0.5')}<span>The criteria set is a draft (v0.1). <a class="link" href="criteria.html">See Criteria</a></span></li>
           </ul>
           <p class="mt-3 text-xs text-ice/55">Source: ${esc(s.source || '')}. Values are illustrative screening parameters.</p>
@@ -643,7 +670,7 @@
   function studyBarHTML(s, step) {
     const progress = s.content ? D().progress : {};
     return `
-  <div class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
+  <section aria-label="Study ${esc(s.id)}" class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
     <div class="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
         <a href="studies.html" class="tap hidden items-center gap-1 rounded-sm text-sm text-ice/55 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric sm:flex">Studies ${icon('chevronRight', 'size-3.5')}</a>
@@ -663,24 +690,24 @@
         }).join('')}
       </nav>
     </div>
-  </div>`;
+  </section>`;
   }
 
   function marineBarHTML(page, s) {
     return `
-  <div class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
+  <section aria-label="Marine" class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
     <div class="mx-auto flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6 lg:px-8">
       <nav aria-label="Marine operations" class="strip -mx-3 flex">
         ${MARINE_TABS.map((t) => `<a href="${t.href}" class="step-link"${t.id === page ? ' aria-current="page"' : ''}>${icon(t.icon)}${t.label}</a>`).join('')}
       </nav>
       <p class="flex min-w-0 items-center gap-2 py-2 text-sm text-ice/60">
         <span class="shrink-0">Uses study</span>
-        <a href="readiness.html" class="tap flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">
+        <a href="readiness.html" data-study="${esc(s.id)}" class="tap flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">
           <span class="shrink-0 font-mono text-[13px] text-ice/55">${esc(s.id)}</span><span class="truncate">${esc(s.name)}</span>
         </a>
       </p>
     </div>
-  </div>`;
+  </section>`;
   }
 
   function nextStepHTML(step) {
@@ -703,7 +730,7 @@
     <section class="panel">
       <div class="empty py-16">
         <span class="empty-icon">${icon('database', 'size-6')}</span>
-        <h2 class="mt-4 text-lg font-semibold">${parent ? 'This is a working copy' : 'No data in this study yet'}</h2>
+        <h1 class="mt-4 text-lg font-semibold">${parent ? 'This is a working copy' : 'No data in this study yet'}</h1>
         <p class="mt-1.5 max-w-md text-sm leading-relaxed text-ice/60">${parent
           ? `${esc(s.id)} holds the uploads released from ${esc(parent.id)}, so the original survey data never changes. Work on the study itself.`
           : `${STEPS.find((x) => x.id === step)?.title || 'This step'} needs survey data. Start in Data: upload a survey package and release it to the study.`}</p>
@@ -723,7 +750,7 @@
     <section class="panel">
       <div class="empty py-16">
         <span class="empty-icon">${icon('lock', 'size-6')}</span>
-        <h2 class="mt-4 text-lg font-semibold">Not part of your role</h2>
+        <h1 class="mt-4 text-lg font-semibold">Not part of your role</h1>
         <p class="mt-1.5 max-w-md text-sm leading-relaxed text-ice/60">As ${role.label.toLowerCase()} you don't use this page. Ask your administrator if you need access.</p>
         <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="home.html" class="btn btn-primary">Go to Dashboard</a>${home.id !== 'home' ? `<a href="${home.href}" class="btn btn-secondary">${home.label}</a>` : ''}</div>
       </div>
@@ -753,6 +780,21 @@
     });
   }
 
+  /* ── Tables and lists that scroll sideways ──
+     When nothing in one can take the focus, the box itself can, so the arrow keys scroll it (Safari doesn't do this by itself). */
+  function initScrollers() {
+    document.querySelectorAll('.overflow-x-auto, ol.strip').forEach((box) => {
+      const check = () => {
+        const alone = box.scrollWidth > box.clientWidth + 1 && !box.querySelector('a[href], button:not([disabled]), input, select, textarea, [tabindex="0"]');
+        if (alone) box.tabIndex = 0; else box.removeAttribute('tabindex');
+        const label = box.closest('[aria-labelledby]')?.getAttribute('aria-labelledby');
+        if (box.tagName === 'DIV' && label) { box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', label); }
+      };
+      check();
+      if (window.ResizeObserver) new ResizeObserver(check).observe(box);
+    });
+  }
+
   /* Render the shell. Returns { user, study, ready }; ready is false when the page shows an empty or no-access state instead. */
   function initShell({ page, context = null, step = null, title } = {}) {
     const user = currentUser();
@@ -762,7 +804,9 @@
     const header = document.querySelector('[data-app-header]');
     if (header) header.outerHTML = headerHTML(user, page);
     const bar = document.querySelector('[data-context-bar]');
-    if (bar) bar.outerHTML = context === 'study' ? studyBarHTML(s, step) : context === 'marine' ? marineBarHTML(page, s) : '';
+    // The marine pages work on the study the anchor plans belong to, whichever study is open in Studies
+    const planStudy = study.get(D().plans.find((p) => p.current)?.study) || s;
+    if (bar) bar.outerHTML = context === 'study' ? studyBarHTML(s, step) : context === 'marine' ? marineBarHTML(page, planStudy) : '';
 
     let ready = true;
     const body = document.querySelector('[data-page-body]');
@@ -772,8 +816,10 @@
     const next = document.querySelector('[data-next-step]');
     if (next) next.outerHTML = context === 'study' && step && ready ? nextStepHTML(step) : '';
 
+    document.body.append(outlet);
     document.querySelectorAll('[data-menu]').forEach((m) => initMenu(m));
     initStrips();
+    setTimeout(initScrollers);   // once the page's own script has filled the tables
 
     // Notifications: open marks nothing; "Mark all as read" or opening one does
     const notes = document.querySelector('[data-notifications]');
@@ -783,7 +829,7 @@
       const badge = notes.querySelector('[data-unread]');
       if (badge) { if (unread) badge.textContent = unread; else badge.remove(); }
       notes.querySelector('[data-menu-trigger]').setAttribute('aria-label', `Notifications${unread ? `, ${unread} unread` : ''}`);
-      ids.forEach((id) => notes.querySelector(`[data-note="${id}"] [data-note-dot]`)?.classList.replace('bg-electric', 'bg-transparent'));
+      ids.forEach((id) => { const dot = notes.querySelector(`[data-note="${id}"] [data-note-dot]`); dot?.classList.remove('bg-electric', 'light:bg-sea'); dot?.classList.add('bg-transparent'); });
     };
     notes?.querySelector('[data-mark-read]')?.addEventListener('click', () => markRead(D().notifications.map((n) => n.id)));
     notes?.querySelectorAll('[data-note]').forEach((a) => a.addEventListener('click', () => markRead([a.dataset.note])));
@@ -791,6 +837,12 @@
     document.addEventListener('click', (e) => {
       const pick = e.target.closest('[data-pick-study]');
       if (pick) { study.set(pick.dataset.pickStudy); location.reload(); }
+      // A task or a notification is about one study: open that one, even if another is active
+      const about = e.target.closest('a[data-study]');
+      if (about && study.current().id !== about.dataset.study) {
+        study.set(about.dataset.study);
+        if (about.pathname === location.pathname) { e.preventDefault(); history.replaceState(history.state, '', about.href); location.reload(); }
+      }
       const role = e.target.closest('[data-switch-role]');
       if (role) {
         // A new profile always starts on its Dashboard, whatever page the switch was made from.
@@ -809,7 +861,7 @@
     ...(window.SmartGeoRisk || {}),
     ROLES, ROLE_LABEL, session, currentUser, can, whoCan, study, STEPS,
     ICON, icon, roleTile, iconButton, statStrip, note, person, names, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
-    esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, plural,
-    initShell, initMenu, initTabs, initStrips, toast, copy,
+    esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, nowStamp, plural,
+    initShell, initMenu, initTabs, initStrips, redraw, toast, copy,
   };
 })();

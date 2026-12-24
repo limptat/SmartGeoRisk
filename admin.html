@@ -65,7 +65,7 @@
           <ul class="divide-y divide-ice/[0.07] light:divide-ice/10" data-projects></ul>
           <form class="flex gap-2 border-t border-ice/[0.07] p-4 light:border-ice/10" data-project-form>
             <label for="pj-name" class="sr-only">New project name</label>
-            <input id="pj-name" name="name" class="field h-9" placeholder="New project name" />
+            <input id="pj-name" name="name" type="text" class="field h-9" placeholder="New project name" />
             <button type="submit" class="btn btn-secondary btn-sm h-9 shrink-0">Create</button>
           </form>
         </div>
@@ -93,10 +93,10 @@
         <h2 id="role-title" class="text-lg font-semibold" data-role-title></h2>
         <p class="mt-2 text-sm leading-relaxed text-ice/70" data-role-text></p>
         <div class="mt-5 space-y-4">
-          <div data-new-only><label for="rl-name" class="field-label">Name</label><input id="rl-name" name="name" class="field mt-1.5" placeholder="e.g. N. Rahman" /></div>
-          <div data-new-only><label for="rl-user" class="field-label">Username</label><input id="rl-user" name="user" class="field mt-1.5 font-mono" placeholder="e.g. n.rahman" /></div>
+          <div data-new-only><label for="rl-name" class="field-label">Name</label><input id="rl-name" name="name" type="text" autocomplete="off" class="field mt-1.5" placeholder="e.g. N. Rahman" /></div>
+          <div data-new-only><label for="rl-user" class="field-label">Username</label><input id="rl-user" name="user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" class="field mt-1.5 font-mono" placeholder="e.g. n.rahman" /></div>
           <div><label for="rl-role" class="field-label">Role</label><select id="rl-role" name="role" class="field mt-1.5" data-role-select></select></div>
-          <div><label for="rl-confirm" class="field-label">Confirm it's you: your username</label><input id="rl-confirm" name="confirm" class="field mt-1.5 font-mono" placeholder="d.brooks" autocomplete="off" /><p class="mt-1.5 text-xs text-ice/50">Role changes need you to confirm who you are. They are written to the audit log.</p></div>
+          <div><label for="rl-confirm" class="field-label">Confirm it's you: your username</label><input id="rl-confirm" name="confirm" type="text" autocapitalize="none" spellcheck="false" class="field mt-1.5 font-mono" placeholder="d.brooks" autocomplete="off" /><p class="mt-1.5 text-xs text-ice/50">Role changes need you to confirm who you are. They are written to the audit log.</p></div>
         </div>
       </div>
       <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
