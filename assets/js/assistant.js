@@ -122,7 +122,7 @@
         <button type="submit" class="btn btn-primary btn-icon" aria-label="Send" data-tip="Send" data-tip-up>${icon('send')}</button>
       </div>
       <details class="mt-3 text-xs text-ice/55">
-        <summary class="cursor-pointer rounded-sm font-medium text-ice/70 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric">How the assistant works</summary>
+        <summary class="tap cursor-pointer rounded-sm font-medium text-ice/70 outline-offset-2 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric">How the assistant works</summary>
         <ol class="mt-2 list-decimal space-y-1 pl-4 leading-relaxed">
           <li>It checks the evidence gate first. If the gate is blocked, results stay illustrative.</li>
           <li>You confirm every run and what-if before it starts.</li>

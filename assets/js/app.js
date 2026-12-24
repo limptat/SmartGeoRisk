@@ -320,10 +320,17 @@
     if (!trigger || !panel) return null;
     const isDialog = panel.getAttribute('role') === 'dialog';
     const items = () => [...panel.querySelectorAll(isDialog ? 'a[href], button:not([disabled])' : '[role^="menuitem"]:not([disabled])')];
+    // On a phone the button can stand far to the right: keep the whole panel on the screen
+    const fit = () => {
+      panel.style.translate = '';
+      const box = panel.getBoundingClientRect(), over = box.right - (document.documentElement.clientWidth - 16);
+      if (over > 0) panel.style.translate = `${-Math.min(over, Math.max(0, box.left - 16))}px 0`;
+    };
     const open = (focusItem) => {
       panel.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       onOpen?.();
+      fit();
       if (focusItem === 'first') items()[0]?.focus();
       if (focusItem === 'last') items().at(-1)?.focus();
     };
