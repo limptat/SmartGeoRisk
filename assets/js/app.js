@@ -135,11 +135,11 @@
   };
   const WHO = {
     'release-data': 'a GIS analyst', 'verify-evidence': 'a geohazards specialist, geotechnical engineer or HSE reviewer',
-    'verify-hazards': 'a geohazards specialist', 'approve-criteria': 'the engineering approver', 'run-screening': 'a GIS analyst, specialist or mooring engineer',
+    'verify-hazards': 'a geohazards specialist, geotechnical engineer or HSE reviewer', 'approve-criteria': 'the engineering approver', 'run-screening': 'a GIS analyst, geohazards specialist, geotechnical engineer or mooring engineer',
     'submit-review': 'the GIS analyst', 'record-review': 'the named discipline reviewer', 'approve-package': 'the engineering approver',
     'select-option': 'an operations manager', 'edit-plan': 'a mooring engineer or GIS analyst', 'practicality': 'the marine captain or mooring engineer',
     'request-alternative': 'the marine captain', 'rig-move-record': 'the rig move coordinator', 'admin': 'a system administrator',
-    'upload-data': 'a GIS analyst or specialist', 'edit-criteria': 'a GIS analyst or specialist', 'issue-report': 'a GIS analyst or the engineering approver',
+    'upload-data': 'a GIS analyst, specialist or mooring engineer', 'edit-criteria': 'a GIS analyst, specialist or mooring engineer', 'issue-report': 'a GIS analyst or the engineering approver',
     'record-reference': 'the discipline owner', 'what-if': 'a specialist or analyst', 'verify': 'a specialist',
   };
 
@@ -228,6 +228,8 @@
     return `${p.weekday}, ${p.day} ${p.month} ${p.year}`;
   };
   const fmtNumber = (n) => new Intl.NumberFormat('en').format(n);
+  // A label inside a sentence: "Mooring engineer" → "mooring engineer", but "GIS analyst" and "HSE reviewer" keep their capitals
+  const inSentence = (label) => (/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1));
   const plural = (n, one, many = `${one}s`) => `${fmtNumber(n)} ${n === 1 ? one : many}`;
 
   /* ── Icon-only buttons ───────────────────────────────────────────────────
@@ -270,20 +272,36 @@
   /* ── Redrawing a list without losing the keyboard's place ─────────────────
      redraw(box, html) replaces what is in the box. If the focus was in it, it goes back to the same control (matched by
      its id or data- attributes), or to the first one that can take it when that control is gone or can't be used now. */
-  function redraw(box, html) {
-    const el = document.activeElement;
-    let key = null;
-    if (el && el !== box && box.contains(el)) {
-      key = el.id ? `#${CSS.escape(el.id)}`
-        : [...el.attributes].filter((a) => /^data-(?!tip)/.test(a.name)).map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('') || el.tagName.toLowerCase();
-    }
-    box.innerHTML = html;
-    if (!key) return;
+  const keyOf = (el) => (el.id ? `#${CSS.escape(el.id)}`
+    : [...el.attributes].filter((a) => /^data-(?!tip)/.test(a.name)).map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('') || el.tagName.toLowerCase());
+  function refocus(box, key) {
     let next = null;
     try { next = box.querySelector(key); } catch {}
     if (!next || next.disabled) next = box.querySelector('button:not([disabled]), a[href], [tabindex="0"]');
     next?.focus({ preventScroll: true });
+    return !!next;
   }
+  function redraw(box, html) {
+    const el = document.activeElement;
+    const key = el && el !== box && box.contains(el) ? keyOf(el) : null;
+    box.innerHTML = html;
+    if (key) refocus(box, key);
+  }
+  // When a dialog closes, the browser puts the focus back on the button that opened it. If the list that button was in
+  // has been drawn again (a release, a changed role), the button is gone: go to the same one in the new list, or the nearest.
+  let opener = null;
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest?.('button, a[href]');
+    if (!el || el.closest('dialog')) return;
+    const around = [];
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) around.push(p);
+    opener = { el, key: keyOf(el), around };
+  }, true);
+  document.addEventListener('close', () => setTimeout(() => {
+    const at = document.activeElement;   // Firefox leaves it on the button in the closed dialog for a moment
+    if (!opener || opener.el.isConnected || (at && at !== document.body && at.getClientRects().length)) return;
+    opener.around.some((box) => box.isConnected && refocus(box, opener.key));
+  }), true);
   // Table rows you can select ([data-row], tabindex 0) answer to Enter and Space, like a click
   document.addEventListener('keydown', (e) => {
     if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches?.('[data-row]')) return;
@@ -478,6 +496,31 @@
     setTimeout(() => { item.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => item.remove(), 320); }, duration);
   }
 
+  /* ── Unsaved work ────────────────────────────────────────────────────────
+     A page with work that can be lost sets SmartGeoRisk.unsaved = () => true or false (the anchor planner). For links and
+     a reload the browser asks (beforeunload). Signing out and switching role change the session first, so they ask here,
+     before anything changes: stay, and nothing has happened. go() then leaves without the browser asking again. */
+  function leave(go) {
+    if (!SmartGeoRisk.unsaved?.()) { go(); return; }
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dialog';
+    dlg.setAttribute('aria-labelledby', 'leave-title');
+    dlg.innerHTML = `
+      <div class="px-6 pt-6">
+        <h2 id="leave-title" class="text-lg font-semibold">Leave without saving?</h2>
+        <p class="mt-2 text-sm leading-relaxed text-ice/70">You have changes that aren't saved yet. They are lost if you leave now.</p>
+      </div>
+      <div class="mt-6 flex flex-col-reverse gap-2 border-t border-ice/[0.08] px-6 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="btn btn-ghost" data-leave>Leave without saving</button>
+        <button type="button" class="btn btn-primary" data-close-dialog>Stay on this page</button>
+      </div>`;
+    dlg.addEventListener('close', () => setTimeout(() => dlg.remove()));   // after a toast in it has moved out
+    dlg.querySelector('[data-leave]').addEventListener('click', () => { SmartGeoRisk.unsaved = null; dlg.close(); go(); });
+    document.body.append(dlg);
+    dlg.showModal();
+    dlg.querySelector('[data-close-dialog]').focus();
+  }
+
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); }
     catch {
@@ -500,6 +543,10 @@
     { id: 'admin', label: 'Administration', href: 'admin.html' },
   ];
   const SECTION = { home: 'home', studies: 'studies', data: 'studies', evidence: 'studies', hazards: 'studies', criteria: 'studies', screening: 'studies', review: 'studies', reports: 'studies', planner: 'marine', fleet: 'marine', handover: 'marine', admin: 'admin' };
+
+  // Can this role open the page a link goes to? A link to a page outside the role's sections is left out, or shown as text.
+  const PAGE_OF = () => Object.fromEntries([...NAV, ...STEPS, ...MARINE_TABS].map((p) => [p.href, p.id]));
+  const canOpen = (href, user = currentUser()) => ROLES[user.role].nav.includes(SECTION[PAGE_OF()[href.split(/[?#]/)[0]]] || href);
 
   // The study workflow: the order follows the end-to-end process, from data to the approval package.
   const STEPS = [
@@ -533,6 +580,8 @@
       </button>
     </div>`;
 
+  // A notification is shown to the roles that can open the page it is about
+  const notesFor = (user) => D().notifications.filter((n) => canOpen(n.href, user));
   function readSet() { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY)) || []); } catch { return new Set(); } }
   function saveRead(set) { try { localStorage.setItem(READ_KEY, JSON.stringify([...set])); } catch {} }
 
@@ -542,7 +591,8 @@
     const nav = NAV.filter((n) => role.nav.includes(n.id))
       .map((n) => `<a href="${n.href}" class="nav-link"${n.id === section ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
     const read = readSet();
-    const unread = D().notifications.filter((n) => !read.has(n.id)).length;
+    const notes = notesFor(user);
+    const unread = notes.filter((n) => !read.has(n.id)).length;
     const switcher = user.demo ? `
           <div class="h-px bg-ice/[0.08]" role="separator"></div>
           <div class="p-1.5" role="group" aria-label="Switch role">
@@ -569,16 +619,16 @@
 
       <!-- ▼ app-notifications -->
       <div class="relative" data-menu data-notifications>
-        <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}" data-tip="Notifications">
+        <button type="button" class="btn btn-ghost btn-icon relative" data-menu-trigger aria-haspopup="${notes.length ? 'menu' : 'dialog'}" aria-expanded="false" aria-label="Notifications${unread ? `, ${unread} unread` : ''}" data-tip="Notifications">
           ${icon('bell', 'size-[18px]')}${unread ? `<span class="badge-dot" data-unread>${unread}</span>` : ''}
         </button>
-        <div class="menu absolute top-full right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[22rem] overflow-y-auto overscroll-contain max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto" role="menu" aria-label="Notifications" data-menu-panel hidden>
+        <div class="menu absolute top-full right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[22rem] overflow-y-auto overscroll-contain max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto" role="${notes.length ? 'menu' : 'dialog'}" aria-label="Notifications" data-menu-panel hidden>
           <div class="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
             <p class="text-sm font-semibold">Notifications</p>
-            <button type="button" role="menuitem" class="link text-xs" data-mark-read>Mark all as read</button>
+            ${notes.length ? '<button type="button" role="menuitem" class="link text-xs" data-mark-read>Mark all as read</button>' : ''}
           </div>
           <div class="p-1.5 pt-0">
-            ${D().notifications.map((n) => `
+            ${notes.map((n) => `
               <a href="${n.href}" role="menuitem" class="menu-item items-start" data-note="${n.id}" data-study="${n.study}">
                 <span class="mt-1.5 size-2 shrink-0 rounded-full ${read.has(n.id) ? 'bg-transparent' : 'bg-electric light:bg-sea'}" data-note-dot></span>
                 <span class="min-w-0 flex-1">
@@ -586,7 +636,7 @@
                   <span class="mt-0.5 block text-[13px] leading-snug font-normal text-ice/65">${names(n.text)}</span>
                   <span class="mt-1 block text-xs font-normal text-ice/45">${fmtShort(n.when)}</span>
                 </span>
-              </a>`).join('')}
+              </a>`).join('') || '<p class="px-2.5 pt-1 pb-3 text-sm text-ice/60">Nothing new for your role.</p>'}
           </div>
         </div>
       </div>
@@ -706,6 +756,7 @@
   }
 
   function marineBarHTML(page, s) {
+    const name = `<span class="shrink-0 font-mono text-[13px] text-ice/55">${esc(s.id)}</span><span class="truncate">${esc(s.name)}</span>`;
     return `
   <section aria-label="Marine" class="border-b border-ice/[0.07] bg-trench/60 light:border-ice/10 light:bg-trench">
     <div class="mx-auto flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6 lg:px-8">
@@ -714,9 +765,9 @@
       </nav>
       <p class="flex min-w-0 items-center gap-2 py-2 text-sm text-ice/60">
         <span class="shrink-0">Uses study</span>
-        <a href="readiness.html" data-study="${esc(s.id)}" class="tap flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">
-          <span class="shrink-0 font-mono text-[13px] text-ice/55">${esc(s.id)}</span><span class="truncate">${esc(s.name)}</span>
-        </a>
+        ${canOpen('readiness.html')
+          ? `<a href="readiness.html" data-study="${esc(s.id)}" class="tap flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-ice outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric light:hover:text-sea">${name}</a>`
+          : `<span class="flex min-w-0 items-center gap-1.5 font-medium text-ice">${name}</span>`}
       </p>
     </div>
   </section>`;
@@ -736,8 +787,10 @@
       ${prev ? card(prev, 'prev') : '<span class="hidden flex-1 sm:block"></span>'}${next ? card(next, 'next') : '<span class="hidden flex-1 sm:block"></span>'}</nav>`;
   }
 
+  // On the Data step the study's first upload starts right here (readiness.js draws what follows); the other steps lead to Data.
   function emptyStudyHTML(s, step) {
     const parent = s.parent ? study.get(s.parent) : null;
+    if (step === 'data' && !parent) return '<div data-first-upload></div>';
     return `
     <section class="panel">
       <div class="empty py-16">
@@ -763,7 +816,7 @@
       <div class="empty py-16">
         <span class="empty-icon">${icon('lock', 'size-6')}</span>
         <h1 class="mt-4 text-lg font-semibold">Not part of your role</h1>
-        <p class="mt-1.5 max-w-md text-sm leading-relaxed text-ice/60">As ${role.label.toLowerCase()} you don't use this page. Ask your administrator if you need access.</p>
+        <p class="mt-1.5 max-w-md text-sm leading-relaxed text-ice/60">Your role, ${inSentence(role.label)}, doesn't use this page. Ask your administrator if you need access.</p>
         <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="home.html" class="btn btn-primary">Go to Dashboard</a>${home.id !== 'home' ? `<a href="${home.href}" class="btn btn-secondary">${home.label}</a>` : ''}</div>
       </div>
     </section>`;
@@ -793,17 +846,24 @@
   }
 
   /* ── Tables and lists that scroll sideways ──
-     When nothing in one can take the focus, the box itself can, so the arrow keys scroll it (Safari doesn't do this by itself). */
+     When nothing in one can take the focus, the box itself can, so the arrow keys scroll it (Safari doesn't do this by itself).
+     The edge that hides more fades out (data-fade), as on the strips. */
   function initScrollers() {
     document.querySelectorAll('.overflow-x-auto, ol.strip').forEach((box) => {
+      const fade = () => {
+        const max = box.scrollWidth - box.clientWidth, start = box.scrollLeft > 2, end = box.scrollLeft < max - 2;
+        box.dataset.fade = max < 3 ? 'none' : start && end ? 'both' : start ? 'start' : 'end';
+      };
       const check = () => {
+        if (!box.classList.contains('strip')) fade();
         const alone = box.scrollWidth > box.clientWidth + 1 && !box.querySelector('a[href], button:not([disabled]), input, select, textarea, [tabindex="0"]');
         if (alone) box.tabIndex = 0; else box.removeAttribute('tabindex');
         const label = box.closest('[aria-labelledby]')?.getAttribute('aria-labelledby');
         if (box.tagName === 'DIV' && label) { box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', label); }
       };
       check();
-      if (window.ResizeObserver) new ResizeObserver(check).observe(box);
+      if (!box.classList.contains('strip')) box.addEventListener('scroll', fade, { passive: true });
+      if (window.ResizeObserver) { const seen = new ResizeObserver(check); seen.observe(box); if (box.firstElementChild) seen.observe(box.firstElementChild); }
     });
   }
 
@@ -837,13 +897,13 @@
     const notes = document.querySelector('[data-notifications]');
     const markRead = (ids) => {
       const set = readSet(); ids.forEach((id) => set.add(id)); saveRead(set);
-      const unread = D().notifications.filter((n) => !set.has(n.id)).length;
+      const unread = notesFor(user).filter((n) => !set.has(n.id)).length;
       const badge = notes.querySelector('[data-unread]');
       if (badge) { if (unread) badge.textContent = unread; else badge.remove(); }
       notes.querySelector('[data-menu-trigger]').setAttribute('aria-label', `Notifications${unread ? `, ${unread} unread` : ''}`);
       ids.forEach((id) => { const dot = notes.querySelector(`[data-note="${id}"] [data-note-dot]`); dot?.classList.remove('bg-electric', 'light:bg-sea'); dot?.classList.add('bg-transparent'); });
     };
-    notes?.querySelector('[data-mark-read]')?.addEventListener('click', () => markRead(D().notifications.map((n) => n.id)));
+    notes?.querySelector('[data-mark-read]')?.addEventListener('click', () => markRead(notesFor(user).map((n) => n.id)));
     notes?.querySelectorAll('[data-note]').forEach((a) => a.addEventListener('click', () => markRead([a.dataset.note])));
 
     document.addEventListener('click', (e) => {
@@ -856,12 +916,12 @@
         if (about.pathname === location.pathname) { e.preventDefault(); history.replaceState(history.state, '', about.href); location.reload(); }
       }
       const role = e.target.closest('[data-switch-role]');
-      if (role) {
-        // A new profile always starts on its Dashboard, whatever page the switch was made from.
+      // A new profile always starts on its Dashboard, whatever page the switch was made from.
+      if (role) leave(() => {
         session.set({ ...(session.get() || {}), role: role.dataset.switchRole, demo: true });
         location.href = SmartGeoRisk.colorMode.carry('home.html');
-      }
-      if (e.target.closest('[data-sign-out]')) { session.clear(); location.href = SmartGeoRisk.colorMode.carry('login.html'); }
+      });
+      if (e.target.closest('[data-sign-out]')) leave(() => { session.clear(); location.href = SmartGeoRisk.colorMode.carry('login.html'); });
       const cp = e.target.closest('[data-copy]');
       if (cp) copy(cp.dataset.copy);
     });
@@ -873,7 +933,7 @@
     ...(window.SmartGeoRisk || {}),
     ROLES, ROLE_LABEL, ROLE_GROUPS, session, currentUser, can, whoCan, study, STEPS,
     ICON, icon, roleTile, iconButton, statStrip, note, person, names, STATUS, statusPill, stateMark, STATE_LABEL, envPill, stagePill,
-    esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, nowStamp, plural,
+    esc, fmtDate, fmtDateTime, fmtShort, fmtDay, fmtNumber, nowStamp, plural, inSentence, canOpen,
     initShell, initMenu, initTabs, initStrips, redraw, toast, copy,
   };
 })();

@@ -287,7 +287,7 @@
   const readiness = [
     { name: 'Study area and scenario fixed', detail: 'NS-0002 · EPSG:32631 · default scenario', status: 'valid' },
     { name: 'Exclusion rules evaluated', detail: '6 rules in RUN-OF-2DD85513C7', status: 'valid' },
-    { name: 'Mandatory data', detail: 'Pipelines and cables, structures and wellheads, and geotechnical data are missing', status: 'missing', link: 'readiness.html' },
+    { name: 'Mandatory data', detail: 'Pipelines and cables, and structures and wellheads, are missing. So is geotechnical data (conditional)', status: 'missing', link: 'readiness.html' },
     { name: 'Geohazard features checked', detail: '0 of 255 mapped features checked', status: 'partial', link: 'hazards.html' },
     { name: 'Risk criteria approved', detail: 'No approved risk matrix yet, so no risk class is given', status: 'missing', link: 'criteria.html' },
     { name: 'Specialist conditions', detail: 'No discipline reviews recorded yet', status: 'unknown' },

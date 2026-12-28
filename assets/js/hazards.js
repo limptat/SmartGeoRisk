@@ -60,13 +60,14 @@
     const t = types.find((x) => x.id === selected);
     box.hidden = !t;
     if (!t) return;
+    const off = (state) => (canCheck && t.state !== state ? '' : 'disabled');   // the state it is already in is not on offer
     redraw(box, `
       <p class="font-semibold">${esc(t.name)}</p>
       <p class="mt-0.5 text-sm text-ice/60">${esc(t.detail || t.group)}. ${t.count} features, for example <span class="font-mono text-xs">${esc(t.ids)}</span></p>
       <div class="mt-4 flex flex-wrap gap-2">
-        <button type="button" class="btn btn-primary btn-sm" data-check="accepted" ${canCheck ? '' : 'disabled'}>${icon('check', 'size-3.5')}Accept</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-check="conditions" ${canCheck ? '' : 'disabled'}>Amend</button>
-        <button type="button" class="btn btn-danger btn-sm" data-check="rejected" ${canCheck ? '' : 'disabled'}>Reject</button>
+        <button type="button" class="btn btn-primary btn-sm" data-check="accepted" ${off('accepted')}>${icon('check', 'size-3.5')}Accept</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-check="conditions" ${off('conditions')}>Amend</button>
+        <button type="button" class="btn btn-danger btn-sm" data-check="rejected" ${off('rejected')}>Reject</button>
       </div>
       ${SG.note(canCheck ? 'Accepting checks every feature of this type at once. You can amend single features on the map later.' : `Checked by ${SG.whoCan('verify-hazards')}.`, { cls: 'mt-2.5' })}`);
   }

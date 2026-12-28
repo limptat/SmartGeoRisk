@@ -43,6 +43,13 @@
 
   function renderDetail() {
     const i = items.find((x) => x.id === selected);
+    if (!i) {   // the filter lists nothing: no item to show
+      redraw(document.querySelector('[data-detail]'), `
+        <div class="empty py-12"><span class="empty-icon">${icon('file', 'size-6')}</span>
+          <p class="mt-4 font-semibold">No item selected</p>
+          <p class="mt-1 max-w-xs text-sm text-ice/60">Pick another state above to see its items.</p></div>`);
+      return;
+    }
     // The state it is already in is not on offer
     const btn = (action, label, kind, ic) => `<button type="button" class="btn btn-${kind} btn-sm" data-act="${action}" ${canVerify && action !== i.state ? '' : 'disabled'}>${ic ? icon(ic, 'size-3.5') : ''}${label}</button>`;
     redraw(document.querySelector('[data-detail]'), `
@@ -104,7 +111,11 @@
 
   document.querySelector('[data-filters]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]'); if (!b) return;
-    filter = b.dataset.filter; renderFilters(); renderRows();
+    filter = b.dataset.filter;
+    // The detail follows the list: keep the item if it is still listed, or show the first one that is
+    const listed = items.filter((i) => filter === 'all' || i.state === filter);
+    if (!listed.some((i) => i.id === selected)) selected = listed[0]?.id || null;
+    renderFilters(); renderRows(); renderDetail();
   });
   const rows = document.querySelector('[data-rows]');
   rows.addEventListener('click', (e) => { const r = e.target.closest('[data-row]'); if (r) { selected = r.dataset.row; renderRows(); renderDetail(); } });

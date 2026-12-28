@@ -144,6 +144,7 @@
       </ul>`;
   } else if (study.content) {
     const progress = D.progress;
+    const opens = SG.canOpen('studies.html');   // the steps are links only for the roles that work on studies
     const firstOpen = SG.STEPS.find((s) => ['blocked', 'attention'].includes(progress[s.id].state));
     // The page's primary action is in the greeting, so Continue here is secondary: one blue button per page.
     active.innerHTML = `
@@ -160,10 +161,10 @@
           <p class="text-sm font-medium text-ice/70">Where it stands</p>
           <ol class="mt-3 space-y-2.5">
             ${SG.STEPS.map((s, i) => `
-              <li><a href="${s.href}" class="group flex items-start gap-3 rounded-lg text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric">
+              <li><${opens ? `a href="${s.href}"` : 'div'} class="group flex items-start gap-3 rounded-lg text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric">
                 ${stateMark(progress[s.id].state, 'mt-0.5')}
-                <span class="min-w-0 flex-1"><span class="font-medium group-hover:underline">${i + 1}. ${s.title}</span><span class="block text-ice/55">${esc(progress[s.id].note)}</span></span>
-              </a></li>`).join('')}
+                <span class="min-w-0 flex-1"><span class="font-medium${opens ? ' group-hover:underline' : ''}">${i + 1}. ${s.title}</span><span class="block text-ice/55">${esc(progress[s.id].note)}</span></span>
+              </${opens ? 'a' : 'div'}></li>`).join('')}
           </ol>
           ${marineRole ? `<a href="planner.html" class="btn btn-secondary btn-sm mt-5">${icon('anchor', 'size-3.5')}Open the anchor planner</a>`
             : `<a href="${firstOpen.href}" class="btn btn-secondary btn-sm mt-5">Continue: ${firstOpen.title}${icon('arrowRight', 'size-3.5')}</a>`}
@@ -181,7 +182,9 @@
       <span class="mt-0.5 block text-sm font-medium">${esc(s.name)}</span>
       <span class="mt-0.5 block text-xs text-ice/50">${s.env === 'onshore' ? 'Onshore' : 'Offshore'} · ${D.lifecycle[s.stage].code} ${D.lifecycle[s.stage].name}${s.content ? '' : ' · No data yet'}</span>
     </button></li>`).join('');
-  if (user.role === 'system-admin') document.querySelector('[data-all-studies]').href = 'admin.html#studies';
+  const allStudies = document.querySelector('[data-all-studies]');
+  if (user.role === 'system-admin') allStudies.href = 'admin.html#studies';
+  else if (!SG.canOpen('studies.html')) allStudies.remove();
 
   // Recent activity
   document.querySelector('[data-activity]').innerHTML = D.history.slice(0, 6).map((e, i, all) => `

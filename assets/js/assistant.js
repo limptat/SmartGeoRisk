@@ -46,7 +46,7 @@
     'What happens if slope gets more weight?': 'Nothing changes: the method has no weights. Each location takes the band of its worst criterion. To test a different slope limit, use a what-if instead.',
     'What\'s stopping approval?': 'Three things: mandatory data is missing, the risk criteria aren\'t approved (no risk matrix yet) and no discipline reviews are recorded. Also, an illustrative study (S1) can\'t enter approval at all: it needs a governed run first (S2).',
     'Who has to review this study?': 'Four named discipline owners: Umar Hadhif (geohazards), Oliver Bennett (geotechnical), Charlotte Hughes (HSE and environment) and Najla Rose (marine). Then James Whitfield, the engineering approver, decides. Only that role can approve for engineering verification.',
-    'What can I export now?': '5 of the 11 exports: the working hazard map, the explanation and evidence pack, the ranking table, the gap register and the audit extract. Four more need a screening run of this study; the formal report and the engineering handover come from S5.',
+    'What can I export now?': '5 of the 11 exports: the working hazard map, the explanation and evidence pack, the ranking table, the gap register and the audit extract. Four more need a risk run, which hasn\'t been made yet; the formal report and the engineering handover come from S5.',
     'Is the audit trail intact?': 'Yes. The log has 126 events and its hash chain is intact, so no event has been changed or removed. Every run freezes its data, criteria, engine version and random seed, so it can be re-run with the same result.',
     'Assess my current anchor pattern': 'MP-01 (SYN Semi-sub Alpha, 8 lines) can\'t be ranked yet: EX-OF-1, EX-OF-2 and EX-OF-6 are unknown, because pipeline, cable and structure data is missing and some anchors sit outside survey coverage. Confidence is Low. Lines that cross another unit\'s lines show as conflicts.',
     'Which anchors are close to mapped hazards?': () => {
@@ -177,7 +177,9 @@
     e.preventDefault();
     const q = input.value.trim(); if (!q) return;
     input.value = '';
-    const match = Object.keys({ ...ANSWERS, ...WHATIF }).find((k) => k.toLowerCase() === q.toLowerCase());
+    // As typed on any keyboard: phones write curly quotes, and people leave out the question mark
+    const plain = (t) => t.toLowerCase().replace(/[‘’]/g, '\'').replace(/[“”]/g, '"').replace(/\s+/g, ' ').replace(/[?.!\s]+$/, '');
+    const match = Object.keys({ ...ANSWERS, ...WHATIF }).find((k) => plain(k) === plain(q));
     answer(match || q);
   });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); drawer.querySelector('[data-ask-form]').requestSubmit(); } });
@@ -187,7 +189,9 @@
     drawer.setAttribute('aria-hidden', 'false');
     drawer.removeAttribute('inert');
     document.querySelectorAll('[data-open-assistant]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
-    if (question) answer(question); else setTimeout(() => input.focus(), 120);
+    // On a touch screen the focus goes to the close button: in the text field the keyboard would cover the suggestions
+    const start = matchMedia('(pointer: coarse)').matches ? drawer.querySelector('[data-close-assistant]') : input;
+    if (question) answer(question); else setTimeout(() => start.focus(), 120);
   }
   function close() {
     drawer.setAttribute('aria-hidden', 'true');

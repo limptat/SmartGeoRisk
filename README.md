@@ -27,7 +27,7 @@ Sign in on `login.html`, or pick a demo role, and you land on the **Dashboard**.
 | `planner.html` | **Marine · Anchor planner**: the units of plan SCN-OF-002 (MP-01, MP-02), the map in metres on the study grid. **Drag an anchor**, or select it and use the arrow keys (10 m). Lines that cross another unit's turn red. **Add a unit** from the fleet library without losing what you changed. Undo / redo, *Reset to saved*, **Save version**, *Run screening*. The selected anchor in WGS 84 and EPSG:32631, its bearing, line length and nearest hazard. The anchor table. |
 | `fleet.html` | **Marine · Fleet library**: vessels, rigs and barges with how they moor. *Plan with this unit* adds it to the planner. *Add a unit* (checked by a mooring engineer before use). |
 | `handover.html` | **Marine · Handover**: the four stages of an anchor plan, the **practicality statement**, **alternative position requests**, the **rig move record**, specialist feedback, the **handover pack** (from S5), screening history and external references. |
-| `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access**, **studies and projects**, and the **audit log**. |
+| `admin.html` | **Administration** (system administrator): **people and roles** (change a role or add a person, confirmed with your username), **study access** (an assignment ends when the person's new role doesn't cover it), **studies and projects**, and the **audit log**, where every change made on the page is an event. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab and goes along when you sign in.
@@ -37,13 +37,14 @@ Sign in on `login.html`, or pick a demo role, and you land on the **Dashboard**.
 - Click **Illustrative results** in the study bar to see why no result can be used to decide yet.
 - Open the **Assistant** on any page and try a suggested question. What-ifs ask you to confirm first.
 - In the **Anchor planner** (as a mooring engineer or GIS analyst), drag A1 of MP-01 away from MP-02: the red lines clear. Save a version, then run the screening.
-- Switch the study to NS-0003 in the study bar to see what a study with no data looks like.
+- Switch the study to NS-0003 in the study bar to see what a study with no data looks like. Its **Data** step starts right there: *Upload data*, then *Release*, on the same page. A **new study** opens on it too.
 
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`. A signed-in account gets the GIS analyst role.
 - The session (`sessionStorage`, `sgr.session`) holds the username, or the demo role. New studies (`sgr.newStudies`) last as long as the session and are cleared on sign out, because the demo says that nothing you change is kept. The active study (`sgr.study`) and read notifications (`sgr.read`) are kept on this device (`localStorage`).
 - All content comes from `assets/js/data.js`: the Dudgeon OWF survey data (2013) and its illustrative screening. Actions update the page only; nothing is saved.
 - The evidence register shows a sample of 8 of the 98 extracted items.
+- An upload sent without choosing a file gets a name marked *(example)*, so the flow can be shown without one. Data released to a study other than NS-0002 stays an upload: its next steps are empty.
 - The ten people (`people` in `data.js`, one per role) are made-up sample names with usernames such as `w.hafzan`; they appear in the account menu, Administration, the reviews and the history.
 - The maps are inline SVG drawn from a fixed seed: schematic, but with real coordinates (WGS 84 and UTM zone 31N). The anchors of SCN-OF-002 match the source plan.
 
@@ -164,7 +165,7 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 - **One shell, as on AIROV.** A sticky header with the sections for your role (Dashboard, Studies, Marine, Administration), the assistant, notifications, the colour mode and the account menu. No product picker and no environment picker before you can start: offshore or onshore is part of each study.
 - **A context bar under the header** says where you are. On study pages it names the study (with a switcher), its environment and stage, the *Illustrative results* label, and **the seven steps**, in the order of the end-to-end workflow: *Data → Evidence → Hazards → Criteria → Screening → Review → Reports*. Each step shows its state. On marine pages it holds *Anchor planner · Fleet library · Handover* and the study the plans use.
 - **Every page opens the same way:** *Step n of 7*, a title, one sentence on what the page is for, then the main action on the right. Study steps end with *Previous* and *Next* links.
-- **Role-aware, not role-confusing.** Everyone sees the same pages for a section; buttons a role can't use are disabled and say who can ("Verified by a geohazards specialist…"). The Dashboard gives each role its own tasks.
+- **Role-aware, not role-confusing.** Everyone sees the same pages for a section; buttons a role can't use are disabled and say who can ("Verified by a geohazards specialist…"). The Dashboard gives each role its own tasks. **No link leads to a page the role can't open:** `canOpen(href)` in `app.js` leaves such a link out or shows it as text (the steps on the rig move coordinator's Dashboard, *Open in the anchor planner* for a specialist), and a role only gets the notifications it can follow. A role's name inside a sentence goes through `inSentence()`: *mooring engineer*, but *GIS analyst* and *HSE reviewer*.
 
 **Hierarchy and actions** (15 Dec 2026)
 - **One blue button per page:** the main action, in the heading. Buttons inside panels are secondary (the Dashboard's *Continue*, Handover's *Send request*). A primary button you can't use yet turns neutral (`.btn-primary:disabled`), so the eye goes to what you can do; one that is busy (`aria-busy="true"`, a screening run) keeps its colour.
@@ -188,7 +189,9 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 - **Notes start with "Note:"** (`note()` in `app.js`, `.note`): one line in the standard caption size and colour (12 px, `text-ice/55`), with only "Note:" in medium weight. Used for who does something when it isn't you, when something becomes available, and short hints; not a callout. Callouts are kept for what blocks the study.
 - **People's names are Signature Blue** (`.person`; asked for by the user on 16 Dec 2026): every person's name on every page is ASH Signature Blue `#00338F` by day, 11.6:1 on white, at the size and weight of where it sits: the account chip and menu, the Dashboard profile header, Recent activity, task text, audit logs, owners, "by" columns, reviewers, the assistant's answers, notifications and toasts. `person(name)` in `app.js` marks a name on its own; `names(text)` escapes a sentence and marks every known name in it (`DATA.people`, the signed-in person, and any names passed as `also`). At night names keep the text colour, because Signature Blue is too dark to read on the dark surfaces. A name is not a link and not a status. Names inside `<select>` options can't be coloured and stay plain.
 - **A task or a notification opens the study it is about** (`data-study` on the link), also when another study is active. The marine pages always work on the study their anchor plans belong to (`study` on each plan in `data.js`), and the marine bar names that one.
-- **The keyboard keeps its place.** Lists and tables that are drawn again after a click go through `redraw(box, html)` in `app.js`, which puts the focus back on the same row or button. Rows you can select (`[data-row]`) answer to Enter and Space. A link to a tab (`readiness.html#uploads`) opens it, also from the same page.
+- **The keyboard keeps its place.** Lists and tables that are drawn again after a click go through `redraw(box, html)` in `app.js`, which puts the focus back on the same row or button. Rows you can select (`[data-row]`) answer to Enter and Space. A link to a tab (`readiness.html#uploads`) opens it, also from the same page. When a dialog closes and the list behind it was drawn again, the focus goes to the same button in the new list, or the nearest one.
+- **Unsaved work asks before you leave.** A page that can lose work sets `SmartGeoRisk.unsaved` (the anchor planner). Links and reloads get the browser's own question; *Sign out* and *Switch role* ask in a dialog first (`leave()` in `app.js`), so nothing changes if you stay.
+- **The detail follows the filter in Evidence** as in Studies: the item stays if it is still listed, otherwise the first one in the list shows, or *No item selected*.
 - **Toasts show above an open dialog:** a dialog covers the page whatever the `z-index`, so while one is open `toast()` shows inside it.
 - **Previous and Next** at the end of a step are plain links, not panels, so the step's own content leads.
 - The page lede is a step smaller (15 px) and quieter than panel titles.
@@ -209,13 +212,13 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 
 ## Browsers and devices
 
-Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. Last full check in all three: 28 Dec 2026. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. Last full check in all three: 28 Dec 2026 (Chrome 159, WebKitGTK 2.52, Firefox 162). The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
 
 - **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
 - **Maps:** the wheel and the trackpad zoom by how far you scroll, a pinch zooms on a trackpad and on a touch screen, and the buttons ease to the new view. On the study maps one finger up or down scrolls the page, across moves the map, and two fingers move and zoom it, so a map never traps the page. In the anchor planner one finger moves the map or an anchor. A map keeps your view when the window changes size.
 - **Selects** (`select.field`) have our own chevron, so they look the same in Safari, Chrome and Firefox.
-- **Tables that scroll sideways** take the keyboard focus when nothing in them can (`initScrollers`), so the arrow keys scroll them in Safari too.
-- **From page to page** the old page fades into the new one where the browser can (`@view-transition`: Chrome, Edge and Safari 18.2). Elsewhere, and with reduced motion, it simply changes.
+- **Tables that scroll sideways** take the keyboard focus when nothing in them can (`initScrollers`), so the arrow keys scroll them in Safari too. The edge that hides more fades out, as on the strips. On phones the two tables you act on fit without scrolling: the evidence gate puts need and grade under the item, and Uploads puts the status under the file, with *Release* and *Reject* beside it.
+- **From page to page** the old page fades into the new one where the browser can (`@view-transition`: Chrome, Edge, Safari 18.2 and newer Firefox versions). Elsewhere, and with reduced motion, it simply changes.
 - **Rows that don't fit** (`strip`): the header links, the study steps and the tabs scroll sideways on narrow screens. `initStrips` in `app.js` brings the current item into view and fades the edge that hides more.
 - Each page's `format-detection` meta tag stops phones turning IDs and coordinates into phone links.
 

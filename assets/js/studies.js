@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Studies (prototype)
    Angular: StudiesPage with <app-study-table> (filters + search), <app-study-detail> and <app-new-study-dialog>.
-   New studies are kept on this device (localStorage, sgr.newStudies) in the prototype.
+   New studies are kept for this session (sessionStorage, sgr.newStudies) in the prototype.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   const SG = window.SmartGeoRisk;

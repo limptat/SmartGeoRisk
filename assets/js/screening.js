@@ -20,6 +20,8 @@
   const showUnits = () => { document.querySelector('[data-units]').textContent = units(); };
   planSel.addEventListener('change', showUnits); showUnits();
 
+  if (!SG.canOpen('planner.html')) document.querySelector('[data-open-planner]').remove();
+
   const canRun = SG.can('run-screening');
   document.querySelector('[data-run-btn]').innerHTML = canRun
     ? `<button type="submit" class="btn btn-primary w-full">${icon('play', 'size-4')}Run screening</button>`
@@ -90,6 +92,7 @@
     const plan = D.plans.find((p) => p.id === planSel.value);   // the plan as it was when the run started
     const prog = document.querySelector('[data-progress]');
     const btn = e.target.querySelector('button[type="submit"]');
+    const focused = document.activeElement === btn;   // a disabled button drops the focus: it comes back at the end
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true'); // stays blue while the run is going
     prog.classList.remove('hidden');
@@ -105,6 +108,7 @@
         renderRunPick(); renderResults();
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
+        if (focused && document.activeElement === document.body) btn.focus({ preventScroll: true });
         SG.toast(`${id} finished. Illustrative: 0 eligible, 1 unknown.`, { tone: 'success' });
         tidy = setTimeout(() => prog.classList.add('hidden'), 2500);
       }

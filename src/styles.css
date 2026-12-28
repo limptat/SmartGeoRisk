@@ -219,6 +219,7 @@
   /* Hidden tips take no room (display: none, not just transparent), so a tip under the last row of a table never gives
      the table a scrollbar. Shown, it still fades in (@starting-style). */
   [data-tip]:hover::after, [data-tip]:focus-visible::after { @apply block opacity-100 starting:opacity-0; }
+  [data-tip][aria-expanded="true"]::after { @apply hidden; } /* its menu or drawer is open: the tip would show behind it */
   [data-tip]:disabled::after { @apply hidden; } /* a greyed-out button would fade its tip too, so it shows none */
   [data-tip][data-tip-center]::after { @apply right-auto left-1/2 -translate-x-1/2; } /* centred under wide controls */
   [data-tip][data-tip-up]::after { @apply top-auto bottom-full mt-0 mb-1.5; } /* opens upwards, for controls near the bottom edge */
@@ -401,6 +402,10 @@
   .strip[data-fade="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
   .strip[data-fade="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
   .strip[data-fade="both"] { mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); }
+  /* Tables that scroll sideways do the same, with a shorter fade (initScrollers) */
+  .scroll-thin[data-fade="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+  .scroll-thin[data-fade="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
+  .scroll-thin[data-fade="both"] { mask-image: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); }
 
   .scroll-thin:focus-visible, .strip:focus-visible { @apply rounded-lg outline-2 outline-offset-[-2px] outline-electric; }
   .scroll-thin { position: relative; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ice) 15%, transparent) transparent; }

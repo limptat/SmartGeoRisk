@@ -20,7 +20,7 @@
     actions.innerHTML = `<button type="button" class="btn btn-primary" data-edit>${icon('filePlus')}Propose a new version</button>`;
     actions.querySelector('[data-edit]').addEventListener('click', () => SG.toast('A new version would start as a draft, then go to the engineering approver.'));
   } else {
-    actions.innerHTML = `<p class="max-w-[16rem] text-sm text-ice/55">Approved by ${SG.whoCan('approve-criteria')}.</p>`;
+    actions.innerHTML = SG.note(`Approved by ${SG.whoCan('approve-criteria')}.`, { cls: 'max-w-xs' });
   }
 
   // Method

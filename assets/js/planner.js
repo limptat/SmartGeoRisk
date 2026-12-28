@@ -237,7 +237,8 @@
     const key = e.key.toLowerCase(), again = key === 'z' ? e.shiftKey : key === 'y' && !mac;   // Ctrl+Y redoes on Windows too
     if ((e.metaKey || e.ctrlKey) && (key === 'z' || again)) { e.preventDefault(); toolbar.querySelector(again ? '[data-redo]' : '[data-undo]')?.click(); }
   });
-  window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+  SG.unsaved = dirty;   // signing out and switching role ask first (leave, in app.js); null once the user chose to leave
+  window.addEventListener('beforeunload', (e) => { if (SG.unsaved?.()) { e.preventDefault(); e.returnValue = ''; } });
 
   // For the assistant: anchors within the 320 m caution distance of a mapped hazard
   SG.planner = {

@@ -52,11 +52,18 @@
   document.querySelector('[data-kind-filter]').addEventListener('click', (e) => { const b = e.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; renderFilter(); render(); } });
   document.querySelector('[data-search]').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
   const dlg = document.querySelector('[data-spec-dialog]'), form = document.querySelector('[data-spec-form]');
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-add]')) { form.reset(); dlg.showModal(); } });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-add]')) return;
+    form.reset();
+    if (kind !== 'all') form.elements.kind.value = kind;   // from the Barges list, add a barge
+    dlg.showModal();
+  });
   form.addEventListener('submit', (e) => {
     if (!form.elements.name.value.trim()) { e.preventDefault(); form.elements.name.focus(); return; }
     const k = form.elements.kind.value;
     fleet.push({ id: `new-${fleet.length}`, name: form.elements.name.value.trim(), kind: k, cls: k === 'rig' ? 'Rig' : k === 'barge' ? 'Barge' : 'Vessel', size: 'From the specification', draft: '–', mooring: +form.elements.lines.value ? 'Spread mooring (seabed anchors)' : 'Dynamic positioning (no anchors)', lines: +form.elements.lines.value, anchor: 'From the specification', state: 'checking' });
+    if (kind !== 'all') kind = k;                          // the new unit is always in the list you see
+    q = ''; document.querySelector('[data-search]').value = '';
     renderFilter(); render();
     SG.toast('Unit added. It can be planned with once a mooring engineer has checked it.', { tone: 'success' });
   });
