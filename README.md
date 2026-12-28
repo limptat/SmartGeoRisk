@@ -209,7 +209,7 @@ The workspace was rebuilt from the content of the earlier Smart GeoRisk AI proto
 
 ## Browsers and devices
 
-Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. Last full check in Chromium and WebKit: 24 Dec 2026. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+Made for the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. Last full check in all three: 28 Dec 2026. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
 
 - **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
 - **Maps:** the wheel and the trackpad zoom by how far you scroll, a pinch zooms on a trackpad and on a touch screen, and the buttons ease to the new view. On the study maps one finger up or down scrolls the page, across moves the map, and two fingers move and zoom it, so a map never traps the page. In the anchor planner one finger moves the map or an anchor. A map keeps your view when the window changes size.
